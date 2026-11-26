@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Timoti Gomes Dos Santos</title>
+<meta name="description" content="Portfolio de Timoti Gomes Dos Santos, étudiant en 3e année de BUT Informatique : projets web, expériences et contact.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+  /* Layout : une colonne de 1080px ; héros photo + texte, projets en « fiches de commit », parcours en frise. */
+  :root {
+    --bg: #f6f6fb;
+    --surface: #ffffff;
+    --ink: #16142b;
+    --muted: #5b5876;
+    --line: #e2e0ef;
+    --accent: #4f46e5;
+    --accent-ink: #ffffff;
+    --accent-soft: #ecebfd;
+    --spark: #0284c7;
+    --header: rgba(246, 246, 251, 0.86);
+    --dot-a: rgba(79, 70, 229, 0.22);
+    --dot-b: rgba(2, 132, 199, 0.18);
+
+    --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+    --f-body: "Inter", "Segoe UI", system-ui, sans-serif;
+    --f-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+
+    --step--1: 0.84rem;
+    --step-0: 1rem;
+    --step-1: 1.2rem;
+    --step-2: 1.55rem;
+    --step-3: 2.1rem;
+    --step-4: clamp(2.3rem, 5vw, 3.4rem);
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d0a14; --surface: #17121f; --ink: #f1eaf7; --muted: #b3a6c4; --line: #2c2238;
+      --accent: #e879f9; --accent-ink: #1a0b1f; --accent-soft: #2a1531; --spark: #22d3ee;
+      --header: rgba(13, 10, 20, 0.82); --dot-a: rgba(232, 121, 249, 0.32); --dot-b: rgba(34, 211, 238, 0.22);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0d0a14; --surface: #17121f; --ink: #f1eaf7; --muted: #b3a6c4; --line: #2c2238;
+    --accent: #e879f9; --accent-ink: #1a0b1f; --accent-soft: #2a1531; --spark: #22d3ee;
+    --header: rgba(13, 10, 20, 0.82); --dot-a: rgba(232, 121, 249, 0.32); --dot-b: rgba(34, 211, 238, 0.22);
+    color-scheme: dark;
+  }
+
+  html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--f-body);
+    font-size: var(--step-0);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+    z-index: 10; background: var(--header);
+  }
+  ::selection { background: var(--accent); color: var(--accent-ink); }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+  #dots, #vines { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #dots { z-index: 0; }
+  #vines { z-index: 15; }
+
+  .wrap {
+    position: relative; z-index: 1;
+    max-width: 1080px; margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+
+  /* ---------- En-tête ---------- */
+  header.top {
+    position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
+    background: var(--header);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .top .wrap { display: flex; align-items: center; gap: 16px; padding-block: 12px; flex-wrap: wrap; }
+  .logo {
+    font-family: var(--f-mono); font-weight: 500; font-size: var(--step--1);
+    color: var(--ink); text-decoration: none; white-space: nowrap;
+  }
+  .logo b { color: var(--accent); font-weight: 500; }
+  nav.links { display: flex; gap: 4px; margin-left: auto; overflow-x: auto; }
+  nav.links a {
+    color: var(--muted); text-decoration: none; font-weight: 500; font-size: 0.92rem;
+    padding: 6px 10px; border-radius: 8px; white-space: nowrap;
+  }
+  nav.links a:hover { color: var(--ink); background: var(--accent-soft); }
+  .controls { display: flex; gap: 8px; align-items: center; }
+  .icon-btn {
+    width: 36px; height: 36px; display: grid; place-items: center;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--surface);
+    color: var(--ink); cursor: pointer;
+  }
+  .icon-btn svg { width: 18px; height: 18px; }
+  .lang { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .lang button {
+    font-family: var(--f-mono); font-size: 0.78rem; font-weight: 500;
+    border: 0; padding: 0 10px; height: 34px; cursor: pointer;
+    background: var(--surface); color: var(--muted);
+  }
+  .lang button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+  @media (max-width: 720px) {
+    nav.links { order: 3; width: 100%; margin-left: 0; }
+    .controls { margin-left: auto; }
+  }
+
+  /* ---------- Titres de section ---------- */
+  section { padding-block: 56px; }
+  .eyebrow {
+    font-family: var(--f-mono); font-size: var(--step--1); color: var(--accent);
+    letter-spacing: 0.04em; margin: 0 0 6px;
+  }
+  h1, h2, h3 { font-family: var(--f-display); line-height: 1.15; text-wrap: balance; margin: 0; }
+  h2 { font-size: var(--step-3); margin-bottom: 8px; }
+  .lead { color: var(--muted); max-width: 62ch; margin: 0 0 28px; }
+
+  /* ---------- Héros ---------- */
+  .hero { padding-block: 64px 40px; }
+  .hero .grid { display: grid; grid-template-columns: auto 1fr; gap: 40px; align-items: center; }
+  .hero .grid > * { min-width: 0; }
+  .portrait {
+    width: 200px; aspect-ratio: 1; max-width: 100%; border-radius: 28px; overflow: hidden;
+    border: 1px solid var(--line); background: var(--accent-soft);
+    box-shadow: 10px 10px 0 var(--accent-soft);
+  }
+  .portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero h1 { font-size: var(--step-4); letter-spacing: -0.02em; }
+  .hero .role { font-size: var(--step-1); color: var(--accent); font-weight: 600; margin: 8px 0 14px; font-family: var(--f-display); }
+  .hero p.pitch { color: var(--muted); max-width: 60ch; margin: 0 0 18px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; padding: 0; list-style: none; }
+  .chips li {
+    font-size: 0.86rem; padding: 4px 12px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+    font-weight: 600; font-size: 0.95rem; padding: 10px 18px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer;
+  }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .btn:hover { transform: translateY(-1px); }
+  @media (prefers-reduced-motion: reduce) { .btn:hover { transform: none; } }
+  @media (max-width: 720px) {
+    .hero .grid { grid-template-columns: 1fr; gap: 24px; }
+    .portrait { width: 140px; }
+  }
+
+  /* ---------- Projets ---------- */
+  .projects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .project {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 22px; display: flex; flex-direction: column; gap: 12px; min-width: 0;
+  }
+  .project.featured { grid-column: 1 / -1; border-color: var(--accent); }
+  .project .head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .project h3 { font-size: var(--step-2); }
+  .tag {
+    font-family: var(--f-mono); font-size: 0.74rem; padding: 3px 9px; border-radius: 6px;
+    background: var(--accent-soft); color: var(--accent); white-space: nowrap;
+  }
+  .project p { margin: 0; color: var(--muted); }
+  .project ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+  .project li { color: var(--ink); }
+  .stack, .project ul.stack { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0; }
+  .stack li {
+    font-family: var(--f-mono); font-size: 0.76rem; color: var(--muted);
+    border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px;
+  }
+  .log {
+    font-family: var(--f-mono); font-size: 0.8rem; color: var(--muted);
+    border-top: 1px dashed var(--line); padding-top: 10px; margin-top: auto;
+    overflow-x: auto; white-space: nowrap;
+  }
+  .log b { color: var(--spark); font-weight: 500; }
+  .project .play { display: flex; flex-wrap: wrap; gap: 8px; }
+  .project .play .btn { font-size: 0.86rem; padding: 7px 14px; }
+  .mini { list-style: none; margin: 0; padding: 0 !important; display: grid; gap: 12px; }
+  .mini li { display: grid; gap: 2px; }
+  .mini .t { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; font-weight: 600; }
+  .mini p { font-size: 0.92rem; }
+  @media (max-width: 720px) { .projects { grid-template-columns: 1fr; } }
+
+  /* ---------- Passions ---------- */
+  .interests { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .interest {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px 12px; text-align: center; display: grid; gap: 6px; justify-items: center;
+  }
+  .interest canvas { width: 100px; height: 80px; max-width: 100%; }
+  .interest h3 { font-size: var(--step-0); }
+  @media (max-width: 720px) { .interests { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  /* ---------- Expérience et parcours ---------- */
+  .timeline { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--line); display: grid; gap: 26px; }
+  .timeline > li { position: relative; padding-left: 26px; }
+  .timeline > li::before {
+    content: ""; position: absolute; left: -8px; top: 7px; width: 14px; height: 14px;
+    border-radius: 50%; background: var(--bg); border: 3px solid var(--accent);
+  }
+  .timeline > li.minor::before { border-color: var(--line); }
+  .t-head { display: flex; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; align-items: baseline; }
+  .t-head h3 { font-size: var(--step-1); }
+  .when { font-family: var(--f-mono); font-size: 0.8rem; color: var(--muted); }
+  .where { color: var(--accent); font-weight: 500; margin: 2px 0 6px; }
+  .timeline p, .timeline ul { margin: 0; color: var(--muted); }
+  .timeline ul { padding-left: 18px; display: grid; gap: 3px; }
+
+  /* ---------- Compétences ---------- */
+  .skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
+  .skill-group h3 { font-size: var(--step-0); margin-bottom: 10px; color: var(--ink); }
+  .skill-group .stack li { font-size: 0.82rem; color: var(--ink); background: var(--surface); }
+  .aside { margin-top: 28px; color: var(--muted); }
+
+  /* ---------- Contact ---------- */
+  .contact {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 28px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px; align-items: center;
+  }
+  .mail {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    font-family: var(--f-mono); font-size: 1rem; margin: 14px 0 0;
+  }
+  .mail span { user-select: all; overflow-wrap: anywhere; }
+  .copied { font-family: var(--f-body); font-size: 0.85rem; color: var(--spark); min-height: 1.3em; }
+  .contact .links-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .contact .links-list a, .contact .links-list span {
+    display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none;
+  }
+  .contact .links-list a:hover { color: var(--accent); }
+  .contact svg { width: 18px; height: 18px; flex: none; color: var(--accent); }
+  @media (max-width: 720px) { .contact { grid-template-columns: 1fr; } }
+
+  /* ---------- Pied de page ---------- */
+  footer { border-top: 1px solid var(--line); padding-block: 28px 40px; color: var(--muted); font-size: 0.88rem; }
+  footer .wrap { display: grid; gap: 12px; }
+  details summary { cursor: pointer; color: var(--ink); width: max-content; }
+  details[open] summary { margin-bottom: 10px; }
+  details p { margin: 0 0 8px; max-width: 70ch; }
+</style>
+
+</head>
+<body>
+<canvas id="dots" aria-hidden="true"></canvas>
+<canvas id="vines" aria-hidden="true"></canvas>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#accueil">~/timoti<b>_</b>gomes</a>
+    <nav class="links" aria-label="Sections">
+      <a href="#projets" data-i18n="nav_projects">Projets</a>
+      <a href="#experience" data-i18n="nav_experience">Expérience</a>
+      <a href="#competences" data-i18n="nav_skills">Compétences</a>
+      <a href="#formation" data-i18n="nav_education">Formation</a>
+      <a href="#contact" data-i18n="nav_contact">Contact</a>
+    </nav>
+    <div class="controls">
+      <button class="icon-btn" id="theme-btn" type="button" aria-label="Passer au thème sombre">
+        <svg id="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 15.4A9 9 0 0 1 8.6 3.6 9 9 0 1 0 20.4 15.4z"/></svg>
+        <svg id="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <div class="lang" role="group" aria-label="Langue">
+        <button type="button" id="lang-fr" aria-pressed="true">FR</button>
+        <button type="button" id="lang-en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="accueil">
+
+  <section class="hero">
+    <div class="wrap grid">
+      <div class="portrait"><img src="photo.jpg" alt="Portrait de Timoti Gomes Dos Santos" width="480" height="480"></div>
+      <div>
+        <p class="eyebrow" data-i18n="hero_eyebrow">Portfolio · BUT Informatique</p>
+        <h1>Timoti Gomes Dos Santos</h1>
+        <p class="role" data-i18n="hero_role">Étudiant en 3e année · Développement web</p>
+        <p class="pitch" data-i18n="hero_pitch">J'ai 20 ans et j'étudie à l'IUT de Reims-Châlons-Charleville. Je construis des applications web de bout en bout, de l'interface React à l'API Symfony, et j'ai livré des outils utilisés chaque jour par une équipe pendant mon stage chez NOVAE. Je recherche un stage en développement.</p>
+        <ul class="chips">
+          <li data-i18n="chip_place">📍 Aisne / Marne</li>
+          <li data-i18n="chip_car">🚗 Permis B, véhiculé</li>
+          <li data-i18n="chip_lang">🇬🇧 Anglais B2</li>
+          <li data-i18n="chip_es">🇪🇸 Espagnol scolaire</li>
+        </ul>
+        <div class="actions">
+          <a class="btn primary" href="#projets" data-i18n="btn_projects">Voir mes projets</a>
+          <a class="btn" href="#contact" data-i18n="btn_contact">Me contacter</a>
+          <a class="btn" href="https://github.com/timgmds" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projets">
+    <div class="wrap">
+      <p class="eyebrow" data-i18n="proj_eyebrow">git log --projets</p>
+      <h2 data-i18n="proj_title">Projets</h2>
+      <p class="lead" data-i18n="proj_lead">Un projet d'équipe, des projets personnels. Pour chacun, ce que j'ai fait moi-même.</p>
+
+      <div class="projects">
+
+        <article class="project featured">
+          <div class="head">
+            <h3 data-i18n="p1_title">Chasse au trésor</h3>
+            <span class="tag" data-i18n="p1_tag">SAÉ 5.01 · équipe de 5</span>
+          </div>
+          <p data-i18n="p1_desc">Une application installable où des joueurs résolvent des énigmes en suivant un parcours : texte, choix multiple, QR code à scanner ou point GPS à atteindre. Les concepteurs créent les chasses dans un back-office.</p>
+          <ul>
+            <li data-i18n="p1_b1"><strong>Front-end :</strong> profil et statistiques du joueur, classement des joueurs et des équipages, emblème et difficulté des chasses, tests Vitest ajoutés à l'intégration continue.</li>
+            <li data-i18n="p1_b2"><strong>API :</strong> énigmes par QR code (avec affiche A5 imprimable) et par position GPS, passage à l'énigme suivante, verrous contre les requêtes envoyées en double, tests Codeception.</li>
+            <li data-i18n="p1_b3"><strong>En équipe :</strong> GitLab, branches de fonctionnalité, merge requests relues, intégration continue.</li>
+          </ul>
+          <ul class="stack">
+            <li>React 19</li><li>TypeScript</li><li>Tailwind CSS</li><li>PWA</li><li>JWT</li><li>Symfony 8</li><li>API Platform</li><li>PostgreSQL</li><li>Docker</li><li>GitLab CI</li>
+          </ul>
+          <div class="log" data-i18n="p1_log"><b>69</b> commits dans le front · <b>63</b> dans l'API · sur 754 pour l'équipe</div>
+        </article>
+
+        <article class="project">
+          <div class="head">
+            <h3>Le Labo Quotidien</h3>
+            <span class="tag" data-i18n="tag_personal">Personnel</span>
+          </div>
+          <p data-i18n="p2_desc">Un site qui publie et teste chaque jour une idée de micro-projet, avec un back-office pour suivre les résultats.</p>
+          <ul>
+            <li data-i18n="p2_b1">App Router de Next.js : composants serveur par défaut, 6 composants clients sur 28.</li>
+            <li data-i18n="p2_b2">Composants réutilisables typés, accessibilité (ARIA, focus visible, lecteurs d'écran).</li>
+            <li data-i18n="p2_b3">Réponses de l'API Claude validées avec Zod, base SQLite.</li>
+          </ul>
+          <ul class="stack"><li>Next.js 16</li><li>React</li><li>TypeScript</li><li>Tailwind</li><li>Zod</li><li>SQLite</li><li>Docker</li></ul>
+          <div class="play">
+            <a class="btn" href="https://github.com/timgmds/labo-quotidien" target="_blank" rel="noopener" data-i18n="btn_code">Voir le code</a>
+          </div>
+        </article>
+
+        <article class="project">
+          <div class="head">
+            <h3>Gaming Hub</h3>
+            <span class="tag" data-i18n="tag_personal">Personnel</span>
+          </div>
+          <p data-i18n="p3_desc">Une plateforme de 7 jeux web (échecs, poker, puissance 4…) jouables en ligne à deux, avec classement ELO.</p>
+          <ul>
+            <li data-i18n="p3_b1">API JSON en PHP sans framework, moteurs d'échecs et de poker côté serveur.</li>
+            <li data-i18n="p3_b2">20 tables MariaDB, protection CSRF et anti-bruteforce.</li>
+            <li data-i18n="p3_b3">Version mobile, application installable, Docker Compose.</li>
+          </ul>
+          <ul class="stack"><li>JavaScript</li><li>PHP 8.3</li><li>MariaDB</li><li>PWA</li><li>Docker</li></ul>
+          <div class="play">
+            <a class="btn" href="https://github.com/timgmds/gaming-hub" target="_blank" rel="noopener" data-i18n="btn_code">Voir le code</a>
+          </div>
+        </article>
+
+        <article class="project">
+          <div class="head">
+            <h3>Neon Warfare</h3>
+            <span class="tag" data-i18n="tag_personal">Personnel</span>
+          </div>
+          <p data-i18n="p6_desc">Un tower defense néon qui tient dans un seul fichier HTML, sans aucune dépendance. Il se joue seul ou de 2 à 4 joueurs en réseau, s'installe comme une application et fonctionne hors ligne.</p>
+          <ul>
+            <li data-i18n="p6_b1">Multijoueur en direct par WebRTC, avec relais de secours si la liaison directe tombe.</li>
+            <li data-i18n="p6_b2">Plusieurs modes de jeu, défi du jour et sauvegarde automatique entre deux vagues.</li>
+          </ul>
+          <ul class="stack"><li>JavaScript</li><li>Canvas</li><li>WebRTC</li><li>PWA</li></ul>
+          <div class="play">
+            <a class="btn primary" href="https://timgmds.github.io/neon-warfare/" target="_blank" rel="noopener" data-i18n="btn_play">Jouer en ligne</a>
+            <a class="btn" href="https://github.com/timgmds/neon-warfare" target="_blank" rel="noopener" data-i18n="btn_code">Voir le code</a>
+          </div>
+        </article>
+
+        <article class="project">
+          <div class="head">
+            <h3>Lost Island</h3>
+            <span class="tag" data-i18n="tag_personal">Personnel</span>
+          </div>
+          <p data-i18n="p4_desc">Un jeu de survie en 3D low-poly. La logique (inventaire, fabrication, survie, sauvegarde, météo) est séparée du rendu et testée.</p>
+          <ul class="stack"><li>JavaScript</li><li>Three.js</li><li>Vite</li><li data-i18n="p4_tests">7 suites Vitest</li></ul>
+        </article>
+
+        <article class="project">
+          <div class="head">
+            <h3>Le Dernier Feu</h3>
+            <span class="tag" data-i18n="tag_personal">Personnel</span>
+          </div>
+          <p data-i18n="p5_desc">Un jeu de gestion en pixel art : garder un phare breton allumé en 1899. La simulation est écrite sans aucun graphisme, l'affichage est confié à Phaser.</p>
+          <ul class="stack"><li>TypeScript</li><li>Phaser 3</li><li>Vite</li></ul>
+        </article>
+
+        <article class="project">
+          <div class="head">
+            <h3 data-i18n="p7_title">Autres projets</h3>
+          </div>
+          <ul class="mini">
+            <li>
+              <span class="t">Resto N <span class="tag" data-i18n="tag_academic">Scolaire</span></span>
+              <p data-i18n="p7_resto">Application web de gestion pour la restauration, menée en projet d'équipe structuré.</p>
+              <ul class="stack"><li>Symfony</li><li data-i18n="p7_db">Base de données</li><li data-i18n="p7_debug">Débogage</li><li data-i18n="p7_pm">Gestion de projet</li></ul>
+            </li>
+            <li>
+              <span class="t"><span data-i18n="p7_calc_title">Calculateur</span> <span class="tag" data-i18n="tag_personal">Personnel</span></span>
+              <p data-i18n="p7_calc">Un outil de calcul interactif fait en HTML, CSS et JavaScript.</p>
+              <ul class="stack"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
+            </li>
+          </ul>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <section id="experience">
+    <div class="wrap">
+      <p class="eyebrow" data-i18n="exp_eyebrow">Expérience</p>
+      <h2 data-i18n="exp_title">Expérience professionnelle</h2>
+      <p class="lead" data-i18n="exp_lead">Un stage en entreprise et des jobs d'été qui m'ont appris le travail en équipe.</p>
+      <ol class="timeline">
+        <li>
+          <div class="t-head">
+            <h3 data-i18n="e1_title">Stagiaire Data Analyst – RPA et BI</h3>
+            <span class="when" data-i18n="e1_when">avr. – juin 2026 · 8 semaines</span>
+          </div>
+          <p class="where" data-i18n="e1_where">NOVAE – département Garantie pour Volkswagen Group France</p>
+          <ul>
+            <li data-i18n="e1_b1">Automate Power Automate de suivi des courriers de relance, utilisé par l'équipe.</li>
+            <li data-i18n="e1_b2">Tableaux de bord et outil de ciblage des garages sous Power BI, avec des mesures DAX.</li>
+            <li data-i18n="e1_b3">Points hebdomadaires, démonstrations aux utilisateurs et ajustements selon leurs retours.</li>
+          </ul>
+        </li>
+        <li class="minor">
+          <div class="t-head">
+            <h3 data-i18n="e2_title">Employé libre-service et métiers de bouche</h3>
+            <span class="when" data-i18n="e2_when">juin – sept. 2026</span>
+          </div>
+          <p class="where">Super U, Crouy</p>
+          <p data-i18n="e2_desc">Poissonnerie, charcuterie, rayons frais et sec, traçabilité.</p>
+        </li>
+        <li class="minor">
+          <div class="t-head">
+            <h3 data-i18n="e3_title">Employé commercial</h3>
+            <span class="when" data-i18n="e3_when">juil. – août 2025</span>
+          </div>
+          <p class="where">Carrefour, Berck</p>
+          <p data-i18n="e3_desc">Mise en rayon et service client en période de forte affluence.</p>
+        </li>
+        <li class="minor">
+          <div class="t-head">
+            <h3 data-i18n="e4_title">Auxiliaire vétérinaire</h3>
+            <span class="when" data-i18n="e4_when">févr. – mars 2024</span>
+          </div>
+          <p class="where" data-i18n="e4_where">Cabinet vétérinaire Arche de Noé, Crouy</p>
+          <p data-i18n="e4_desc">Gestion des stocks informatisée, accueil de la clientèle.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="competences">
+    <div class="wrap">
+      <p class="eyebrow" data-i18n="sk_eyebrow">Compétences</p>
+      <h2 data-i18n="sk_title">Ce que j'utilise</h2>
+      <p class="lead" data-i18n="sk_lead">Les outils que j'ai employés dans les projets ci-dessus, en cours ou en stage.</p>
+      <div class="skills">
+        <div class="skill-group">
+          <h3 data-i18n="sk_front">Front-end</h3>
+          <ul class="stack"><li>JavaScript</li><li>TypeScript</li><li>React</li><li>Next.js</li><li>HTML / CSS</li><li>Tailwind CSS</li><li>PWA</li><li data-i18n="sk_a11y">Accessibilité (ARIA)</li></ul>
+        </div>
+        <div class="skill-group">
+          <h3 data-i18n="sk_back">Back-end et données</h3>
+          <ul class="stack"><li>PHP / Symfony</li><li>API Platform</li><li>Doctrine</li><li>API REST / JWT</li><li>Hono</li><li>Python</li><li>C#</li><li>PostgreSQL</li><li>MariaDB</li><li>SQLite</li><li>MCD / MLD</li></ul>
+        </div>
+        <div class="skill-group">
+          <h3 data-i18n="sk_quality">Outils et qualité</h3>
+          <ul class="stack"><li>Git / GitHub / GitLab</li><li>GitLab CI</li><li>Docker</li><li>Vite</li><li>Vitest</li><li>Codeception</li><li>ESLint / Prettier</li><li>PHPStan</li><li>Linux</li></ul>
+        </div>
+        <div class="skill-group">
+          <h3 data-i18n="sk_data">Data et méthodes</h3>
+          <ul class="stack"><li>Power BI / DAX</li><li>Power Automate</li><li>SharePoint</li><li>Agile / Scrum</li><li data-i18n="sk_oop">POO</li><li>UML</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="passions">
+    <div class="wrap">
+      <p class="eyebrow" data-i18n="in_eyebrow">Passions</p>
+      <h2 data-i18n="in_title">En dehors du code</h2>
+      <p class="lead" data-i18n="in_lead">Ce qui me fait bouger quand je ne suis pas devant un écran… ou un peu quand même.</p>
+      <div class="interests">
+        <div class="interest"><canvas id="gym-canvas" width="100" height="80" aria-hidden="true"></canvas><h3 data-i18n="in_gym">Salle de sport</h3></div>
+        <div class="interest"><canvas id="gaming-canvas" width="100" height="80" aria-hidden="true"></canvas><h3 data-i18n="in_gaming">Jeux vidéo</h3></div>
+        <div class="interest"><canvas id="bike-canvas" width="100" height="80" aria-hidden="true"></canvas><h3 data-i18n="in_bike">Vélo</h3></div>
+        <div class="interest"><canvas id="park-canvas" width="100" height="80" aria-hidden="true"></canvas><h3 data-i18n="in_park">Nature et détente</h3></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="formation">
+    <div class="wrap">
+      <p class="eyebrow" data-i18n="ed_eyebrow">Formation</p>
+      <h2 data-i18n="ed_title">Parcours</h2>
+      <ol class="timeline">
+        <li>
+          <div class="t-head">
+            <h3 data-i18n="ed1_title">BUT Informatique, 3e année</h3>
+            <span class="when" data-i18n="ed1_when">depuis sept. 2024</span>
+          </div>
+          <p class="where">IUT de Reims-Châlons-Charleville</p>
+          <p data-i18n="ed1_desc">Parcours Réalisation d'applications : conception, développement, validation.</p>
+        </li>
+        <li class="minor">
+          <div class="t-head">
+            <h3 data-i18n="ed2_title">Baccalauréat général</h3>
+            <span class="when">2024</span>
+          </div>
+          <p class="where" data-i18n="ed2_where">Lycée Léonard de Vinci, Soissons</p>
+          <p data-i18n="ed2_desc">Spécialités mathématiques et NSI. Mobilité Erasmus+ en Belgique, Croatie et Roumanie.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <div class="contact">
+        <div>
+          <p class="eyebrow" data-i18n="ct_eyebrow">Contact</p>
+          <h2 data-i18n="ct_title">Un stage ou un projet ? Écrivez-moi.</h2>
+          <p class="mail">
+            <span id="mail-text">timoti.gomes.dev@gmail.com</span>
+            <button class="btn" type="button" id="copy-btn" data-i18n="ct_copy">Copier l'adresse</button>
+          </p>
+          <p class="copied" id="copied" role="status" aria-live="polite"></p>
+        </div>
+        <ul class="links-list">
+          <li><a href="mailto:timoti.gomes.dev@gmail.com">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            <span data-i18n="ct_mail">Ouvrir ma messagerie</span></a></li>
+          <li><a href="https://www.linkedin.com/in/timoti-gomes-dos-santos-465318349" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.5c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9V21H9z"/></svg>
+            LinkedIn</a></li>
+          <li><a href="https://github.com/timgmds" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>
+            github.com/timgmds</a></li>
+          <li><span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            <span data-i18n="ct_place">Aisne / Marne · mobile</span></span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="year">2026</span> Timoti Gomes Dos Santos</span>
+    <details>
+      <summary data-i18n="legal_title">Mentions légales</summary>
+      <p data-i18n="legal_editor"><strong>Éditeur :</strong> Timoti Gomes Dos Santos, timoti.gomes.dev@gmail.com.</p>
+      <p><strong data-i18n="legal_host_label">Hébergement :</strong> <span id="host">GitHub Pages (GitHub, Inc.)</span>.</p>
+      <p data-i18n="legal_data">Ce site ne contient aucun formulaire, ne collecte aucune donnée personnelle et ne dépose aucun cookie de suivi.</p>
+    </details>
+  </div>
+</footer>
+
+<script>
+  const EN = {
+    nav_label: "Sections",
+    nav_projects: "Projects", nav_experience: "Experience", nav_skills: "Skills", nav_education: "Education", nav_contact: "Contact",
+    hero_eyebrow: "Portfolio · Computer science degree",
+    hero_role: "Third-year student · Web development",
+    hero_pitch: "I'm 20 and study at the IUT de Reims-Châlons-Charleville. I build web applications end to end, from the React interface to the Symfony API, and during my internship at NOVAE I shipped tools a team used every day. I'm looking for a development internship.",
+    chip_place: "📍 Aisne / Marne, France", chip_car: "🚗 Driving licence, own car", chip_lang: "🇬🇧 English B2", chip_es: "🇪🇸 Basic Spanish",
+    p6_desc: "A neon tower defense game that fits in a single HTML file with no dependencies. Play solo or with 2 to 4 players online; it installs as an app and works offline.",
+    p6_b1: "Live multiplayer over WebRTC, with a fallback relay when the direct link drops.",
+    p6_b2: "Several game modes, a daily challenge and an autosave between waves.",
+    btn_play: "Play online", btn_code: "View the code",
+    p7_title: "Other projects", tag_academic: "University",
+    p7_resto: "A restaurant management web app, built as a structured team project.",
+    p7_db: "Database", p7_debug: "Debugging", p7_pm: "Project management",
+    p7_calc_title: "Calculator", p7_calc: "An interactive calculator built with HTML, CSS and JavaScript.",
+    in_eyebrow: "Hobbies", in_title: "Away from the code",
+    in_lead: "What keeps me moving when I'm not in front of a screen… or still a little.",
+    in_gym: "Gym", in_gaming: "Video games", in_bike: "Cycling", in_park: "Nature and downtime",
+    btn_projects: "See my projects", btn_contact: "Contact me",
+    proj_eyebrow: "git log --projects", proj_title: "Projects",
+    proj_lead: "One team project and several personal ones. For each, what I built myself.",
+    p1_title: "Treasure Hunt", p1_tag: "University project · team of 5",
+    p1_desc: "An installable app where players solve riddles along a route: free text, multiple choice, a QR code to scan or a GPS point to reach. Designers build the hunts in a back office.",
+    p1_b1: "<strong>Front end:</strong> player profile and stats, leaderboard of players and crews, hunt emblem and difficulty, Vitest tests added to continuous integration.",
+    p1_b2: "<strong>API:</strong> QR code riddles (with a printable A5 poster) and GPS riddles, moving to the next riddle, locks against duplicate requests, Codeception tests.",
+    p1_b3: "<strong>As a team:</strong> GitLab, feature branches, reviewed merge requests, continuous integration.",
+    p1_log: "<b>69</b> commits in the front end · <b>63</b> in the API · out of 754 for the team",
+    tag_personal: "Personal",
+    p2_desc: "A site that publishes and tests a small project idea every day, with a back office to follow the results.",
+    p2_b1: "Next.js App Router: server components by default, 6 client components out of 28.",
+    p2_b2: "Reusable typed components, accessibility (ARIA, visible focus, screen readers).",
+    p2_b3: "Claude API responses validated with Zod, SQLite database.",
+    p3_desc: "A platform of 7 web games (chess, poker, connect four…) played online by two players, with ELO ranking.",
+    p3_b1: "JSON API in PHP without a framework, chess and poker engines on the server.",
+    p3_b2: "20 MariaDB tables, CSRF protection and brute-force throttling.",
+    p3_b3: "Mobile layout, installable app, Docker Compose.",
+    p4_desc: "A low-poly 3D survival game. The logic (inventory, crafting, survival, saves, weather) is kept apart from rendering and tested.",
+    p4_tests: "7 Vitest suites",
+    p5_desc: "A pixel-art management game: keep a Breton lighthouse lit in 1899. The simulation has no graphics code; Phaser handles the display.",
+    exp_eyebrow: "Experience", exp_title: "Work experience",
+    exp_lead: "An internship and summer jobs that taught me to work in a team.",
+    e1_title: "Data Analyst intern – RPA and BI", e1_when: "Apr – Jun 2026 · 8 weeks",
+    e1_where: "NOVAE – warranty department for Volkswagen Group France",
+    e1_b1: "Power Automate flow tracking warranty reminder letters, used by the team.",
+    e1_b2: "Power BI dashboards and a garage targeting tool, with DAX measures.",
+    e1_b3: "Weekly check-ins, demos to users and changes based on their feedback.",
+    e2_title: "Supermarket assistant, fresh food counters", e2_when: "Jun – Sep 2026",
+    e2_desc: "Fish and deli counters, fresh and dry aisles, traceability.",
+    e3_title: "Retail assistant", e3_when: "Jul – Aug 2025",
+    e3_desc: "Shelf stocking and customer service during the summer rush.",
+    e4_title: "Veterinary assistant", e4_when: "Feb – Mar 2024",
+    e4_where: "Arche de Noé veterinary practice, Crouy",
+    e4_desc: "Computerised stock management, welcoming clients.",
+    sk_eyebrow: "Skills", sk_title: "What I use",
+    sk_lead: "The tools I used in the projects above, at university or during my internship.",
+    sk_front: "Front end", sk_back: "Back end and data", sk_quality: "Tooling and quality", sk_data: "Data and methods",
+    sk_a11y: "Accessibility (ARIA)", sk_oop: "OOP",
+    ed_eyebrow: "Education", ed_title: "Background",
+    ed1_title: "Computer science degree (BUT), 3rd year", ed1_when: "since Sep 2024",
+    ed1_desc: "Application development track: design, development, testing.",
+    ed2_title: "French baccalauréat", ed2_where: "Lycée Léonard de Vinci, Soissons",
+    ed2_desc: "Mathematics and computer science majors. Erasmus+ exchanges in Belgium, Croatia and Romania.",
+    ct_eyebrow: "Contact", ct_title: "An internship or a project? Write to me.",
+    ct_copy: "Copy address", ct_mail: "Open my mail app", ct_place: "Aisne / Marne, France · willing to travel",
+    legal_title: "Legal notice",
+    legal_editor: "<strong>Publisher:</strong> Timoti Gomes Dos Santos, timoti.gomes.dev@gmail.com.",
+    legal_host_label: "Hosting:",
+    legal_data: "This site has no forms, collects no personal data and sets no tracking cookies."
+  };
+  const UI = {
+    fr: { copied: "Adresse copiée.", selected: "Adresse sélectionnée : copiez-la avec Ctrl+C.", toDark: "Passer au thème sombre", toLight: "Passer au thème clair", lang: "Langue" },
+    en: { copied: "Address copied.", selected: "Address selected: copy it with Ctrl+C.", toDark: "Switch to dark theme", toLight: "Switch to light theme", lang: "Language" }
+  };
+
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* stockage indisponible */ } }
+  };
+
+  // Le français est écrit dans la page : on le garde pour pouvoir y revenir.
+  const FR = {};
+  document.querySelectorAll("[data-i18n]").forEach(el => { FR[el.dataset.i18n] = el.innerHTML; });
+
+  let lang = store.get("lang") === "en" ? "en" : "fr";
+
+  function applyLang(next) {
+    lang = next;
+    const dict = lang === "en" ? EN : FR;
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const value = dict[el.dataset.i18n];
+      if (value !== undefined) el.innerHTML = value;
+    });
+    document.querySelector("nav.links").setAttribute("aria-label", lang === "en" ? EN.nav_label : "Sections");
+    document.querySelector(".lang").setAttribute("aria-label", UI[lang].lang);
+    document.getElementById("lang-fr").setAttribute("aria-pressed", String(lang === "fr"));
+    document.getElementById("lang-en").setAttribute("aria-pressed", String(lang === "en"));
+    document.getElementById("copied").textContent = "";
+    updateThemeButton();
+    store.set("lang", lang);
+  }
+  document.getElementById("lang-fr").addEventListener("click", () => applyLang("fr"));
+  document.getElementById("lang-en").addEventListener("click", () => applyLang("en"));
+
+  // Thème : sans choix enregistré, on suit le système.
+  const root = document.documentElement;
+  const media = window.matchMedia("(prefers-color-scheme: dark)");
+  const saved = store.get("theme");
+  if (saved === "dark" || saved === "light") root.dataset.theme = saved;
+
+  function isDark() { return root.dataset.theme ? root.dataset.theme === "dark" : media.matches; }
+  function updateThemeButton() {
+    const dark = isDark();
+    document.getElementById("ico-moon").hidden = dark;
+    document.getElementById("ico-sun").hidden = !dark;
+    document.getElementById("theme-btn").setAttribute("aria-label", dark ? UI[lang].toLight : UI[lang].toDark);
+  }
+  document.getElementById("theme-btn").addEventListener("click", () => {
+    root.dataset.theme = isDark() ? "light" : "dark";
+    store.set("theme", root.dataset.theme);
+    updateThemeButton();
+  });
+  media.addEventListener("change", updateThemeButton);
+
+  // Copier l'adresse, avec repli sur une sélection du texte.
+  document.getElementById("copy-btn").addEventListener("click", () => {
+    const text = document.getElementById("mail-text");
+    const status = document.getElementById("copied");
+    const select = () => {
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      status.textContent = UI[lang].selected;
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text.textContent.trim())
+        .then(() => { status.textContent = UI[lang].copied; })
+        .catch(select);
+    } else {
+      select();
+    }
+  });
+
+  // Hébergeur affiché dans les mentions légales.
+  const hostName = location.hostname;
+  const host = document.getElementById("host");
+  if (hostName.endsWith("github.io")) host.textContent = "GitHub Pages (GitHub, Inc.)";
+  else if (hostName.includes("alwaysdata")) host.textContent = "Alwaysdata, 91 rue du Faubourg Saint-Honoré, 75008 Paris";
+  document.getElementById("year").textContent = String(new Date().getFullYear());
+
+  // Points en mouvement lent en arrière-plan, coupés si l'utilisateur limite les animations.
+  const canvas = document.getElementById("dots");
+  const ctx = canvas.getContext("2d");
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let dots = [];
+  let frame = null;
+
+  function resize() {
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = innerWidth * ratio;
+    canvas.height = innerHeight * ratio;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const count = Math.round((innerWidth * innerHeight) / 16000);
+    dots = Array.from({ length: count }, () => ({
+      x: Math.random() * innerWidth, y: Math.random() * innerHeight,
+      vx: Math.random() * 0.3 - 0.15, vy: Math.random() * 0.3 - 0.15,
+      r: Math.random() * 2.2 + 0.8, alt: Math.random() > 0.5
+    }));
+  }
+  function draw() {
+    const styles = getComputedStyle(root);
+    const a = styles.getPropertyValue("--dot-a"), b = styles.getPropertyValue("--dot-b");
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    for (const d of dots) {
+      if (!still.matches) {
+        d.x += d.vx; d.y += d.vy;
+        if (d.x < 0 || d.x > innerWidth) d.vx *= -1;
+        if (d.y < 0 || d.y > innerHeight) d.vy *= -1;
+      }
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      ctx.fillStyle = d.alt ? a : b;
+      ctx.fill();
+    }
+    frame = still.matches || document.hidden ? null : requestAnimationFrame(draw);
+  }
+  function start() { if (frame === null) draw(); }
+  addEventListener("resize", () => { resize(); if (frame === null) draw(); });
+  document.addEventListener("visibilitychange", start);
+  still.addEventListener("change", start);
+  new MutationObserver(() => { if (frame === null) draw(); }).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+  media.addEventListener("change", () => { if (frame === null) draw(); });
+
+  // Passions : petits personnages animés, dessinés aux couleurs du thème.
+  let animTime = 0;
+  function palette() {
+    const s = getComputedStyle(root);
+    return { body: s.getPropertyValue("--ink").trim(), prop: s.getPropertyValue("--accent").trim(), prop2: s.getPropertyValue("--spark").trim() };
+  }
+  function line(c, x1, y1, x2, y2, color, w = 4) {
+    c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2);
+    c.strokeStyle = color; c.lineWidth = w; c.lineCap = "round"; c.stroke();
+  }
+  function disc(c, x, y, r, color) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = color; c.fill(); }
+  const figures = {
+    "gym-canvas"(c, p, t) {
+      const lift = Math.abs(Math.sin(t)) * 12, hand = 45 - lift;
+      disc(c, 50, 20, 7, p.body);
+      line(c, 50, 27, 50, 50, p.body, 6);
+      line(c, 50, 50, 42, 75, p.body); line(c, 50, 50, 58, 75, p.body);
+      line(c, 45, 30, 35, 40, p.body, 3); line(c, 35, 40, 40, hand, p.body, 3);
+      line(c, 55, 30, 65, 40, p.body, 3); line(c, 65, 40, 60, hand, p.body, 3);
+      line(c, 25, hand, 75, hand, p.prop, 3);
+      c.fillStyle = p.prop; c.fillRect(20, hand - 6, 5, 12); c.fillRect(75, hand - 6, 5, 12);
+    },
+    "gaming-canvas"(c, p, t) {
+      c.strokeStyle = p.body; c.lineWidth = 2; c.strokeRect(65, 25, 25, 18);
+      c.fillStyle = p.prop2; c.globalAlpha = 0.25 + Math.abs(Math.sin(t * 2)) * 0.35;
+      c.fillRect(67, 27, 21, 14); c.globalAlpha = 1;
+      disc(c, 38, 35, 6, p.body);
+      line(c, 38, 41, 36, 55, p.body); line(c, 36, 55, 50, 55, p.body);
+      line(c, 38, 43, 48, 48, p.body, 3);
+      c.fillStyle = p.prop; c.beginPath(); c.ellipse(50, 48 + Math.sin(t * 5), 4, 2, 0, 0, Math.PI * 2); c.fill();
+    },
+    "bike-canvas"(c, p, t) {
+      const s = t * 3;
+      c.strokeStyle = p.prop; c.lineWidth = 2;
+      c.beginPath(); c.arc(30, 60, 10, 0, Math.PI * 2); c.stroke();
+      c.beginPath(); c.arc(75, 60, 10, 0, Math.PI * 2); c.stroke();
+      c.beginPath();
+      c.moveTo(30, 60); c.lineTo(45, 60); c.lineTo(40, 45); c.lineTo(30, 60);
+      c.moveTo(45, 60); c.lineTo(65, 45); c.lineTo(40, 45);
+      c.moveTo(75, 60); c.lineTo(65, 38);
+      c.stroke();
+      disc(c, 45, 30, 6, p.body);
+      line(c, 45, 36, 42, 50, p.body); line(c, 44, 38, 62, 38, p.body, 3);
+      line(c, 42, 50, 45 + Math.cos(s) * 5, 60 + Math.sin(s) * 5, p.body, 3);
+    },
+    "park-canvas"(c, p, t) {
+      const leg = Math.sin(t * 1.5) * 5;
+      disc(c, 40, 30, 6, p.body);
+      line(c, 40, 36, 40, 50, p.body);
+      line(c, 40, 50, 35 + leg, 75, p.body, 3); line(c, 40, 50, 45 - leg, 75, p.body, 3);
+      c.fillStyle = p.prop2; c.beginPath(); c.ellipse(70, 70, 10, 6, 0, 0, Math.PI * 2); c.fill();
+      disc(c, 80, 65, 5, p.prop2);
+    }
+  };
+  function drawFigures() {
+    const p = palette();
+    for (const id in figures) {
+      const c = document.getElementById(id).getContext("2d");
+      c.clearRect(0, 0, 100, 80);
+      figures[id](c, p, animTime);
+    }
+  }
+
+  // Lianes fleuries qui poussent autour d'une carte survolée à la souris.
+  const vCanvas = document.getElementById("vines");
+  const vCtx = vCanvas.getContext("2d");
+  const fineHover = window.matchMedia("(hover: hover) and (pointer: fine)");
+  let vines = [];
+  const vineOf = new Map();
+  function resizeVines() {
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    vCanvas.width = innerWidth * ratio;
+    vCanvas.height = innerHeight * ratio;
+    vCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  }
+  function leaf(x, y, size, angle, color) {
+    vCtx.save(); vCtx.translate(x, y); vCtx.rotate(angle); vCtx.fillStyle = color;
+    vCtx.beginPath(); vCtx.moveTo(0, 0);
+    vCtx.bezierCurveTo(size / 2, -size / 2, size, -size / 6, size, 0);
+    vCtx.bezierCurveTo(size, size / 6, size / 2, size / 2, 0, 0);
+    vCtx.fill(); vCtx.restore();
+  }
+  function flower(x, y, size, color, heart) {
+    vCtx.save(); vCtx.translate(x, y); vCtx.fillStyle = color;
+    for (let i = 0; i < 5; i++) {
+      vCtx.rotate((Math.PI * 2) / 5);
+      vCtx.beginPath(); vCtx.ellipse(0, size / 2, size / 4, size / 1.2, 0, 0, Math.PI * 2); vCtx.fill();
+    }
+    vCtx.beginPath(); vCtx.arc(0, 0, size / 3, 0, Math.PI * 2); vCtx.fillStyle = heart; vCtx.fill();
+    vCtx.restore();
+  }
+  class Vine {
+    constructor(el) {
+      const r = el.getBoundingClientRect();
+      const x = r.left + scrollX, y = r.top + scrollY;
+      this.path = [{ x, y }, { x: x + r.width, y }, { x: x + r.width, y: y + r.height }, { x, y: y + r.height }];
+      this.x = x; this.y = y + r.height;
+      this.points = [{ x: this.x, y: this.y }];
+      this.leaves = []; this.step = 0; this.growing = true;
+      this.hovering = true; this.alpha = 1; this.delay = 120;
+    }
+    update() {
+      if (this.growing) {
+        const target = this.path[this.step];
+        const dx = target.x - this.x, dy = target.y - this.y, dist = Math.hypot(dx, dy);
+        if (dist < 6) {
+          this.x = target.x; this.y = target.y;
+          if (++this.step >= this.path.length) this.growing = false;
+        } else {
+          this.x += (dx / dist) * 6; this.y += (dy / dist) * 6;
+        }
+        this.points.push({ x: this.x, y: this.y });
+        if (Math.random() < 0.25) {
+          this.leaves.push({ x: this.x, y: this.y, size: 0, max: Math.random() * 8 + 6,
+            flower: Math.random() > 0.4, angle: Math.random() * Math.PI * 2 });
+        }
+      }
+      if (this.hovering) { this.alpha = 1; this.delay = 120; }
+      else if (this.delay > 0) this.delay--;
+      else this.alpha -= 0.02;
+    }
+    draw(p) {
+      if (this.points.length < 2 || this.alpha <= 0) return;
+      vCtx.save(); vCtx.globalAlpha = this.alpha;
+      vCtx.beginPath(); vCtx.moveTo(this.points[0].x, this.points[0].y);
+      for (const pt of this.points) vCtx.lineTo(pt.x, pt.y);
+      vCtx.strokeStyle = p.prop; vCtx.lineWidth = 3; vCtx.lineCap = "round"; vCtx.stroke();
+      for (const l of this.leaves) {
+        if (l.size < l.max) l.size += 0.2;
+        if (l.flower) flower(l.x, l.y, l.size, p.prop2, p.prop);
+        else leaf(l.x, l.y, l.size, l.angle, p.prop);
+      }
+      vCtx.restore();
+    }
+  }
+  document.querySelectorAll(".project, .interest").forEach(el => {
+    el.addEventListener("mouseenter", () => {
+      if (!fineHover.matches || still.matches) return;
+      const vine = vineOf.get(el);
+      if (vine) { vine.hovering = true; vine.alpha = 1; }
+      else { const v = new Vine(el); vines.push(v); vineOf.set(el, v); start(); }
+    });
+    el.addEventListener("mouseleave", () => { const v = vineOf.get(el); if (v) v.hovering = false; });
+  });
+  function drawVines() {
+    vCtx.clearRect(0, 0, innerWidth, innerHeight);
+    if (!vines.length) return;
+    const p = palette();
+    vCtx.save(); vCtx.translate(-scrollX, -scrollY);
+    for (const v of vines) { v.update(); v.draw(p); }
+    vCtx.restore();
+    vines = vines.filter(v => v.alpha > 0);
+    for (const [el, v] of vineOf) if (v.alpha <= 0) vineOf.delete(el);
+  }
+
+  // Une seule boucle d'animation pour les points, les passions et les lianes.
+  const baseDraw = draw;
+  draw = function () {
+    baseDraw();
+    if (!still.matches) animTime += 0.05;
+    drawFigures();
+    drawVines();
+  };
+  addEventListener("resize", () => { resizeVines(); vines = []; vineOf.clear(); });
+
+  resize();
+  resizeVines();
+  applyLang(lang);
+  start();
+</script>
+</body>
+</html>
