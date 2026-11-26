@@ -6,13 +6,13 @@
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Timoti Gomes Dos Santos</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Portfolio de Timoti Gomes Dos Santos, étudiant en 3e année de BUT Informatique : projets web, expériences et contact.">
+<meta name="description" content="Portfolio de Timoti Gomes Dos Santos, étudiant en 3e année de BUT Informatique : projets web et jeux, compétences prouvées par les projets, contact.">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
-  /* Layout : une colonne de 1080px ; héros photo + texte, projets en « fiches de commit », parcours en frise. */
+  /* Layout : une page, quatre vues routées par le hash (#projets, #competences, #contact). Jardin de pollen et lianes en Canvas. */
   :root {
     --bg: #f6f6fb;
     --surface: #ffffff;
@@ -23,6 +23,7 @@
     --accent-ink: #ffffff;
     --accent-soft: #ecebfd;
     --spark: #0284c7;
+    --bloom: #db2777;
     --header: rgba(246, 246, 251, 0.86);
     --dot-a: rgba(79, 70, 229, 0.22);
     --dot-b: rgba(2, 132, 199, 0.18);
@@ -34,22 +35,22 @@
     --step--1: 0.84rem;
     --step-0: 1rem;
     --step-1: 1.2rem;
-    --step-2: 1.55rem;
-    --step-3: 2.1rem;
+    --step-2: 1.5rem;
+    --step-3: clamp(1.8rem, 3.6vw, 2.4rem);
     --step-4: clamp(2.3rem, 5vw, 3.4rem);
     --radius: 14px;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --bg: #0d0a14; --surface: #17121f; --ink: #f1eaf7; --muted: #b3a6c4; --line: #2c2238;
-      --accent: #e879f9; --accent-ink: #1a0b1f; --accent-soft: #2a1531; --spark: #22d3ee;
+      --accent: #e879f9; --accent-ink: #1a0b1f; --accent-soft: #2a1531; --spark: #22d3ee; --bloom: #f9a8d4;
       --header: rgba(13, 10, 20, 0.82); --dot-a: rgba(232, 121, 249, 0.32); --dot-b: rgba(34, 211, 238, 0.22);
       color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
     --bg: #0d0a14; --surface: #17121f; --ink: #f1eaf7; --muted: #b3a6c4; --line: #2c2238;
-    --accent: #e879f9; --accent-ink: #1a0b1f; --accent-soft: #2a1531; --spark: #22d3ee;
+    --accent: #e879f9; --accent-ink: #1a0b1f; --accent-soft: #2a1531; --spark: #22d3ee; --bloom: #f9a8d4;
     --header: rgba(13, 10, 20, 0.82); --dot-a: rgba(232, 121, 249, 0.32); --dot-b: rgba(34, 211, 238, 0.22);
     color-scheme: dark;
   }
@@ -57,11 +58,8 @@
   html { scroll-behavior: smooth; scroll-padding-top: 84px; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   body {
-    background: var(--bg);
-    color: var(--ink);
-    font-family: var(--f-body);
-    font-size: var(--step-0);
-    line-height: 1.6;
+    background: var(--bg); color: var(--ink);
+    font-family: var(--f-body); font-size: var(--step-0); line-height: 1.6;
     -webkit-font-smoothing: antialiased;
   }
   body::before {
@@ -77,8 +75,7 @@
   #vines { z-index: 15; }
 
   .wrap {
-    position: relative; z-index: 1;
-    max-width: 1080px; margin: 0 auto;
+    position: relative; z-index: 1; max-width: 1100px; margin: 0 auto;
     padding-left: max(16px, env(safe-area-inset-left, 0px));
     padding-right: max(16px, env(safe-area-inset-right, 0px));
   }
@@ -86,174 +83,234 @@
   /* ---------- En-tête ---------- */
   header.top {
     position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
-    background: var(--header);
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    background: var(--header); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--line);
   }
   .top .wrap { display: flex; align-items: center; gap: 16px; padding-block: 12px; flex-wrap: wrap; }
-  .logo {
-    font-family: var(--f-mono); font-weight: 500; font-size: var(--step--1);
-    color: var(--ink); text-decoration: none; white-space: nowrap;
-  }
+  .logo { font-family: var(--f-mono); font-weight: 500; font-size: var(--step--1); color: var(--ink); text-decoration: none; white-space: nowrap; }
   .logo b { color: var(--accent); font-weight: 500; }
   nav.links { display: flex; gap: 4px; margin-left: auto; overflow-x: auto; }
   nav.links a {
     color: var(--muted); text-decoration: none; font-weight: 500; font-size: 0.92rem;
-    padding: 6px 10px; border-radius: 8px; white-space: nowrap;
+    padding: 6px 12px; border-radius: 8px; white-space: nowrap;
   }
   nav.links a:hover { color: var(--ink); background: var(--accent-soft); }
+  nav.links a[aria-current="page"] { color: var(--accent-ink); background: var(--accent); }
   .controls { display: flex; gap: 8px; align-items: center; }
   .icon-btn {
     width: 36px; height: 36px; display: grid; place-items: center;
-    border: 1px solid var(--line); border-radius: 10px; background: var(--surface);
-    color: var(--ink); cursor: pointer;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); cursor: pointer;
   }
   .icon-btn svg { width: 18px; height: 18px; }
   .lang { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
   .lang button {
-    font-family: var(--f-mono); font-size: 0.78rem; font-weight: 500;
-    border: 0; padding: 0 10px; height: 34px; cursor: pointer;
-    background: var(--surface); color: var(--muted);
+    font-family: var(--f-mono); font-size: 0.78rem; font-weight: 500; border: 0; padding: 0 10px; height: 34px;
+    cursor: pointer; background: var(--surface); color: var(--muted);
   }
   .lang button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
-  @media (max-width: 720px) {
+  @media (max-width: 760px) {
     nav.links { order: 3; width: 100%; margin-left: 0; }
     .controls { margin-left: auto; }
   }
 
-  /* ---------- Titres de section ---------- */
-  section { padding-block: 56px; }
-  .eyebrow {
-    font-family: var(--f-mono); font-size: var(--step--1); color: var(--accent);
-    letter-spacing: 0.04em; margin: 0 0 6px;
-  }
+  /* ---------- Vues ---------- */
+  .view { padding-block: 40px 72px; }
+  .view-head { margin-bottom: 28px; padding: 6px 0; }
+  section.block { padding-block: 36px; }
+  .eyebrow { font-family: var(--f-mono); font-size: var(--step--1); color: var(--accent); letter-spacing: 0.04em; margin: 0 0 6px; }
   h1, h2, h3 { font-family: var(--f-display); line-height: 1.15; text-wrap: balance; margin: 0; }
+  h1 { font-size: var(--step-4); letter-spacing: -0.02em; }
   h2 { font-size: var(--step-3); margin-bottom: 8px; }
-  .lead { color: var(--muted); max-width: 62ch; margin: 0 0 28px; }
+  .lead { color: var(--muted); max-width: 64ch; margin: 8px 0 0; }
+  .row-head { display: flex; justify-content: space-between; align-items: end; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
 
-  /* ---------- Héros ---------- */
-  .hero { padding-block: 64px 40px; }
-  .hero .grid { display: grid; grid-template-columns: auto 1fr; gap: 40px; align-items: center; }
-  .hero .grid > * { min-width: 0; }
-  .portrait {
-    width: 200px; aspect-ratio: 1; max-width: 100%; border-radius: 28px; overflow: hidden;
-    border: 1px solid var(--line); background: var(--accent-soft);
-    box-shadow: 10px 10px 0 var(--accent-soft);
-  }
-  .portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .hero h1 { font-size: var(--step-4); letter-spacing: -0.02em; }
-  .hero .role { font-size: var(--step-1); color: var(--accent); font-weight: 600; margin: 8px 0 14px; font-family: var(--f-display); }
-  .hero p.pitch { color: var(--muted); max-width: 60ch; margin: 0 0 18px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; padding: 0; list-style: none; }
-  .chips li {
-    font-size: 0.86rem; padding: 4px 12px; border-radius: 999px;
-    border: 1px solid var(--line); background: var(--surface); color: var(--ink);
-  }
-  .actions { display: flex; flex-wrap: wrap; gap: 10px; }
   .btn {
-    display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font: inherit;
     font-weight: 600; font-size: 0.95rem; padding: 10px 18px; border-radius: 10px;
     border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer;
   }
   .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .btn.small { font-size: 0.86rem; padding: 7px 14px; }
   .btn:hover { transform: translateY(-1px); }
   @media (prefers-reduced-motion: reduce) { .btn:hover { transform: none; } }
-  @media (max-width: 720px) {
-    .hero .grid { grid-template-columns: 1fr; gap: 24px; }
-    .portrait { width: 140px; }
-  }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
-  /* ---------- Projets ---------- */
-  .projects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-  .project {
-    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-    padding: 22px; display: flex; flex-direction: column; gap: 12px; min-width: 0;
-  }
-  .project.featured { grid-column: 1 / -1; border-color: var(--accent); }
-  .project .head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-  .project h3 { font-size: var(--step-2); }
-  .tag {
-    font-family: var(--f-mono); font-size: 0.74rem; padding: 3px 9px; border-radius: 6px;
-    background: var(--accent-soft); color: var(--accent); white-space: nowrap;
-  }
-  .project p { margin: 0; color: var(--muted); }
-  .project ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
-  .project li { color: var(--ink); }
-  .stack, .project ul.stack { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0; }
-  .stack li {
-    font-family: var(--f-mono); font-size: 0.76rem; color: var(--muted);
-    border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px;
-  }
-  .log {
-    font-family: var(--f-mono); font-size: 0.8rem; color: var(--muted);
-    border-top: 1px dashed var(--line); padding-top: 10px; margin-top: auto;
-    overflow-x: auto; white-space: nowrap;
-  }
-  .log b { color: var(--spark); font-weight: 500; }
-  .project .play { display: flex; flex-wrap: wrap; gap: 8px; }
-  .project .play .btn { font-size: 0.86rem; padding: 7px 14px; }
-  .mini { list-style: none; margin: 0; padding: 0 !important; display: grid; gap: 12px; }
-  .mini li { display: grid; gap: 2px; }
-  .mini .t { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; font-weight: 600; }
-  .mini p { font-size: 0.92rem; }
-  @media (max-width: 720px) { .projects { grid-template-columns: 1fr; } }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .chips li { font-size: 0.86rem; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); }
+  .stack { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0; }
+  .stack li { font-family: var(--f-mono); font-size: 0.75rem; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; background: var(--surface); }
+  .tag { font-family: var(--f-mono); font-size: 0.72rem; padding: 3px 9px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
 
-  /* ---------- Passions ---------- */
-  .interests { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-  .interest {
-    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-    padding: 16px 12px; text-align: center; display: grid; gap: 6px; justify-items: center;
+  /* ---------- Accueil ---------- */
+  .hero { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 44px; align-items: center; padding-block: 28px 12px; }
+  .portrait {
+    width: 210px; aspect-ratio: 1; max-width: 100%; border-radius: 50%; overflow: hidden;
+    border: 6px solid var(--surface); outline: 1px solid var(--line); background: var(--accent-soft);
   }
-  .interest canvas { width: 100px; height: 80px; max-width: 100%; }
-  .interest h3 { font-size: var(--step-0); }
-  @media (max-width: 720px) { .interests { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero .role { font-size: var(--step-1); color: var(--accent); font-weight: 600; margin: 8px 0 14px; font-family: var(--f-display); }
+  .hero .pitch { color: var(--muted); max-width: 62ch; margin: 0 0 18px; }
+  .hero .chips { margin-bottom: 22px; }
+  @media (max-width: 760px) { .hero { grid-template-columns: 1fr; gap: 24px; } .portrait { width: 150px; } }
 
-  /* ---------- Expérience et parcours ---------- */
-  .timeline { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--line); display: grid; gap: 26px; }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 36px; }
+  .stat { border-left: 2px solid var(--accent); padding: 4px 0 4px 14px; }
+  .stat b { display: block; font-family: var(--f-display); font-size: var(--step-3); line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted); font-size: 0.88rem; }
+  @media (max-width: 760px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  .timeline { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--line); display: grid; gap: 22px; }
   .timeline > li { position: relative; padding-left: 26px; }
   .timeline > li::before {
     content: ""; position: absolute; left: -8px; top: 7px; width: 14px; height: 14px;
     border-radius: 50%; background: var(--bg); border: 3px solid var(--accent);
   }
   .timeline > li.minor::before { border-color: var(--line); }
-  .t-head { display: flex; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; align-items: baseline; }
+  .t-head { display: flex; justify-content: space-between; gap: 4px 16px; flex-wrap: wrap; align-items: baseline; }
   .t-head h3 { font-size: var(--step-1); }
   .when { font-family: var(--f-mono); font-size: 0.8rem; color: var(--muted); }
-  .where { color: var(--accent); font-weight: 500; margin: 2px 0 6px; }
-  .timeline p, .timeline ul { margin: 0; color: var(--muted); }
-  .timeline ul { padding-left: 18px; display: grid; gap: 3px; }
+  .where { color: var(--accent); font-weight: 500; margin: 2px 0 4px; }
+  .timeline p { margin: 0; color: var(--muted); }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+
+  .interests { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .interest { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 12px; text-align: center; display: grid; gap: 6px; justify-items: center; }
+  .interest canvas { width: 100px; height: 80px; max-width: 100%; }
+  .interest h3 { font-size: var(--step-0); }
+  @media (max-width: 760px) { .interests { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  /* ---------- Cartes projet ---------- */
+  .grid-projects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 960px) { .grid-projects { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 620px) { .grid-projects { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0;
+    text-align: left; font: inherit; color: inherit; cursor: pointer;
+  }
+  .card:hover { border-color: var(--accent); }
+  .card .top-line { display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .card .kind { font-family: var(--f-mono); font-size: 0.74rem; color: var(--muted); }
+  .card h3 { font-size: var(--step-1); }
+  .card p { margin: 0; color: var(--muted); font-size: 0.94rem; }
+  .card .stack { margin-top: auto; }
+  .card .more { font: inherit; font-size: 0.84rem; color: var(--accent); font-weight: 600; background: none; border: 0; padding: 0; cursor: pointer; align-self: start; }
+  .card.star { border-color: var(--accent); }
+
+  .toolbar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 20px; }
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filters button {
+    font: inherit; font-size: 0.88rem; padding: 6px 14px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+  }
+  .filters button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .search { margin-left: auto; position: relative; }
+  .search input {
+    font: inherit; font-size: 0.92rem; padding: 8px 12px 8px 34px; border-radius: 10px; width: 240px; max-width: 100%;
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  }
+  .search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--muted); }
+  .count { font-family: var(--f-mono); font-size: 0.8rem; color: var(--muted); margin-bottom: 12px; }
+  .empty { padding: 30px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: var(--radius); }
+  @media (max-width: 620px) { .search { margin-left: 0; width: 100%; } .search input { width: 100%; } }
+
+  /* ---------- Fiche projet ---------- */
+  dialog.sheet {
+    width: min(720px, calc(100% - 32px)); max-height: calc(100% - 48px); padding: 0; border: 1px solid var(--line);
+    border-radius: 18px; background: var(--surface); color: var(--ink);
+  }
+  dialog.sheet::backdrop { background: rgba(10, 8, 20, 0.55); }
+  .sheet-in { padding: 28px; display: grid; gap: 14px; }
+  .sheet-in .top-line { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .sheet-in h2 { font-size: var(--step-3); padding-right: 40px; }
+  .sheet-in p { margin: 0; color: var(--muted); }
+  .sheet-in ul.did { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+  .sheet-in h3 { font-size: var(--step--1); font-family: var(--f-mono); color: var(--accent); font-weight: 500; letter-spacing: 0.04em; }
+  .sheet-close { position: absolute; top: 14px; right: 14px; }
+  .proof { font-family: var(--f-mono); font-size: 0.8rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 10px; }
+  .proof b { color: var(--spark); font-weight: 500; }
 
   /* ---------- Compétences ---------- */
-  .skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
-  .skill-group h3 { font-size: var(--step-0); margin-bottom: 10px; color: var(--ink); }
-  .skill-group .stack li { font-size: 0.82rem; color: var(--ink); background: var(--surface); }
-  .aside { margin-top: 28px; color: var(--muted); }
+  .but-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 960px) { .but-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 620px) { .but-grid { grid-template-columns: 1fr; } }
+  .comp { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+  .comp .num { font-family: var(--f-mono); font-size: 0.78rem; color: var(--accent); }
+  .comp h3 { font-size: var(--step-1); }
+  .comp p { margin: 0; color: var(--muted); font-size: 0.93rem; }
+  .proofs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .proofs button, .tech-results button {
+    font: inherit; font-size: 0.8rem; padding: 3px 10px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: transparent; color: var(--accent);
+  }
+  .proofs button:hover, .tech-results button:hover { background: var(--accent); color: var(--accent-ink); }
+
+  .tech-wrap { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  @media (max-width: 860px) { .tech-wrap { grid-template-columns: 1fr; } }
+  .tech-groups { display: grid; gap: 18px; }
+  .tech-group h3 { font-size: var(--step-0); margin-bottom: 8px; }
+  .tech-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tech-list button {
+    font-family: var(--f-mono); font-size: 0.8rem; padding: 4px 10px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink); display: inline-flex; gap: 6px; align-items: center;
+  }
+  .tech-list button small { color: var(--muted); font-size: 0.72rem; }
+  .tech-list button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+  .tech-list button[aria-pressed="true"] small { color: var(--accent-ink); }
+  .tech-panel {
+    position: sticky; top: 90px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 20px; display: grid; gap: 10px;
+  }
+  .tech-panel h3 { font-size: var(--step-1); }
+  .tech-panel p { margin: 0; color: var(--muted); font-size: 0.93rem; }
+  .tech-results { display: flex; flex-wrap: wrap; gap: 6px; }
+  .soft { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .soft div { border-left: 2px solid var(--bloom); padding: 2px 0 2px 12px; }
+  .soft b { display: block; }
+  .soft span { color: var(--muted); font-size: 0.9rem; }
+  @media (max-width: 760px) { .soft { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
   /* ---------- Contact ---------- */
-  .contact {
-    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-    padding: 28px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px; align-items: center;
+  .contact-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  @media (max-width: 860px) { .contact-grid { grid-template-columns: 1fr; } }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+  form.mail-form { display: grid; gap: 16px; }
+  .field { display: grid; gap: 6px; }
+  .field label, .field legend { font-weight: 600; font-size: 0.92rem; }
+  .field .hint { color: var(--muted); font-size: 0.82rem; }
+  .field input, .field textarea {
+    font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--ink); width: 100%; box-sizing: border-box;
   }
-  .mail {
-    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-    font-family: var(--f-mono); font-size: 1rem; margin: 14px 0 0;
+  .field textarea { min-height: 150px; resize: vertical; }
+  .field input[aria-invalid="true"], .field textarea[aria-invalid="true"] { border-color: var(--bloom); }
+  .err { color: var(--bloom); font-size: 0.84rem; min-height: 1.2em; margin: 0; }
+  fieldset.field { border: 0; padding: 0; margin: 0; }
+  .topics { display: flex; flex-wrap: wrap; gap: 8px; }
+  .topics label {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px;
+    border: 1px solid var(--line); cursor: pointer; font-weight: 500; font-size: 0.9rem;
   }
-  .mail span { user-select: all; overflow-wrap: anywhere; }
-  .copied { font-family: var(--f-body); font-size: 0.85rem; color: var(--spark); min-height: 1.3em; }
-  .contact .links-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-  .contact .links-list a, .contact .links-list span {
-    display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none;
-  }
-  .contact .links-list a:hover { color: var(--accent); }
-  .contact svg { width: 18px; height: 18px; flex: none; color: var(--accent); }
-  @media (max-width: 720px) { .contact { grid-template-columns: 1fr; } }
+  .topics input { accent-color: var(--accent); }
+  .topics label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .two-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+  @media (max-width: 620px) { .two-fields { grid-template-columns: 1fr; } }
+  .sent { display: grid; gap: 10px; border: 1px solid var(--accent); background: var(--accent-soft); border-radius: 12px; padding: 16px; }
+  .sent p { margin: 0; }
+  .side { display: grid; gap: 14px; }
+  .side .panel { padding: 18px 20px; display: grid; gap: 6px; }
+  .side h3 { font-size: var(--step-0); display: flex; gap: 8px; align-items: center; }
+  .side h3 svg { width: 18px; height: 18px; color: var(--accent); }
+  .side p { margin: 0; color: var(--muted); font-size: 0.93rem; }
+  .mail-line { font-family: var(--f-mono); font-size: 0.92rem; overflow-wrap: anywhere; user-select: all; color: var(--ink); }
+  .status { color: var(--spark); font-size: 0.85rem; min-height: 1.2em; margin: 0; }
 
-  /* ---------- Pied de page ---------- */
-  footer { border-top: 1px solid var(--line); padding-block: 28px 40px; color: var(--muted); font-size: 0.88rem; }
-  footer .wrap { display: grid; gap: 12px; }
+  footer { border-top: 1px solid var(--line); padding-block: 26px 40px; color: var(--muted); font-size: 0.88rem; position: relative; z-index: 1; }
+  footer .wrap { display: grid; gap: 10px; }
   details summary { cursor: pointer; color: var(--ink); width: max-content; }
-  details[open] summary { margin-bottom: 10px; }
-  details p { margin: 0 0 8px; max-width: 70ch; }
+  details[open] summary { margin-bottom: 8px; }
+  details p { margin: 0 0 6px; max-width: 70ch; }
 </style>
 
 </head>
@@ -264,12 +321,11 @@
 <header class="top">
   <div class="wrap">
     <a class="logo" href="#accueil">~/timoti<b>_</b>gomes</a>
-    <nav class="links" aria-label="Sections">
-      <a href="#projets" data-i18n="nav_projects">Projets</a>
-      <a href="#experience" data-i18n="nav_experience">Expérience</a>
-      <a href="#competences" data-i18n="nav_skills">Compétences</a>
-      <a href="#formation" data-i18n="nav_education">Formation</a>
-      <a href="#contact" data-i18n="nav_contact">Contact</a>
+    <nav class="links" aria-label="Pages">
+      <a href="#accueil" data-route="accueil" data-i18n="nav_home">Accueil</a>
+      <a href="#projets" data-route="projets" data-i18n="nav_projects">Projets</a>
+      <a href="#competences" data-route="competences" data-i18n="nav_skills">Compétences</a>
+      <a href="#contact" data-route="contact" data-i18n="nav_contact">Contact</a>
     </nav>
     <div class="controls">
       <button class="icon-btn" id="theme-btn" type="button" aria-label="Passer au thème sombre">
@@ -284,287 +340,236 @@
   </div>
 </header>
 
-<main id="accueil">
+<main>
 
-  <section class="hero">
-    <div class="wrap grid">
-      <div class="portrait"><img src="photo.jpg" alt="Portrait de Timoti Gomes Dos Santos" width="480" height="480"></div>
-      <div>
-        <p class="eyebrow" data-i18n="hero_eyebrow">Portfolio · BUT Informatique</p>
-        <h1>Timoti Gomes Dos Santos</h1>
-        <p class="role" data-i18n="hero_role">Étudiant en 3e année · Développement web</p>
-        <p class="pitch" data-i18n="hero_pitch">J'ai 20 ans et j'étudie à l'IUT de Reims-Châlons-Charleville. Je construis des applications web de bout en bout, de l'interface React à l'API Symfony, et j'ai livré des outils utilisés chaque jour par une équipe pendant mon stage chez NOVAE. Je recherche un stage en développement.</p>
-        <ul class="chips">
-          <li data-i18n="chip_place">📍 Aisne / Marne</li>
-          <li data-i18n="chip_car">🚗 Permis B, véhiculé</li>
-          <li data-i18n="chip_lang">🇬🇧 Anglais B2</li>
-          <li data-i18n="chip_es">🇪🇸 Espagnol scolaire</li>
-        </ul>
-        <div class="actions">
-          <a class="btn primary" href="#projets" data-i18n="btn_projects">Voir mes projets</a>
-          <a class="btn" href="#contact" data-i18n="btn_contact">Me contacter</a>
-          <a class="btn" href="https://github.com/timgmds" target="_blank" rel="noopener">GitHub</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="projets">
+  <!-- ==================== ACCUEIL ==================== -->
+  <div class="view" id="view-accueil" data-view="accueil">
     <div class="wrap">
-      <p class="eyebrow" data-i18n="proj_eyebrow">git log --projets</p>
-      <h2 data-i18n="proj_title">Projets</h2>
-      <p class="lead" data-i18n="proj_lead">Un projet d'équipe, des projets personnels. Pour chacun, ce que j'ai fait moi-même.</p>
-
-      <div class="projects">
-
-        <article class="project featured">
-          <div class="head">
-            <h3 data-i18n="p1_title">Chasse au trésor</h3>
-            <span class="tag" data-i18n="p1_tag">SAÉ 5.01 · équipe de 5</span>
-          </div>
-          <p data-i18n="p1_desc">Une application installable où des joueurs résolvent des énigmes en suivant un parcours : texte, choix multiple, QR code à scanner ou point GPS à atteindre. Les concepteurs créent les chasses dans un back-office.</p>
-          <ul>
-            <li data-i18n="p1_b1"><strong>Front-end :</strong> profil et statistiques du joueur, classement des joueurs et des équipages, emblème et difficulté des chasses, tests Vitest ajoutés à l'intégration continue.</li>
-            <li data-i18n="p1_b2"><strong>API :</strong> énigmes par QR code (avec affiche A5 imprimable) et par position GPS, passage à l'énigme suivante, verrous contre les requêtes envoyées en double, tests Codeception.</li>
-            <li data-i18n="p1_b3"><strong>En équipe :</strong> GitLab, branches de fonctionnalité, merge requests relues, intégration continue.</li>
-          </ul>
-          <ul class="stack">
-            <li>React 19</li><li>TypeScript</li><li>Tailwind CSS</li><li>PWA</li><li>JWT</li><li>Symfony 8</li><li>API Platform</li><li>PostgreSQL</li><li>Docker</li><li>GitLab CI</li>
-          </ul>
-          <div class="log" data-i18n="p1_log"><b>69</b> commits dans le front · <b>63</b> dans l'API · sur 754 pour l'équipe</div>
-        </article>
-
-        <article class="project">
-          <div class="head">
-            <h3>Le Labo Quotidien</h3>
-            <span class="tag" data-i18n="tag_personal">Personnel</span>
-          </div>
-          <p data-i18n="p2_desc">Un site qui publie et teste chaque jour une idée de micro-projet, avec un back-office pour suivre les résultats.</p>
-          <ul>
-            <li data-i18n="p2_b1">App Router de Next.js : composants serveur par défaut, 6 composants clients sur 28.</li>
-            <li data-i18n="p2_b2">Composants réutilisables typés, accessibilité (ARIA, focus visible, lecteurs d'écran).</li>
-            <li data-i18n="p2_b3">Réponses de l'API Claude validées avec Zod, base SQLite.</li>
-          </ul>
-          <ul class="stack"><li>Next.js 16</li><li>React</li><li>TypeScript</li><li>Tailwind</li><li>Zod</li><li>SQLite</li><li>Docker</li></ul>
-          <div class="play">
-            <a class="btn" href="https://github.com/timgmds/labo-quotidien" target="_blank" rel="noopener" data-i18n="btn_code">Voir le code</a>
-          </div>
-        </article>
-
-        <article class="project">
-          <div class="head">
-            <h3>Gaming Hub</h3>
-            <span class="tag" data-i18n="tag_personal">Personnel</span>
-          </div>
-          <p data-i18n="p3_desc">Une plateforme de 7 jeux web (échecs, poker, puissance 4…) jouables en ligne à deux, avec classement ELO.</p>
-          <ul>
-            <li data-i18n="p3_b1">API JSON en PHP sans framework, moteurs d'échecs et de poker côté serveur.</li>
-            <li data-i18n="p3_b2">20 tables MariaDB, protection CSRF et anti-bruteforce.</li>
-            <li data-i18n="p3_b3">Version mobile, application installable, Docker Compose.</li>
-          </ul>
-          <ul class="stack"><li>JavaScript</li><li>PHP 8.3</li><li>MariaDB</li><li>PWA</li><li>Docker</li></ul>
-          <div class="play">
-            <a class="btn" href="https://github.com/timgmds/gaming-hub" target="_blank" rel="noopener" data-i18n="btn_code">Voir le code</a>
-          </div>
-        </article>
-
-        <article class="project">
-          <div class="head">
-            <h3>Neon Warfare</h3>
-            <span class="tag" data-i18n="tag_personal">Personnel</span>
-          </div>
-          <p data-i18n="p6_desc">Un tower defense néon qui tient dans un seul fichier HTML, sans aucune dépendance. Il se joue seul ou de 2 à 4 joueurs en réseau, s'installe comme une application et fonctionne hors ligne.</p>
-          <ul>
-            <li data-i18n="p6_b1">Multijoueur en direct par WebRTC, avec relais de secours si la liaison directe tombe.</li>
-            <li data-i18n="p6_b2">Plusieurs modes de jeu, défi du jour et sauvegarde automatique entre deux vagues.</li>
-          </ul>
-          <ul class="stack"><li>JavaScript</li><li>Canvas</li><li>WebRTC</li><li>PWA</li></ul>
-          <div class="play">
-            <a class="btn primary" href="https://timgmds.github.io/neon-warfare/" target="_blank" rel="noopener" data-i18n="btn_play">Jouer en ligne</a>
-            <a class="btn" href="https://github.com/timgmds/neon-warfare" target="_blank" rel="noopener" data-i18n="btn_code">Voir le code</a>
-          </div>
-        </article>
-
-        <article class="project">
-          <div class="head">
-            <h3>Lost Island</h3>
-            <span class="tag" data-i18n="tag_personal">Personnel</span>
-          </div>
-          <p data-i18n="p4_desc">Un jeu de survie en 3D low-poly. La logique (inventaire, fabrication, survie, sauvegarde, météo) est séparée du rendu et testée.</p>
-          <ul class="stack"><li>JavaScript</li><li>Three.js</li><li>Vite</li><li data-i18n="p4_tests">7 suites Vitest</li></ul>
-        </article>
-
-        <article class="project">
-          <div class="head">
-            <h3>Le Dernier Feu</h3>
-            <span class="tag" data-i18n="tag_personal">Personnel</span>
-          </div>
-          <p data-i18n="p5_desc">Un jeu de gestion en pixel art : garder un phare breton allumé en 1899. La simulation est écrite sans aucun graphisme, l'affichage est confié à Phaser.</p>
-          <ul class="stack"><li>TypeScript</li><li>Phaser 3</li><li>Vite</li></ul>
-        </article>
-
-        <article class="project">
-          <div class="head">
-            <h3 data-i18n="p7_title">Autres projets</h3>
-          </div>
-          <ul class="mini">
-            <li>
-              <span class="t">Resto N <span class="tag" data-i18n="tag_academic">Scolaire</span></span>
-              <p data-i18n="p7_resto">Application web de gestion pour la restauration, menée en projet d'équipe structuré.</p>
-              <ul class="stack"><li>Symfony</li><li data-i18n="p7_db">Base de données</li><li data-i18n="p7_debug">Débogage</li><li data-i18n="p7_pm">Gestion de projet</li></ul>
-            </li>
-            <li>
-              <span class="t"><span data-i18n="p7_calc_title">Calculateur</span> <span class="tag" data-i18n="tag_personal">Personnel</span></span>
-              <p data-i18n="p7_calc">Un outil de calcul interactif fait en HTML, CSS et JavaScript.</p>
-              <ul class="stack"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
-            </li>
-          </ul>
-        </article>
-
-      </div>
-    </div>
-  </section>
-
-  <section id="experience">
-    <div class="wrap">
-      <p class="eyebrow" data-i18n="exp_eyebrow">Expérience</p>
-      <h2 data-i18n="exp_title">Expérience professionnelle</h2>
-      <p class="lead" data-i18n="exp_lead">Un stage en entreprise et des jobs d'été qui m'ont appris le travail en équipe.</p>
-      <ol class="timeline">
-        <li>
-          <div class="t-head">
-            <h3 data-i18n="e1_title">Stagiaire Data Analyst – RPA et BI</h3>
-            <span class="when" data-i18n="e1_when">avr. – juin 2026 · 8 semaines</span>
-          </div>
-          <p class="where" data-i18n="e1_where">NOVAE – département Garantie pour Volkswagen Group France</p>
-          <ul>
-            <li data-i18n="e1_b1">Automate Power Automate de suivi des courriers de relance, utilisé par l'équipe.</li>
-            <li data-i18n="e1_b2">Tableaux de bord et outil de ciblage des garages sous Power BI, avec des mesures DAX.</li>
-            <li data-i18n="e1_b3">Points hebdomadaires, démonstrations aux utilisateurs et ajustements selon leurs retours.</li>
-          </ul>
-        </li>
-        <li class="minor">
-          <div class="t-head">
-            <h3 data-i18n="e2_title">Employé libre-service et métiers de bouche</h3>
-            <span class="when" data-i18n="e2_when">juin – sept. 2026</span>
-          </div>
-          <p class="where">Super U, Crouy</p>
-          <p data-i18n="e2_desc">Poissonnerie, charcuterie, rayons frais et sec, traçabilité.</p>
-        </li>
-        <li class="minor">
-          <div class="t-head">
-            <h3 data-i18n="e3_title">Employé commercial</h3>
-            <span class="when" data-i18n="e3_when">juil. – août 2025</span>
-          </div>
-          <p class="where">Carrefour, Berck</p>
-          <p data-i18n="e3_desc">Mise en rayon et service client en période de forte affluence.</p>
-        </li>
-        <li class="minor">
-          <div class="t-head">
-            <h3 data-i18n="e4_title">Auxiliaire vétérinaire</h3>
-            <span class="when" data-i18n="e4_when">févr. – mars 2024</span>
-          </div>
-          <p class="where" data-i18n="e4_where">Cabinet vétérinaire Arche de Noé, Crouy</p>
-          <p data-i18n="e4_desc">Gestion des stocks informatisée, accueil de la clientèle.</p>
-        </li>
-      </ol>
-    </div>
-  </section>
-
-  <section id="competences">
-    <div class="wrap">
-      <p class="eyebrow" data-i18n="sk_eyebrow">Compétences</p>
-      <h2 data-i18n="sk_title">Ce que j'utilise</h2>
-      <p class="lead" data-i18n="sk_lead">Les outils que j'ai employés dans les projets ci-dessus, en cours ou en stage.</p>
-      <div class="skills">
-        <div class="skill-group">
-          <h3 data-i18n="sk_front">Front-end</h3>
-          <ul class="stack"><li>JavaScript</li><li>TypeScript</li><li>React</li><li>Next.js</li><li>HTML / CSS</li><li>Tailwind CSS</li><li>PWA</li><li data-i18n="sk_a11y">Accessibilité (ARIA)</li></ul>
-        </div>
-        <div class="skill-group">
-          <h3 data-i18n="sk_back">Back-end et données</h3>
-          <ul class="stack"><li>PHP / Symfony</li><li>API Platform</li><li>Doctrine</li><li>API REST / JWT</li><li>Hono</li><li>Python</li><li>C#</li><li>PostgreSQL</li><li>MariaDB</li><li>SQLite</li><li>MCD / MLD</li></ul>
-        </div>
-        <div class="skill-group">
-          <h3 data-i18n="sk_quality">Outils et qualité</h3>
-          <ul class="stack"><li>Git / GitHub / GitLab</li><li>GitLab CI</li><li>Docker</li><li>Vite</li><li>Vitest</li><li>Codeception</li><li>ESLint / Prettier</li><li>PHPStan</li><li>Linux</li></ul>
-        </div>
-        <div class="skill-group">
-          <h3 data-i18n="sk_data">Data et méthodes</h3>
-          <ul class="stack"><li>Power BI / DAX</li><li>Power Automate</li><li>SharePoint</li><li>Agile / Scrum</li><li data-i18n="sk_oop">POO</li><li>UML</li></ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="passions">
-    <div class="wrap">
-      <p class="eyebrow" data-i18n="in_eyebrow">Passions</p>
-      <h2 data-i18n="in_title">En dehors du code</h2>
-      <p class="lead" data-i18n="in_lead">Ce qui me fait bouger quand je ne suis pas devant un écran… ou un peu quand même.</p>
-      <div class="interests">
-        <div class="interest"><canvas id="gym-canvas" width="100" height="80" aria-hidden="true"></canvas><h3 data-i18n="in_gym">Salle de sport</h3></div>
-        <div class="interest"><canvas id="gaming-canvas" width="100" height="80" aria-hidden="true"></canvas><h3 data-i18n="in_gaming">Jeux vidéo</h3></div>
-        <div class="interest"><canvas id="bike-canvas" width="100" height="80" aria-hidden="true"></canvas><h3 data-i18n="in_bike">Vélo</h3></div>
-        <div class="interest"><canvas id="park-canvas" width="100" height="80" aria-hidden="true"></canvas><h3 data-i18n="in_park">Nature et détente</h3></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="formation">
-    <div class="wrap">
-      <p class="eyebrow" data-i18n="ed_eyebrow">Formation</p>
-      <h2 data-i18n="ed_title">Parcours</h2>
-      <ol class="timeline">
-        <li>
-          <div class="t-head">
-            <h3 data-i18n="ed1_title">BUT Informatique, 3e année</h3>
-            <span class="when" data-i18n="ed1_when">depuis sept. 2024</span>
-          </div>
-          <p class="where">IUT de Reims-Châlons-Charleville</p>
-          <p data-i18n="ed1_desc">Parcours Réalisation d'applications : conception, développement, validation.</p>
-        </li>
-        <li class="minor">
-          <div class="t-head">
-            <h3 data-i18n="ed2_title">Baccalauréat général</h3>
-            <span class="when">2024</span>
-          </div>
-          <p class="where" data-i18n="ed2_where">Lycée Léonard de Vinci, Soissons</p>
-          <p data-i18n="ed2_desc">Spécialités mathématiques et NSI. Mobilité Erasmus+ en Belgique, Croatie et Roumanie.</p>
-        </li>
-      </ol>
-    </div>
-  </section>
-
-  <section id="contact">
-    <div class="wrap">
-      <div class="contact">
+      <div class="hero view-head">
+        <div class="portrait"><img src="photo.jpg" alt="Portrait de Timoti Gomes Dos Santos" width="480" height="480"></div>
         <div>
-          <p class="eyebrow" data-i18n="ct_eyebrow">Contact</p>
-          <h2 data-i18n="ct_title">Un stage ou un projet ? Écrivez-moi.</h2>
-          <p class="mail">
-            <span id="mail-text">timoti.gomes.dev@gmail.com</span>
-            <button class="btn" type="button" id="copy-btn" data-i18n="ct_copy">Copier l'adresse</button>
-          </p>
-          <p class="copied" id="copied" role="status" aria-live="polite"></p>
+          <p class="eyebrow" data-i18n="hero_eyebrow">Portfolio · BUT Informatique</p>
+          <h1>Timoti Gomes Dos Santos</h1>
+          <p class="role" data-i18n="hero_role">Étudiant en 3e année · Développement web et jeux</p>
+          <p class="pitch" data-i18n="hero_pitch">J'ai 20 ans et j'étudie à l'IUT de Reims-Châlons-Charleville. Je construis des applications de bout en bout, de l'interface React à l'API Symfony, et je fais pousser des jeux sur mon temps libre. Pendant mon stage chez NOVAE, j'ai livré des outils utilisés chaque jour par une équipe. Je recherche un stage en développement.</p>
+          <ul class="chips">
+            <li data-i18n="chip_place">📍 Aisne / Marne</li>
+            <li data-i18n="chip_car">🚗 Permis B, véhiculé</li>
+            <li data-i18n="chip_lang">🇬🇧 Anglais B2</li>
+            <li data-i18n="chip_es">🇪🇸 Espagnol scolaire</li>
+          </ul>
+          <div class="actions">
+            <a class="btn primary" href="#projets" data-i18n="btn_projects">Voir mes projets</a>
+            <a class="btn" href="#contact" data-i18n="btn_contact">Me contacter</a>
+            <a class="btn" href="https://github.com/timgmds" target="_blank" rel="noopener">GitHub</a>
+          </div>
         </div>
-        <ul class="links-list">
-          <li><a href="mailto:timoti.gomes.dev@gmail.com">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-            <span data-i18n="ct_mail">Ouvrir ma messagerie</span></a></li>
-          <li><a href="https://www.linkedin.com/in/timoti-gomes-dos-santos-465318349" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.5c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9V21H9z"/></svg>
-            LinkedIn</a></li>
-          <li><a href="https://github.com/timgmds" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>
-            github.com/timgmds</a></li>
-          <li><span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
-            <span data-i18n="ct_place">Aisne / Marne · mobile</span></span></li>
-        </ul>
+      </div>
+
+      <div class="stats" id="stats"></div>
+
+      <section class="block">
+        <div class="row-head">
+          <div>
+            <p class="eyebrow" data-i18n="feat_eyebrow">Sélection</p>
+            <h2 data-i18n="feat_title">Trois projets pour commencer</h2>
+          </div>
+          <a class="btn small" href="#projets" data-i18n="feat_all">Tous les projets →</a>
+        </div>
+        <div class="grid-projects" id="featured"></div>
+      </section>
+
+      <section class="block two">
+        <div>
+          <p class="eyebrow" data-i18n="exp_eyebrow">Expérience</p>
+          <h2 data-i18n="exp_title">En entreprise</h2>
+          <ol class="timeline" style="margin-top:18px">
+            <li>
+              <div class="t-head"><h3 data-i18n="e1_title">Stagiaire Data Analyst – RPA et BI</h3><span class="when" data-i18n="e1_when">avr. – juin 2026</span></div>
+              <p class="where" data-i18n="e1_where">NOVAE, pour Volkswagen Group France</p>
+              <p data-i18n="e1_desc">Automates Power Automate et tableaux de bord Power BI utilisés au quotidien par l'équipe Garantie, ajustés à chaque démonstration.</p>
+            </li>
+            <li class="minor">
+              <div class="t-head"><h3 data-i18n="e2_title">Jobs d'été en grande surface</h3><span class="when">2025 – 2026</span></div>
+              <p class="where">Super U Crouy · Carrefour Berck</p>
+              <p data-i18n="e2_desc">Poissonnerie, charcuterie, rayons frais et sec, service client en forte affluence.</p>
+            </li>
+            <li class="minor">
+              <div class="t-head"><h3 data-i18n="e3_title">Auxiliaire vétérinaire</h3><span class="when" data-i18n="e3_when">févr. – mars 2024</span></div>
+              <p class="where" data-i18n="e3_where">Cabinet Arche de Noé, Crouy</p>
+              <p data-i18n="e3_desc">Gestion des stocks informatisée, accueil de la clientèle.</p>
+            </li>
+          </ol>
+        </div>
+        <div>
+          <p class="eyebrow" data-i18n="ed_eyebrow">Formation</p>
+          <h2 data-i18n="ed_title">Parcours</h2>
+          <ol class="timeline" style="margin-top:18px">
+            <li>
+              <div class="t-head"><h3 data-i18n="ed1_title">BUT Informatique, 3e année</h3><span class="when" data-i18n="ed1_when">depuis 2024</span></div>
+              <p class="where">IUT de Reims-Châlons-Charleville</p>
+              <p data-i18n="ed1_desc">Parcours Réalisation d'applications : conception, développement, validation.</p>
+            </li>
+            <li class="minor">
+              <div class="t-head"><h3 data-i18n="ed2_title">Baccalauréat général</h3><span class="when">2024</span></div>
+              <p class="where" data-i18n="ed2_where">Lycée Léonard de Vinci, Soissons</p>
+              <p data-i18n="ed2_desc">Spécialités mathématiques et NSI. Erasmus+ en Belgique, Croatie et Roumanie.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="block">
+        <p class="eyebrow" data-i18n="in_eyebrow">Passions</p>
+        <h2 data-i18n="in_title">En dehors du code</h2>
+        <p class="lead" data-i18n="in_lead">Ce qui me fait bouger quand je ne suis pas devant un écran… ou un peu quand même.</p>
+        <div class="interests" style="margin-top:20px">
+          <div class="interest"><canvas id="gym-canvas" width="100" height="80" aria-hidden="true"></canvas><h3 data-i18n="in_gym">Salle de sport</h3></div>
+          <div class="interest"><canvas id="gaming-canvas" width="100" height="80" aria-hidden="true"></canvas><h3 data-i18n="in_gaming">Jeux vidéo</h3></div>
+          <div class="interest"><canvas id="bike-canvas" width="100" height="80" aria-hidden="true"></canvas><h3 data-i18n="in_bike">Vélo</h3></div>
+          <div class="interest"><canvas id="park-canvas" width="100" height="80" aria-hidden="true"></canvas><h3 data-i18n="in_park">Nature et détente</h3></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ==================== PROJETS ==================== -->
+  <div class="view" id="view-projets" data-view="projets" hidden>
+    <div class="wrap">
+      <div class="view-head">
+        <p class="eyebrow" data-i18n="pj_eyebrow">git log --all</p>
+        <h1 data-i18n="pj_title">Tous mes projets</h1>
+        <p class="lead" data-i18n="pj_lead">Des projets d'équipe à l'IUT, des projets personnels et un stage. Ouvrez une fiche pour voir ce que j'ai fait moi-même.</p>
+      </div>
+      <div class="toolbar">
+        <div class="filters" id="filters" role="group" aria-label="Filtrer les projets"></div>
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" type="search" placeholder="React, Godot, Symfony…" aria-label="Rechercher un projet ou une techno">
+        </div>
+      </div>
+      <p class="count" id="count" aria-live="polite"></p>
+      <div class="grid-projects" id="all-projects"></div>
+    </div>
+  </div>
+
+  <!-- ==================== COMPÉTENCES ==================== -->
+  <div class="view" id="view-competences" data-view="competences" hidden>
+    <div class="wrap">
+      <div class="view-head">
+        <p class="eyebrow" data-i18n="sk_eyebrow">Compétences</p>
+        <h1 data-i18n="sk_title">Ce que je sais faire, preuves à l'appui</h1>
+        <p class="lead" data-i18n="sk_lead">Chaque compétence renvoie aux projets où je l'ai mise en œuvre. Cliquez sur un projet pour ouvrir sa fiche.</p>
+      </div>
+
+      <section class="block" style="padding-top:0">
+        <p class="eyebrow" data-i18n="but_eyebrow">Référentiel du BUT Informatique</p>
+        <h2 data-i18n="but_title">Les six compétences du BUT</h2>
+        <div class="but-grid" id="but-grid" style="margin-top:18px"></div>
+      </section>
+
+      <section class="block">
+        <p class="eyebrow" data-i18n="tech_eyebrow">Technologies</p>
+        <h2 data-i18n="tech_title">Mes outils, et où je les ai utilisés</h2>
+        <p class="lead" data-i18n="tech_lead">Le chiffre à côté de chaque outil indique dans combien de projets je l'ai employé. Choisissez-en un pour voir lesquels.</p>
+        <div class="tech-wrap" style="margin-top:20px">
+          <div class="tech-groups" id="tech-groups"></div>
+          <aside class="tech-panel" id="tech-panel" aria-live="polite"></aside>
+        </div>
+      </section>
+
+      <section class="block">
+        <p class="eyebrow" data-i18n="soft_eyebrow">Savoir-être</p>
+        <h2 data-i18n="soft_title">Comment je travaille</h2>
+        <div class="soft" style="margin-top:18px">
+          <div><b data-i18n="s1_t">Travail en équipe</b><span data-i18n="s1_d">SAÉ à cinq avec merge requests relues, TP en binôme, équipe Garantie chez NOVAE.</span></div>
+          <div><b data-i18n="s2_t">Rigueur</b><span data-i18n="s2_d">Tests automatisés, intégration continue, règles de validation des données.</span></div>
+          <div><b data-i18n="s3_t">Autonomie</b><span data-i18n="s3_d">Des projets personnels menés de l'idée à la mise en ligne.</span></div>
+          <div><b data-i18n="s4_t">Écoute des utilisateurs</b><span data-i18n="s4_d">Démonstrations et ajustements chaque semaine en stage, service client en magasin.</span></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ==================== CONTACT ==================== -->
+  <div class="view" id="view-contact" data-view="contact" hidden>
+    <div class="wrap">
+      <div class="view-head">
+        <p class="eyebrow" data-i18n="ct_eyebrow">Contact</p>
+        <h1 data-i18n="ct_title">Un stage, une alternance ou un projet ? Écrivez-moi.</h1>
+        <p class="lead" data-i18n="ct_lead">Remplissez le message ci-dessous : il s'ouvrira dans votre messagerie, prêt à envoyer. Vous pouvez aussi copier mon adresse.</p>
+      </div>
+      <div class="contact-grid">
+        <div class="panel" id="form-panel">
+          <form class="mail-form" id="mail-form" novalidate>
+            <fieldset class="field">
+              <legend data-i18n="f_topic">Objet</legend>
+              <div class="topics">
+                <label><input type="radio" name="topic" value="stage" id="t-stage" checked> <span data-i18n="f_t1">Stage</span></label>
+                <label><input type="radio" name="topic" value="alternance" id="t-alt"> <span data-i18n="f_t2">Alternance</span></label>
+                <label><input type="radio" name="topic" value="projet" id="t-proj"> <span data-i18n="f_t3">Projet</span></label>
+                <label><input type="radio" name="topic" value="autre" id="t-other"> <span data-i18n="f_t4">Autre</span></label>
+              </div>
+            </fieldset>
+            <div class="two-fields">
+              <div class="field">
+                <label for="f-name" data-i18n="f_name">Nom</label>
+                <input id="f-name" name="name" autocomplete="name" aria-describedby="e-name">
+                <p class="err" id="e-name"></p>
+              </div>
+              <div class="field">
+                <label for="f-org" data-i18n="f_org">Entreprise ou école</label>
+                <input id="f-org" name="org" autocomplete="organization">
+                <p class="hint" data-i18n="f_optional">Facultatif</p>
+              </div>
+            </div>
+            <div class="field">
+              <label for="f-email" data-i18n="f_email">Votre adresse e-mail</label>
+              <input id="f-email" name="email" type="email" autocomplete="email" aria-describedby="e-email">
+              <p class="err" id="e-email"></p>
+            </div>
+            <div class="field">
+              <label for="f-msg" data-i18n="f_msg">Message</label>
+              <textarea id="f-msg" name="message" aria-describedby="e-msg"></textarea>
+              <p class="err" id="e-msg"></p>
+            </div>
+            <div class="actions">
+              <button class="btn primary" type="submit" data-i18n="f_send">Préparer le message</button>
+            </div>
+          </form>
+          <div class="sent" id="sent" hidden tabindex="-1">
+            <p><strong data-i18n="sent_t">Votre message est prêt.</strong> <span data-i18n="sent_d">Votre messagerie devrait s'ouvrir avec le message rempli. Si rien ne s'ouvre, copiez-le et envoyez-le à l'adresse indiquée.</span></p>
+            <div class="actions">
+              <button class="btn small" type="button" id="copy-msg" data-i18n="sent_copy">Copier le message</button>
+              <button class="btn small" type="button" id="new-msg" data-i18n="sent_new">Écrire un autre message</button>
+            </div>
+            <p class="status" id="msg-status" role="status"></p>
+          </div>
+        </div>
+
+        <div class="side">
+          <div class="panel">
+            <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span data-i18n="c_mail">E-mail</span></h3>
+            <span class="mail-line" id="mail-text">timoti.gomes.dev@gmail.com</span>
+            <div class="actions"><button class="btn small" type="button" id="copy-mail" data-i18n="c_copy">Copier l'adresse</button></div>
+            <p class="status" id="mail-status" role="status"></p>
+          </div>
+          <div class="panel">
+            <h3><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.5c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9V21H9z"/></svg>LinkedIn</h3>
+            <a href="https://www.linkedin.com/in/timoti-gomes-dos-santos-465318349" target="_blank" rel="noopener" data-i18n="c_li">Voir mon profil LinkedIn</a>
+          </div>
+          <div class="panel">
+            <h3><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>GitHub</h3>
+            <a href="https://github.com/timgmds" target="_blank" rel="noopener">github.com/timgmds</a>
+          </div>
+          <div class="panel">
+            <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span data-i18n="c_where_t">Où et quand</span></h3>
+            <p data-i18n="c_where">Basé dans l'Aisne et la Marne, permis B et véhiculé. Je recherche un stage de fin de BUT en développement web.</p>
+          </div>
+        </div>
       </div>
     </div>
-  </section>
+  </div>
 
 </main>
 
@@ -575,282 +580,575 @@
       <summary data-i18n="legal_title">Mentions légales</summary>
       <p data-i18n="legal_editor"><strong>Éditeur :</strong> Timoti Gomes Dos Santos, timoti.gomes.dev@gmail.com.</p>
       <p><strong data-i18n="legal_host_label">Hébergement :</strong> <span id="host">Anthropic (claude.ai)</span>.</p>
-      <p data-i18n="legal_data">Ce site ne contient aucun formulaire, ne collecte aucune donnée personnelle et ne dépose aucun cookie de suivi.</p>
+      <p data-i18n="legal_data">Le formulaire de contact ne transmet rien à un serveur : il prépare un e-mail dans votre messagerie. Ce site ne dépose aucun cookie de suivi.</p>
     </details>
   </div>
 </footer>
 
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
+  <div class="sheet-in" id="sheet-in"></div>
+  <button class="icon-btn sheet-close" type="button" id="sheet-close" aria-label="Fermer">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+  </button>
+</dialog>
+
 <script>
-  const EN = {
-    nav_label: "Sections",
-    nav_projects: "Projects", nav_experience: "Experience", nav_skills: "Skills", nav_education: "Education", nav_contact: "Contact",
-    hero_eyebrow: "Portfolio · Computer science degree",
-    hero_role: "Third-year student · Web development",
-    hero_pitch: "I'm 20 and study at the IUT de Reims-Châlons-Charleville. I build web applications end to end, from the React interface to the Symfony API, and during my internship at NOVAE I shipped tools a team used every day. I'm looking for a development internship.",
-    chip_place: "📍 Aisne / Marne, France", chip_car: "🚗 Driving licence, own car", chip_lang: "🇬🇧 English B2", chip_es: "🇪🇸 Basic Spanish",
-    p6_desc: "A neon tower defense game that fits in a single HTML file with no dependencies. Play solo or with 2 to 4 players online; it installs as an app and works offline.",
-    p6_b1: "Live multiplayer over WebRTC, with a fallback relay when the direct link drops.",
-    p6_b2: "Several game modes, a daily challenge and an autosave between waves.",
-    btn_play: "Play online", btn_code: "View the code",
-    p7_title: "Other projects", tag_academic: "University",
-    p7_resto: "A restaurant management web app, built as a structured team project.",
-    p7_db: "Database", p7_debug: "Debugging", p7_pm: "Project management",
-    p7_calc_title: "Calculator", p7_calc: "An interactive calculator built with HTML, CSS and JavaScript.",
-    in_eyebrow: "Hobbies", in_title: "Away from the code",
-    in_lead: "What keeps me moving when I'm not in front of a screen… or still a little.",
-    in_gym: "Gym", in_gaming: "Video games", in_bike: "Cycling", in_park: "Nature and downtime",
-    btn_projects: "See my projects", btn_contact: "Contact me",
-    proj_eyebrow: "git log --projects", proj_title: "Projects",
-    proj_lead: "One team project and several personal ones. For each, what I built myself.",
-    p1_title: "Treasure Hunt", p1_tag: "University project · team of 5",
-    p1_desc: "An installable app where players solve riddles along a route: free text, multiple choice, a QR code to scan or a GPS point to reach. Designers build the hunts in a back office.",
-    p1_b1: "<strong>Front end:</strong> player profile and stats, leaderboard of players and crews, hunt emblem and difficulty, Vitest tests added to continuous integration.",
-    p1_b2: "<strong>API:</strong> QR code riddles (with a printable A5 poster) and GPS riddles, moving to the next riddle, locks against duplicate requests, Codeception tests.",
-    p1_b3: "<strong>As a team:</strong> GitLab, feature branches, reviewed merge requests, continuous integration.",
-    p1_log: "<b>69</b> commits in the front end · <b>63</b> in the API · out of 754 for the team",
-    tag_personal: "Personal",
-    p2_desc: "A site that publishes and tests a small project idea every day, with a back office to follow the results.",
-    p2_b1: "Next.js App Router: server components by default, 6 client components out of 28.",
-    p2_b2: "Reusable typed components, accessibility (ARIA, visible focus, screen readers).",
-    p2_b3: "Claude API responses validated with Zod, SQLite database.",
-    p3_desc: "A platform of 7 web games (chess, poker, connect four…) played online by two players, with ELO ranking.",
-    p3_b1: "JSON API in PHP without a framework, chess and poker engines on the server.",
-    p3_b2: "20 MariaDB tables, CSRF protection and brute-force throttling.",
-    p3_b3: "Mobile layout, installable app, Docker Compose.",
-    p4_desc: "A low-poly 3D survival game. The logic (inventory, crafting, survival, saves, weather) is kept apart from rendering and tested.",
-    p4_tests: "7 Vitest suites",
-    p5_desc: "A pixel-art management game: keep a Breton lighthouse lit in 1899. The simulation has no graphics code; Phaser handles the display.",
-    exp_eyebrow: "Experience", exp_title: "Work experience",
-    exp_lead: "An internship and summer jobs that taught me to work in a team.",
-    e1_title: "Data Analyst intern – RPA and BI", e1_when: "Apr – Jun 2026 · 8 weeks",
-    e1_where: "NOVAE – warranty department for Volkswagen Group France",
-    e1_b1: "Power Automate flow tracking warranty reminder letters, used by the team.",
-    e1_b2: "Power BI dashboards and a garage targeting tool, with DAX measures.",
-    e1_b3: "Weekly check-ins, demos to users and changes based on their feedback.",
-    e2_title: "Supermarket assistant, fresh food counters", e2_when: "Jun – Sep 2026",
-    e2_desc: "Fish and deli counters, fresh and dry aisles, traceability.",
-    e3_title: "Retail assistant", e3_when: "Jul – Aug 2025",
-    e3_desc: "Shelf stocking and customer service during the summer rush.",
-    e4_title: "Veterinary assistant", e4_when: "Feb – Mar 2024",
-    e4_where: "Arche de Noé veterinary practice, Crouy",
-    e4_desc: "Computerised stock management, welcoming clients.",
-    sk_eyebrow: "Skills", sk_title: "What I use",
-    sk_lead: "The tools I used in the projects above, at university or during my internship.",
-    sk_front: "Front end", sk_back: "Back end and data", sk_quality: "Tooling and quality", sk_data: "Data and methods",
-    sk_a11y: "Accessibility (ARIA)", sk_oop: "OOP",
-    ed_eyebrow: "Education", ed_title: "Background",
-    ed1_title: "Computer science degree (BUT), 3rd year", ed1_when: "since Sep 2024",
-    ed1_desc: "Application development track: design, development, testing.",
-    ed2_title: "French baccalauréat", ed2_where: "Lycée Léonard de Vinci, Soissons",
-    ed2_desc: "Mathematics and computer science majors. Erasmus+ exchanges in Belgium, Croatia and Romania.",
-    ct_eyebrow: "Contact", ct_title: "An internship or a project? Write to me.",
-    ct_copy: "Copy address", ct_mail: "Open my mail app", ct_place: "Aisne / Marne, France · willing to travel",
-    legal_title: "Legal notice",
-    legal_editor: "<strong>Publisher:</strong> Timoti Gomes Dos Santos, timoti.gomes.dev@gmail.com.",
-    legal_host_label: "Hosting:",
-    legal_data: "This site has no forms, collects no personal data and sets no tracking cookies."
-  };
-  const UI = {
-    fr: { copied: "Adresse copiée.", selected: "Adresse sélectionnée : copiez-la avec Ctrl+C.", toDark: "Passer au thème sombre", toLight: "Passer au thème clair", lang: "Langue" },
-    en: { copied: "Address copied.", selected: "Address selected: copy it with Ctrl+C.", toDark: "Switch to dark theme", toLight: "Switch to light theme", lang: "Language" }
+  /* ================= Données : projets ================= */
+  const PROJECTS = [
+    { id: "chasse", star: true, type: "web", ctx: "team", year: 2026,
+      name: { fr: "Chasse au trésor", en: "Treasure Hunt" },
+      tag: { fr: "SAÉ 5.01 · équipe de 5", en: "University · team of 5" },
+      short: { fr: "Application installable de chasse au trésor : énigmes par QR code et GPS, équipages, classements.", en: "Installable treasure hunt app: QR code and GPS riddles, crews, leaderboards." },
+      long: { fr: "Des joueurs résolvent des énigmes en suivant un parcours : texte, choix multiple, QR code à scanner ou point GPS à atteindre. Les concepteurs créent les chasses dans un back-office Symfony.", en: "Players solve riddles along a route: free text, multiple choice, a QR code to scan or a GPS point to reach. Designers build the hunts in a Symfony back office." },
+      did: { fr: ["Front : profil et statistiques du joueur, classement des joueurs et des équipages, emblème et difficulté des chasses.", "API : énigmes par QR code (avec affiche A5 imprimable) et par position GPS, passage à l'énigme suivante.", "Fiabilité : verrous contre les requêtes envoyées en double (réponse 409), tests Codeception côté API, tests Vitest ajoutés à l'intégration continue côté front.", "Équipe : GitLab, branches de fonctionnalité, merge requests relues."], en: ["Front end: player profile and stats, player and crew leaderboards, hunt emblem and difficulty.", "API: QR code riddles (with a printable A5 poster) and GPS riddles, moving to the next riddle.", "Reliability: locks against duplicate requests (409 response), Codeception tests on the API, Vitest tests added to front-end CI.", "Team: GitLab, feature branches, reviewed merge requests."] },
+      stack: ["React", "TypeScript", "Tailwind CSS", "PWA", "JWT", "Symfony", "API Platform", "Doctrine", "PostgreSQL", "Docker", "GitLab CI", "Vitest", "Codeception"],
+      proof: { fr: "<b>69</b> commits dans le front · <b>63</b> dans l'API · sur 754 pour l'équipe", en: "<b>69</b> commits in the front end · <b>63</b> in the API · out of 754 for the team" },
+      links: [] },
+    { id: "iuthub", star: true, type: "web", ctx: "personal", year: 2026,
+      name: { fr: "IUT HUB", en: "IUT HUB" },
+      tag: { fr: "Personnel · pour l'IUT", en: "Personal · for my university" },
+      short: { fr: "Le hub des étudiants de BUT Info : avatars pixel façon Habbo, tycoon « Survie en BUT Info », Code Clicker et tous mes jeux.", en: "A hub for computer science students: Habbo-style pixel avatars, a “Survive your degree” tycoon, a code clicker and all my games." },
+      long: { fr: "Construit à partir du moteur de Gaming Hub (comptes, amis, notifications, chat, classements, succès, administration), avec une direction artistique entièrement nouvelle. Il tourne sur le serveur web de l'IUT.", en: "Built on the Gaming Hub engine (accounts, friends, notifications, chat, leaderboards, achievements, admin) with a brand-new art direction. It runs on the university web server." },
+      did: { fr: ["Réutilisation et adaptation d'un moteur existant à un nouveau public.", "Avatars pixel personnalisables, tycoon et clicker avec un tuteur qui guide le joueur.", "Déploiement sur le serveur de l'IUT : Apache, PHP 8.3, MariaDB."], en: ["Reused and adapted an existing engine for a new audience.", "Customisable pixel avatars, a tycoon and a clicker with a guide character.", "Deployed on the university server: Apache, PHP 8.3, MariaDB."] },
+      stack: ["PHP", "MariaDB", "JavaScript", "CSS", "Apache"],
+      proof: { fr: "87 fichiers PHP · 27 modules JavaScript", en: "87 PHP files · 27 JavaScript modules" },
+      links: [] },
+    { id: "neon", star: true, type: "game", ctx: "personal", year: 2026,
+      name: { fr: "Neon Warfare", en: "Neon Warfare" },
+      tag: { fr: "Personnel", en: "Personal" },
+      short: { fr: "Tower defense néon dans un seul fichier HTML, sans dépendance. Solo ou de 2 à 4 joueurs en réseau.", en: "A neon tower defense in a single HTML file with no dependencies. Solo or 2 to 4 players online." },
+      long: { fr: "Le jeu tient dans un seul fichier, s'installe comme une application et se joue hors ligne. Plusieurs modes, défi du jour, sauvegarde automatique et transfert de progression entre appareils.", en: "The whole game fits in one file, installs as an app and plays offline. Several modes, a daily challenge, autosave and progress transfer between devices." },
+      did: { fr: ["Multijoueur en direct par WebRTC : l'hôte relaie, chaque message est numéroté et renvoyé tant qu'il n'est pas confirmé.", "Relais de secours par MQTT quand la liaison directe est impossible, sans perte de partie.", "Tampon qui s'adapte à la connexion : le jeu reste fluide même à 500 ms de ping.", "Application installable avec service worker, jouable hors ligne."], en: ["Live multiplayer over WebRTC: the host relays, every message is numbered and resent until acknowledged.", "MQTT fallback relay when no direct link is possible, without losing the game.", "Adaptive buffering keeps the game smooth even at 500 ms ping.", "Installable app with a service worker, playable offline."] },
+      stack: ["JavaScript", "Canvas", "WebRTC", "PWA", "HTML", "CSS"],
+      proof: { fr: "Un seul fichier HTML de 790 Ko, aucune ressource externe", en: "One 790 KB HTML file, no external assets" },
+      links: [{ fr: "Jouer en ligne", en: "Play online", href: "https://timgmds.github.io/neon-warfare/", primary: true }, { fr: "Voir le code", en: "View the code", href: "https://github.com/timgmds/neon-warfare" }] },
+    { id: "cervelles", type: "game", ctx: "school", year: 2026,
+      name: { fr: "Petites Cervelles", en: "Little Brains" },
+      tag: { fr: "BUT · Godot", en: "University · Godot" },
+      short: { fr: "Jeu idle où des créatures apprennent seules à se nourrir grâce à un réseau de neurones et un algorithme génétique.", en: "An idle game where creatures learn to feed themselves with a neural network and a genetic algorithm." },
+      long: { fr: "Personne n'explique aux créatures quoi faire : celles qui s'en sortent le mieux ont des enfants. Le cerveau de la créature observée est dessiné en grand derrière le terrain, et on peut couper un capteur ou éteindre un neurone pour voir ce qui guide une décision.", en: "Nobody tells the creatures what to do: the fittest have offspring. The brain of the watched creature is drawn behind the field, and you can cut a sensor or switch off a neuron to see what drives a decision." },
+      did: { fr: ["Réseau de neurones et algorithme génétique écrits à la main en GDScript.", "Visualisation interactive du cerveau, courbes d'évolution, vitesse jusqu'à ×64.", "Dessins et sons entièrement générés par le code, tutoriel qui n'introduit qu'une chose à la fois."], en: ["Neural network and genetic algorithm written by hand in GDScript.", "Interactive brain view, evolution charts, speed up to ×64.", "Drawings and sounds fully generated by code, a tutorial that introduces one thing at a time."] },
+      stack: ["Godot", "GDScript", "IA"],
+      proof: { fr: "Aucune ressource externe : tout est calculé", en: "No external assets: everything is computed" },
+      links: [] },
+    { id: "gaminghub", type: "web", ctx: "personal", year: 2026,
+      name: { fr: "Gaming Hub", en: "Gaming Hub" },
+      tag: { fr: "Personnel", en: "Personal" },
+      short: { fr: "Plateforme de 7 jeux web à l'univers pirate, avec parties en ligne classées ELO et poker multijoueur.", en: "A pirate-themed platform of 7 web games with ELO-ranked online matches and multiplayer poker." },
+      long: { fr: "2048, Wordle, Sudoku, Démineur, Bataille navale, Échecs et Puissance 4 en solo, en local ou en ligne, Poker Texas Hold'em avec bots, défi du jour, amis, chat, sceaux à collectionner et administration.", en: "2048, Wordle, Sudoku, Minesweeper, Battleship, Chess and Connect Four solo, local or online, Texas Hold'em with bots, daily challenge, friends, chat, collectible seals and admin." },
+      did: { fr: ["API JSON en PHP sans framework, routeur maison.", "Moteurs d'échecs et de poker côté serveur, vérifiés par des tests (perft).", "Sécurité : jeton CSRF comparé à temps constant, anti-bruteforce par pseudo et par IP.", "20 tables MariaDB, migrations versionnées, environnement Docker Compose."], en: ["JSON API in plain PHP with a custom router.", "Server-side chess and poker engines, checked by tests (perft).", "Security: constant-time CSRF token check, brute-force throttling per user and IP.", "20 MariaDB tables, versioned migrations, Docker Compose setup."] },
+      stack: ["PHP", "MariaDB", "JavaScript", "CSS", "PWA", "Docker"],
+      proof: { fr: "20 tables · 7 jeux · moteurs testés", en: "20 tables · 7 games · tested engines" },
+      links: [{ fr: "Voir le code", en: "View the code", href: "https://github.com/timgmds/gaming-hub" }] },
+    { id: "labo", type: "web", ctx: "personal", year: 2026,
+      name: { fr: "Le Labo Quotidien", en: "The Daily Lab" },
+      tag: { fr: "Personnel", en: "Personal" },
+      short: { fr: "Site qui génère, publie et mesure chaque jour une idée de micro-projet, avec un cockpit d'administration.", en: "A site that generates, publishes and measures a small project idea every day, with an admin cockpit." },
+      long: { fr: "Chaque matin, un pipeline collecte des signaux, juge les tests arrivés à échéance, génère des idées notées sur cinq critères, publie une page en A/B test et écrit l'entrée du journal public.", en: "Every morning a pipeline collects signals, judges finished tests, generates ideas scored on five criteria, publishes an A/B-tested page and writes the public log entry." },
+      did: { fr: ["App Router de Next.js : composants serveur par défaut, 6 composants clients sur 28.", "Composants réutilisables typés et accessibles (ARIA, focus visible, textes pour lecteurs d'écran).", "Réponses de l'API Claude validées par des schémas Zod, base SQLite, image Docker."], en: ["Next.js App Router: server components by default, 6 client components out of 28.", "Reusable, typed and accessible components (ARIA, visible focus, screen reader text).", "Claude API responses validated with Zod schemas, SQLite database, Docker image."] },
+      stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Zod", "SQLite", "Docker"],
+      proof: { fr: "28 composants · 6 côté client", en: "28 components · 6 on the client" },
+      links: [{ fr: "Voir le code", en: "View the code", href: "https://github.com/timgmds/labo-quotidien" }] },
+    { id: "winter", type: "web", ctx: "personal", year: 2026,
+      name: { fr: "Winter Arc", en: "Winter Arc" },
+      tag: { fr: "Personnel", en: "Personal" },
+      short: { fr: "PWA mobile pour gérer à trois les repas, les recettes, le planning, les courses et le stock.", en: "A mobile PWA to manage meals, recipes, planning, groceries and stock for three people." },
+      long: { fr: "Pensée pour le téléphone, elle s'installe sur l'écran d'accueil et fonctionne hors ligne. Chaque envoi sur la branche principale la redéploie automatiquement.", en: "Built for phones, it installs on the home screen and works offline. Every push to the main branch redeploys it automatically." },
+      did: { fr: ["Données stockées dans le navigateur (IndexedDB avec Dexie), utilisables hors ligne.", "Export Excel, tests Vitest, déploiement continu sur Vercel."], en: ["Data stored in the browser (IndexedDB with Dexie), usable offline.", "Excel export, Vitest tests, continuous deployment on Vercel."] },
+      stack: ["React", "TypeScript", "Tailwind CSS", "PWA", "IndexedDB", "Vite", "Vitest", "Vercel"],
+      proof: { fr: "90 fichiers TypeScript", en: "90 TypeScript files" },
+      links: [] },
+    { id: "commits", type: "tool", ctx: "personal", year: 2026,
+      name: { fr: "Gestionnaire de commits", en: "Commit Manager" },
+      tag: { fr: "Personnel", en: "Personal" },
+      short: { fr: "Logiciel local pour explorer et retravailler l'historique git : graphe des branches, messages, contenu d'anciens commits.", en: "A local app to explore and rework git history: branch graph, messages, contents of old commits." },
+      long: { fr: "Il s'ouvre dans une fenêtre d'application, sans aucune dépendance à installer, et fait une sauvegarde automatique avant chaque opération.", en: "It opens in an app window with nothing to install and makes an automatic backup before every operation." },
+      did: { fr: ["Serveur Node.js sans dépendance qui pilote git.", "Interface web avec graphe des branches.", "Sauvegarde automatique avant chaque réécriture, tests."], en: ["Dependency-free Node.js server driving git.", "Web interface with a branch graph.", "Automatic backup before each rewrite, tests."] },
+      stack: ["Node.js", "JavaScript", "Git", "HTML", "CSS"],
+      proof: { fr: "Aucune dépendance npm", en: "No npm dependencies" },
+      links: [] },
+    { id: "bimind", type: "tool", ctx: "personal", year: 2026,
+      name: { fr: "Bimind", en: "Bimind" },
+      tag: { fr: "Personnel · open source", en: "Personal · open source" },
+      short: { fr: "Outil en ligne de commande qui fait travailler Claude et Gemini ensemble : relecture croisée, audit, décisions à deux avis.", en: "A command-line tool that makes Claude and Gemini work together: cross-review, audits, two-opinion decisions." },
+      long: { fr: "Claude reste le chef d'orchestre, Gemini apporte un second regard en lecture seule. Une mémoire de projet évite de tout réexpliquer, et les fichiers de secrets ne sont jamais envoyés.", en: "Claude leads, Gemini brings a read-only second opinion. A project memory avoids re-explaining, and secret files are never sent." },
+      did: { fr: ["Conception des rôles et des commandes (relecture, sécurité, fonctionnalité).", "Filtrage des fichiers sensibles, tests automatisés."], en: ["Designed the roles and commands (review, security, feature).", "Sensitive file filtering, automated tests."] },
+      stack: ["Node.js", "JavaScript", "IA"],
+      proof: { fr: "Publié sur GitHub", en: "Published on GitHub" },
+      links: [{ fr: "Voir le code", en: "View the code", href: "https://github.com/timgmds/bimind" }] },
+    { id: "lost", type: "game", ctx: "personal", year: 2026,
+      name: { fr: "Lost Island", en: "Lost Island" },
+      tag: { fr: "Personnel", en: "Personal" },
+      short: { fr: "Jeu de survie en 3D low-poly : inventaire, fabrication, météo, sauvegarde.", en: "A low-poly 3D survival game: inventory, crafting, weather, saves." },
+      long: { fr: "La logique du jeu est séparée du rendu Three.js, ce qui permet de la tester sans afficher la 3D.", en: "Game logic is kept apart from Three.js rendering, so it can be tested without drawing any 3D." },
+      did: { fr: ["Systèmes d'inventaire, de fabrication, de survie et de météo.", "7 suites de tests Vitest sur la logique."], en: ["Inventory, crafting, survival and weather systems.", "7 Vitest suites on the logic."] },
+      stack: ["JavaScript", "Three.js", "Vite", "Vitest"],
+      proof: { fr: "7 suites de tests", en: "7 test suites" },
+      links: [] },
+    { id: "feu", type: "game", ctx: "personal", year: 2026,
+      name: { fr: "Le Dernier Feu", en: "The Last Light" },
+      tag: { fr: "Personnel", en: "Personal" },
+      short: { fr: "Jeu de gestion en pixel art : garder un phare breton allumé en 1899.", en: "A pixel-art management game: keep a Breton lighthouse lit in 1899." },
+      long: { fr: "La simulation (besoins, météo, événements, sauvegarde) est écrite sans aucun graphisme ; Phaser ne s'occupe que de l'affichage.", en: "The simulation (needs, weather, events, saves) has no graphics code; Phaser only handles the display." },
+      did: { fr: ["Architecture simulation / rendu / interface séparée.", "Outil qui convertit des images en sprites pixel art."], en: ["Separate simulation, rendering and UI layers.", "A tool that turns images into pixel-art sprites."] },
+      stack: ["TypeScript", "Phaser", "Vite"],
+      proof: { fr: "Types vérifiés à chaque build", en: "Types checked on every build" },
+      links: [] },
+    { id: "rts", type: "game", ctx: "school", year: 2026,
+      name: { fr: "First-RTS", en: "First-RTS" },
+      tag: { fr: "BUT · TP Godot", en: "University · Godot lab" },
+      short: { fr: "Jeu de stratégie en temps réel avec salon et partie en réseau.", en: "A real-time strategy game with a lobby and network play." },
+      long: { fr: "Réalisé à partir du projet de base du cours (carte, usines, caméra, interface), complété par un salon pour créer ou rejoindre une partie en réseau.", en: "Built from the course starter (map, factories, camera, UI) and extended with a lobby to host or join a network game." },
+      did: { fr: ["Partie solo et partie en réseau depuis un salon.", "Unités, usines et interface de jeu."], en: ["Solo and network games from a lobby.", "Units, factories and game UI."] },
+      stack: ["Godot", "GDScript"], proof: null, links: [] },
+    { id: "platformer", type: "game", ctx: "school", year: 2026,
+      name: { fr: "Platformer", en: "Platformer" },
+      tag: { fr: "BUT · TP Godot", en: "University · Godot lab" },
+      short: { fr: "Jeu de plates-formes : autotiles, particules, interface, jouable au clavier ou à la manette.", en: "A platformer: autotiles, particles, UI, playable with keyboard or gamepad." },
+      long: { fr: "Travaux pratiques « Autotiles, particules et premiers scripts » puis « Interface utilisateur ».", en: "Labs on autotiles, particles and first scripts, then user interface." },
+      did: { fr: ["Niveaux en autotiles, effets de particules.", "Interface et prise en charge de la manette."], en: ["Autotile levels, particle effects.", "UI and gamepad support."] },
+      stack: ["Godot", "GDScript"], proof: null, links: [] },
+    { id: "webgl", type: "web", ctx: "team", year: 2026,
+      name: { fr: "TP WebGL", en: "WebGL lab" },
+      tag: { fr: "BUT · en binôme", en: "University · pair work" },
+      short: { fr: "Dessin de polygones et d'étoiles en WebGL : tableaux de sommets, VAO, VBO, matrices de projection.", en: "Drawing polygons and stars in WebGL: vertex arrays, VAO, VBO, projection matrices." },
+      long: { fr: "Réalisé avec Nathan Gross pour le module MR506R : classes de formes réutilisables et gestion du clavier.", en: "Built with Nathan Gross for the MR506R module: reusable shape classes and keyboard handling." },
+      did: { fr: ["Classes Polygone et Étoile paramétrables.", "Matrice de projection orthogonale, gestion du clavier."], en: ["Configurable Polygon and Star classes.", "Orthographic projection matrix, keyboard handling."] },
+      stack: ["JavaScript", "WebGL"], proof: null, links: [] },
+    { id: "resto", type: "web", ctx: "team", year: 2025,
+      name: { fr: "Resto N", en: "Resto N" },
+      tag: { fr: "SAÉ 3.01 · équipe de 4", en: "University · team of 4" },
+      short: { fr: "Plateforme de restauration : commande client, gestion des stocks par les restaurateurs, notes et avis.", en: "A restaurant platform: customer orders, stock management for restaurant owners, ratings and reviews." },
+      long: { fr: "Une application Symfony qui couvre toute la chaîne d'une plateforme de restaurants, avec des rôles distincts pour les clients, les patrons et l'administrateur, et des tests automatisés.", en: "A Symfony app covering the whole chain of a restaurant platform, with separate roles for customers, owners and the admin, and automated tests." },
+      did: { fr: ["Espace de gestion des patrons par l'administrateur : contrôleur, formulaires de création et de modification.", "Création et modification des restaurants, carte du restaurant avec un bouton de modification réservé au patron et à l'admin.", "Refonte du front-end et de l'identité visuelle pour suivre la charte graphique (Twig).", "Travail en branches et merge requests, résolution de conflits après rebase."], en: ["Owner management area for the admin: controller, create and edit forms.", "Restaurant creation and editing, restaurant card with an edit button for owners and the admin only.", "Front-end and visual identity redesign to follow the style guide (Twig).", "Branches and merge requests, resolving conflicts after rebases."] },
+      stack: ["Symfony", "PHP", "Twig", "Doctrine", "MariaDB", "SQLite"],
+      proof: { fr: "<b>46</b> commits sur 268 pour l'équipe", en: "<b>46</b> commits out of 268 for the team" }, links: [] },
+    { id: "colive", type: "web", ctx: "team", year: 2026,
+      name: { fr: "CoLive", en: "CoLive" },
+      tag: { fr: "SAÉ · équipe de 6", en: "University · team of 6" },
+      short: { fr: "Plateforme d'annonces de colocation avec avis, comptes et administration.", en: "A flat-share listing platform with reviews, accounts and administration." },
+      long: { fr: "Une application Symfony menée à six, avec des données de test réalistes générées automatiquement et une suite de tests.", en: "A Symfony app built by six students, with realistic generated test data and a test suite." },
+      did: { fr: ["Participation au développement Symfony et aux gabarits Twig dans une équipe de six.", "Travail en branches sur un dépôt partagé très actif."], en: ["Contributed to Symfony development and Twig templates in a team of six.", "Branch-based work on a busy shared repository."] },
+      stack: ["Symfony", "PHP", "Twig", "Doctrine", "CSS"],
+      proof: { fr: "339 commits pour l'équipe, 6 auteurs", en: "339 team commits, 6 authors" }, links: [] },
+    { id: "forsale", type: "web", ctx: "team", year: 2026,
+      name: { fr: "Symfony for Sale", en: "Symfony for Sale" },
+      tag: { fr: "BUT · en binôme", en: "University · pair work" },
+      short: { fr: "Site de petites annonces en Symfony : catégories, création et modification, pagination.", en: "A classified ads site in Symfony: categories, create and edit, pagination." },
+      long: { fr: "Réalisé avec Nathan Gross pour le module de développement web avancé, avec PostgreSQL sous Docker et des outils de qualité de code.", en: "Built with Nathan Gross for the advanced web development module, with PostgreSQL in Docker and code quality tools." },
+      did: { fr: ["Formulaires de création et de modification des annonces, dates gérées automatiquement.", "Suppression protégée par jeton CSRF.", "Pagination des annonces et des catégories, requêtes optimisées par jointure.", "Tests du CRUD et configuration des outils de qualité."], en: ["Ad create and edit forms, dates handled automatically.", "Deletion protected by a CSRF token.", "Paginated ads and categories, queries optimised with joins.", "CRUD tests and code quality tooling."] },
+      stack: ["Symfony", "PHP", "Doctrine", "PostgreSQL", "Docker", "Twig", "PHPUnit"],
+      proof: { fr: "<b>22</b> commits sur 58", en: "<b>22</b> commits out of 58" }, links: [] },
+    { id: "chatmcp", type: "tool", ctx: "school", year: 2026,
+      name: { fr: "ChatMCP", en: "ChatMCP" },
+      tag: { fr: "BUT · IA", en: "University · AI" },
+      short: { fr: "Chatbot qui utilise des outils externes grâce au Model Context Protocol (MCP).", en: "A chatbot that uses external tools through the Model Context Protocol (MCP)." },
+      long: { fr: "Un client MCP relie le chatbot à plusieurs serveurs d'outils déclarés dans un fichier de configuration, et l'interface signale chaque fois qu'un outil est utilisé.", en: "An MCP client connects the chatbot to several tool servers declared in a config file, and the interface shows whenever a tool is used." },
+      did: { fr: ["Classe de clients MCP et fichier de déclaration des serveurs.", "Branchement d'un second serveur d'outils.", "Notification de l'usage des outils dans le chatbot."], en: ["MCP client class and server declaration file.", "Hooked up a second tool server.", "Tool-use notifications in the chatbot."] },
+      stack: ["Python", "TypeScript", "MCP", "IA"],
+      proof: { fr: "<b>26</b> commits sur 26", en: "<b>26</b> commits out of 26" }, links: [] },
+    { id: "sae201", type: "web", ctx: "team", year: 2025,
+      name: { fr: "Bibliothèque de jeux", en: "Game library" },
+      tag: { fr: "SAÉ 2.01 · en binôme", en: "University · pair work" },
+      short: { fr: "Application web PHP pour consulter et modifier une bibliothèque de jeux vidéo.", en: "A PHP web app to browse and edit a video game library." },
+      long: { fr: "Réalisée avec Romain Janoueix : consultation, tri, création, modification et suppression de jeux, avec genres, catégories et plateformes.", en: "Built with Romain Janoueix: browse, sort, create, edit and delete games, with genres, categories and platforms." },
+      did: { fr: ["Page de gestion des jeux : création, modification, suppression.", "Requêtes pour les genres, catégories et plateformes de chaque jeu, tri.", "Interface Bootstrap adaptée au mobile."], en: ["Game management page: create, edit, delete.", "Queries for each game's genres, categories and platforms, sorting.", "Mobile-friendly Bootstrap interface."] },
+      stack: ["PHP", "SQL", "MariaDB", "Bootstrap"],
+      proof: { fr: "<b>43</b> commits sur 72", en: "<b>43</b> commits out of 72" }, links: [] },
+    { id: "tdrony", type: "data", ctx: "team", year: 2024,
+      name: { fr: "Base de données TDrony", en: "TDrony database" },
+      tag: { fr: "SAÉ 1.04 · en binôme", en: "University · pair work" },
+      short: { fr: "Conception d'une base de données de A à Z : MCD, MPD, script de création SQL et rapport.", en: "Designing a database from scratch: conceptual and physical models, SQL creation script and report." },
+      long: { fr: "Réalisée avec Timothé Pierret : modélisation sous PowerAMC, passage au modèle physique et script de création de la base.", en: "Built with Timothé Pierret: modelling in PowerAMC, physical model and database creation script." },
+      did: { fr: ["Modèle conceptuel et modèle physique des données.", "Script SQL de création de la base, rapport de conception."], en: ["Conceptual and physical data models.", "SQL creation script, design report."] },
+      stack: ["SQL", "MCD / MLD"], proof: null, links: [] },
+    { id: "sae203", type: "tool", ctx: "team", year: 2025,
+      name: { fr: "Installation d'un serveur", en: "Server setup" },
+      tag: { fr: "SAÉ 2.03 · en binôme", en: "University · pair work" },
+      short: { fr: "Installation et configuration d'un serveur, documentées dans un compte-rendu avec les fichiers de configuration.", en: "Installing and configuring a server, documented in a report with the configuration files." },
+      long: { fr: "Un compte-rendu qui décrit chaque configuration réalisée, les extraits de fichiers importants et les problèmes rencontrés.", en: "A report describing each configuration step, the key config file excerpts and the problems met." },
+      did: { fr: ["Configuration des services du serveur.", "Rédaction du compte-rendu technique."], en: ["Configured the server's services.", "Wrote the technical report."] },
+      stack: ["Linux", "Apache"], proof: null, links: [] },
+    { id: "solitaire", type: "game", ctx: "school", year: 2024,
+      name: { fr: "Solitaire", en: "Peg Solitaire" },
+      tag: { fr: "SAÉ 1.01 · Python", en: "University · Python" },
+      short: { fr: "Le jeu du solitaire en Python avec PyGame, mon premier projet de BUT.", en: "Peg solitaire in Python with PyGame, my first university project." },
+      long: { fr: "Plateau, règles de déplacement et détection de fin de partie, avec une interface graphique PyGame.", en: "Board, move rules and end-of-game detection, with a PyGame interface." },
+      did: { fr: ["Logique du jeu et interface graphique."], en: ["Game logic and graphical interface."] },
+      stack: ["Python", "PyGame"], proof: { fr: "<b>24</b> commits sur 24", en: "<b>24</b> commits out of 24" }, links: [] },
+    { id: "tp", type: "web", ctx: "school", year: 2026,
+      name: { fr: "Travaux pratiques notables", en: "Notable labs" },
+      tag: { fr: "BUT · 2024 – 2026", en: "University · 2024 – 2026" },
+      short: { fr: "Une sélection parmi mes 61 dépôts GitLab de l'IUT : API, React, tests, jeux Phaser, data.", en: "A selection from my 61 university GitLab repositories: APIs, React, tests, Phaser games, data." },
+      long: { fr: "Les TP où j'ai le plus appris, chacun dans son propre dépôt.", en: "The labs I learned the most from, each in its own repository." },
+      did: { fr: ["API de favoris avec API Platform.", "Application React et TypeScript avec authentification par JWT.", "Tests unitaires et qualité de code avec PHPUnit.", "Space Invaders et jeu de plates-formes avec Phaser.", "Gestion de contacts en Symfony, CRUD musical en PHP.", "Analyse de données et graphes dans Jupyter."], en: ["Bookmarks API with API Platform.", "React and TypeScript app with JWT authentication.", "Unit tests and code quality with PHPUnit.", "Space Invaders and a platformer with Phaser.", "Contact manager in Symfony, music CRUD in PHP.", "Data analysis and graphs in Jupyter."] },
+      stack: ["API Platform", "React", "TypeScript", "JWT", "PHPUnit", "Phaser", "Symfony", "Jupyter", "Python"],
+      proof: { fr: "61 dépôts sur le GitLab de l'IUT", en: "61 repositories on the university GitLab" }, links: [] },
+    { id: "novae", type: "data", ctx: "work", year: 2026,
+      name: { fr: "Outils data chez NOVAE", en: "Data tools at NOVAE" },
+      tag: { fr: "Stage · 8 semaines", en: "Internship · 8 weeks" },
+      short: { fr: "Automate de suivi des courriers et tableaux de bord Power BI pour l'équipe Garantie de Volkswagen Group France.", en: "A mail tracking flow and Power BI dashboards for the Volkswagen Group France warranty team." },
+      long: { fr: "Des outils mis en production et utilisés chaque jour, présentés en démonstration puis ajustés selon les retours des utilisateurs lors de points hebdomadaires.", en: "Tools put into production and used daily, demoed and then adjusted to user feedback in weekly meetings." },
+      did: { fr: ["Automate Power Automate : tri des dossiers en 6 catégories, mise à jour de SharePoint, synthèse envoyée 3 fois par semaine.", "Outil de ciblage des garages sous Power BI, optimisé en DAX.", "Refonte d'un fichier de production en source structurée avec règles de validation."], en: ["Power Automate flow: sorts files into 6 categories, updates SharePoint, sends a summary 3 times a week.", "Garage targeting tool in Power BI, optimised in DAX.", "Rebuilt a production spreadsheet into a structured source with validation rules."] },
+      stack: ["Power BI", "DAX", "Power Automate", "SharePoint"],
+      proof: { fr: "Outils utilisés au quotidien par l'équipe", en: "Tools used daily by the team" },
+      links: [] },
+    { id: "calc", type: "web", ctx: "personal", year: 2025,
+      name: { fr: "Calculateur", en: "Calculator" },
+      tag: { fr: "Personnel", en: "Personal" },
+      short: { fr: "Outil de calcul interactif, mon premier projet en HTML, CSS et JavaScript.", en: "An interactive calculator, my first HTML, CSS and JavaScript project." },
+      long: { fr: "Un petit outil pour apprendre la manipulation du DOM et la gestion des événements.", en: "A small tool to learn DOM manipulation and event handling." },
+      did: { fr: ["Interface et logique de calcul en JavaScript."], en: ["Interface and calculation logic in JavaScript."] },
+      stack: ["HTML", "CSS", "JavaScript"], proof: null, links: [] }
+  ];
+
+  const TYPES = [
+    { id: "all", fr: "Tous", en: "All" },
+    { id: "web", fr: "Web", en: "Web" },
+    { id: "game", fr: "Jeux", en: "Games" },
+    { id: "tool", fr: "Outils", en: "Tools" },
+    { id: "data", fr: "Data", en: "Data" },
+    { id: "team", fr: "En équipe", en: "Team" }
+  ];
+  const KIND = {
+    web: { fr: "Application web", en: "Web app" }, game: { fr: "Jeu", en: "Game" },
+    tool: { fr: "Outil", en: "Tool" }, data: { fr: "Data", en: "Data" }
   };
 
+  /* ================= Données : compétences ================= */
+  const BUT = [
+    { n: "C1", t: { fr: "Réaliser", en: "Build" }, d: { fr: "Concevoir et coder des applications complètes, du front à l'API, en respectant les besoins des utilisateurs.", en: "Design and code complete applications, front end to API, around what users need." }, p: ["chasse", "resto", "labo", "gaminghub", "iuthub", "winter", "neon"] },
+    { n: "C2", t: { fr: "Optimiser", en: "Optimise" }, d: { fr: "Choisir les bons algorithmes et structures : moteurs de jeu, apprentissage, réseau temps réel, requêtes rapides.", en: "Pick the right algorithms and structures: game engines, learning, real-time networking, fast queries." }, p: ["cervelles", "gaminghub", "neon", "forsale", "novae"] },
+    { n: "C3", t: { fr: "Administrer", en: "Administer" }, d: { fr: "Installer, conteneuriser et déployer des services : serveur Linux, Docker Compose, Apache, intégration continue.", en: "Install, containerise and deploy services: Linux server, Docker Compose, Apache, continuous integration." }, p: ["sae203", "iuthub", "gaminghub", "chasse", "winter"] },
+    { n: "C4", t: { fr: "Gérer les données", en: "Manage data" }, d: { fr: "Modéliser des bases relationnelles, garantir la qualité des données et les rendre lisibles en tableaux de bord.", en: "Model relational databases, keep data clean and make it readable in dashboards." }, p: ["tdrony", "novae", "gaminghub", "chasse", "sae201"] },
+    { n: "C5", t: { fr: "Conduire un projet", en: "Run a project" }, d: { fr: "Planifier, fixer des jalons, présenter l'avancement et ajuster selon les retours.", en: "Plan, set milestones, present progress and adjust from feedback." }, p: ["novae", "chasse", "resto", "labo"] },
+    { n: "C6", t: { fr: "Travailler en équipe", en: "Work in a team" }, d: { fr: "Branches, merge requests relues, répartition du travail, résolution de conflits, communication avec les utilisateurs.", en: "Branches, reviewed merge requests, splitting the work, resolving conflicts, talking with users." }, p: ["chasse", "colive", "resto", "forsale", "sae201", "novae"] }
+  ];
+  const TECH_GROUPS = [
+    { t: { fr: "Front-end", en: "Front end" }, items: ["JavaScript", "TypeScript", "React", "Next.js", "HTML", "CSS", "Tailwind CSS", "Bootstrap", "Twig", "PWA"] },
+    { t: { fr: "Back-end", en: "Back end" }, items: ["PHP", "Symfony", "API Platform", "Doctrine", "JWT", "Node.js", "Python", "Zod"] },
+    { t: { fr: "Données", en: "Data" }, items: ["PostgreSQL", "MariaDB", "SQLite", "SQL", "MCD / MLD", "IndexedDB", "Jupyter", "Power BI", "DAX", "Power Automate", "SharePoint"] },
+    { t: { fr: "Jeux, graphismes et IA", en: "Games, graphics and AI" }, items: ["Godot", "GDScript", "Three.js", "Phaser", "PyGame", "Canvas", "WebGL", "WebRTC", "IA", "MCP"] },
+    { t: { fr: "Outils et qualité", en: "Tooling and quality" }, items: ["Git", "GitLab CI", "Docker", "Linux", "Apache", "Vercel", "Vite", "Vitest", "PHPUnit", "Codeception"] }
+  ];
+
+  /* ================= Interface : textes ================= */
+  const EN = {
+    nav_home: "Home", nav_projects: "Projects", nav_skills: "Skills", nav_contact: "Contact",
+    hero_eyebrow: "Portfolio · Computer science degree",
+    hero_role: "Third-year student · Web and game development",
+    hero_pitch: "I'm 20 and study at the IUT de Reims-Châlons-Charleville. I build applications end to end, from the React interface to the Symfony API, and I grow games in my spare time. During my internship at NOVAE I shipped tools a team used every day. I'm looking for a development internship.",
+    chip_place: "📍 Aisne / Marne, France", chip_car: "🚗 Driving licence, own car", chip_lang: "🇬🇧 English B2", chip_es: "🇪🇸 Basic Spanish",
+    btn_projects: "See my projects", btn_contact: "Contact me",
+    feat_eyebrow: "Selection", feat_title: "Three projects to start with", feat_all: "All projects →",
+    exp_eyebrow: "Experience", exp_title: "At work",
+    e1_title: "Data Analyst intern – RPA and BI", e1_when: "Apr – Jun 2026", e1_where: "NOVAE, for Volkswagen Group France",
+    e1_desc: "Power Automate flows and Power BI dashboards used daily by the warranty team, adjusted after every demo.",
+    e2_title: "Supermarket summer jobs", e2_desc: "Fish and deli counters, fresh and dry aisles, customer service during the rush.",
+    e3_title: "Veterinary assistant", e3_when: "Feb – Mar 2024", e3_where: "Arche de Noé practice, Crouy", e3_desc: "Computerised stock management, welcoming clients.",
+    ed_eyebrow: "Education", ed_title: "Background",
+    ed1_title: "Computer science degree (BUT), 3rd year", ed1_when: "since 2024", ed1_desc: "Application development track: design, development, testing.",
+    ed2_title: "French baccalauréat", ed2_where: "Lycée Léonard de Vinci, Soissons", ed2_desc: "Mathematics and computer science majors. Erasmus+ in Belgium, Croatia and Romania.",
+    in_eyebrow: "Hobbies", in_title: "Away from the code", in_lead: "What keeps me moving when I'm not in front of a screen… or still a little.",
+    in_gym: "Gym", in_gaming: "Video games", in_bike: "Cycling", in_park: "Nature and downtime",
+    pj_eyebrow: "git log --all", pj_title: "All my projects",
+    pj_lead: "Team projects at university, personal projects and an internship. Open a card to see what I built myself.",
+    sk_eyebrow: "Skills", sk_title: "What I can do, with proof",
+    sk_lead: "Each skill links to the projects where I used it. Click a project to open its card.",
+    but_eyebrow: "Computer science degree framework", but_title: "The six degree competencies",
+    tech_eyebrow: "Technologies", tech_title: "My tools, and where I used them",
+    tech_lead: "The number next to each tool is how many projects I used it in. Pick one to see which.",
+    soft_eyebrow: "Soft skills", soft_title: "How I work",
+    s1_t: "Teamwork", s1_d: "A five-person university project with reviewed merge requests, pair labs, the warranty team at NOVAE.",
+    s2_t: "Rigour", s2_d: "Automated tests, continuous integration, data validation rules.",
+    s3_t: "Autonomy", s3_d: "Personal projects taken from idea to launch.",
+    s4_t: "Listening to users", s4_d: "Weekly demos and adjustments during my internship, customer service in shops.",
+    ct_eyebrow: "Contact", ct_title: "An internship, a work-study role or a project? Write to me.",
+    ct_lead: "Fill in the message below: it will open in your mail app, ready to send. You can also copy my address.",
+    f_topic: "Subject", f_t1: "Internship", f_t2: "Work-study", f_t3: "Project", f_t4: "Other",
+    f_name: "Name", f_org: "Company or school", f_optional: "Optional", f_email: "Your email address", f_msg: "Message",
+    f_send: "Prepare the message",
+    sent_t: "Your message is ready.", sent_d: "Your mail app should open with the message filled in. If nothing opens, copy it and send it to the address shown.",
+    sent_copy: "Copy the message", sent_new: "Write another message",
+    c_mail: "Email", c_copy: "Copy address", c_li: "View my LinkedIn profile", c_where_t: "Where and when",
+    c_where: "Based in Aisne and Marne, France, with a driving licence and a car. I'm looking for an end-of-degree web development internship.",
+    legal_title: "Legal notice", legal_editor: "<strong>Publisher:</strong> Timoti Gomes Dos Santos, timoti.gomes.dev@gmail.com.",
+    legal_host_label: "Hosting:", legal_data: "The contact form sends nothing to a server: it prepares an email in your mail app. This site sets no tracking cookies."
+  };
+  const UI = {
+    fr: { copied: "Copié.", selected: "Texte sélectionné : copiez-le avec Ctrl+C.", toDark: "Passer au thème sombre", toLight: "Passer au thème clair", lang: "Langue",
+      count: n => n + (n > 1 ? " projets" : " projet"), none: "Aucun projet ne correspond. Essayez une autre techno ou le filtre « Tous ».",
+      open: "Voir la fiche", did: "Ce que j'ai fait", stack: "Technologies", close: "Fermer", filter: "Filtrer les projets", search: "Rechercher un projet ou une techno",
+      statProjects: "projets présentés", statTech: "technologies employées", statRepos: "dépôts sur le GitLab de l'IUT", statWeeks: "semaines de stage",
+      techPick: "Choisissez un outil", techHint: "Sélectionnez une technologie à gauche pour voir les projets où je l'ai utilisée.", techUsed: n => "Utilisé dans " + n + (n > 1 ? " projets" : " projet") + " :",
+      proofs: "Preuves :", errName: "Indiquez votre nom.", errEmail: "Indiquez une adresse e-mail valide, par exemple nom@entreprise.fr.", errMsg: "Écrivez votre message (au moins 20 caractères).",
+      subject: { stage: "Stage", alternance: "Alternance", projet: "Projet", autre: "Prise de contact" }, from: "De", org: "Organisation", replyTo: "Adresse de réponse", pages: "Pages" },
+    en: { copied: "Copied.", selected: "Text selected: copy it with Ctrl+C.", toDark: "Switch to dark theme", toLight: "Switch to light theme", lang: "Language",
+      count: n => n + (n > 1 ? " projects" : " project"), none: "No project matches. Try another technology or the “All” filter.",
+      open: "Open the card", did: "What I built", stack: "Technologies", close: "Close", filter: "Filter projects", search: "Search a project or a technology",
+      statProjects: "projects shown", statTech: "technologies used", statRepos: "repositories on the university GitLab", statWeeks: "weeks of internship",
+      techPick: "Pick a tool", techHint: "Select a technology on the left to see the projects where I used it.", techUsed: n => "Used in " + n + (n > 1 ? " projects" : " project") + ":",
+      proofs: "Proof:", errName: "Enter your name.", errEmail: "Enter a valid email address, for example name@company.com.", errMsg: "Write your message (at least 20 characters).",
+      subject: { stage: "Internship", alternance: "Work-study", projet: "Project", autre: "Getting in touch" }, from: "From", org: "Organisation", replyTo: "Reply to", pages: "Pages" }
+  };
+
+  /* ================= Utilitaires ================= */
+  const $ = s => document.querySelector(s);
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* stockage indisponible */ } }
   };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const root = document.documentElement;
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const media = window.matchMedia("(prefers-color-scheme: dark)");
 
-  // Le français est écrit dans la page : on le garde pour pouvoir y revenir.
+  function copyText(text, statusEl, selectEl) {
+    const fallback = () => {
+      if (selectEl) {
+        const range = document.createRange();
+        range.selectNodeContents(selectEl);
+        const sel = window.getSelection();
+        sel.removeAllRanges(); sel.addRange(range);
+      }
+      statusEl.textContent = UI[lang].selected;
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => { statusEl.textContent = UI[lang].copied; }).catch(fallback);
+    } else fallback();
+  }
+
+  /* ================= Langue ================= */
   const FR = {};
   document.querySelectorAll("[data-i18n]").forEach(el => { FR[el.dataset.i18n] = el.innerHTML; });
-
   let lang = store.get("lang") === "en" ? "en" : "fr";
 
   function applyLang(next) {
     lang = next;
     const dict = lang === "en" ? EN : FR;
-    document.documentElement.lang = lang;
+    root.lang = lang;
     document.querySelectorAll("[data-i18n]").forEach(el => {
-      const value = dict[el.dataset.i18n];
-      if (value !== undefined) el.innerHTML = value;
+      const v = dict[el.dataset.i18n];
+      if (v !== undefined) el.innerHTML = v;
     });
-    document.querySelector("nav.links").setAttribute("aria-label", lang === "en" ? EN.nav_label : "Sections");
-    document.querySelector(".lang").setAttribute("aria-label", UI[lang].lang);
-    document.getElementById("lang-fr").setAttribute("aria-pressed", String(lang === "fr"));
-    document.getElementById("lang-en").setAttribute("aria-pressed", String(lang === "en"));
-    document.getElementById("copied").textContent = "";
+    $(".lang").setAttribute("aria-label", UI[lang].lang);
+    $("nav.links").setAttribute("aria-label", UI[lang].pages);
+    $("#filters").setAttribute("aria-label", UI[lang].filter);
+    $("#q").setAttribute("aria-label", UI[lang].search);
+    $("#sheet-close").setAttribute("aria-label", UI[lang].close);
+    $("#lang-fr").setAttribute("aria-pressed", String(lang === "fr"));
+    $("#lang-en").setAttribute("aria-pressed", String(lang === "en"));
     updateThemeButton();
+    renderAll();
     store.set("lang", lang);
   }
-  document.getElementById("lang-fr").addEventListener("click", () => applyLang("fr"));
-  document.getElementById("lang-en").addEventListener("click", () => applyLang("en"));
+  $("#lang-fr").addEventListener("click", () => applyLang("fr"));
+  $("#lang-en").addEventListener("click", () => applyLang("en"));
 
-  // Thème : sans choix enregistré, on suit le système.
-  const root = document.documentElement;
-  const media = window.matchMedia("(prefers-color-scheme: dark)");
-  const saved = store.get("theme");
-  if (saved === "dark" || saved === "light") root.dataset.theme = saved;
-
-  function isDark() { return root.dataset.theme ? root.dataset.theme === "dark" : media.matches; }
+  /* ================= Thème ================= */
+  const savedTheme = store.get("theme");
+  if (savedTheme === "dark" || savedTheme === "light") root.dataset.theme = savedTheme;
+  const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : media.matches;
   function updateThemeButton() {
     const dark = isDark();
-    document.getElementById("ico-moon").hidden = dark;
-    document.getElementById("ico-sun").hidden = !dark;
-    document.getElementById("theme-btn").setAttribute("aria-label", dark ? UI[lang].toLight : UI[lang].toDark);
+    $("#ico-moon").hidden = dark;
+    $("#ico-sun").hidden = !dark;
+    $("#theme-btn").setAttribute("aria-label", dark ? UI[lang].toLight : UI[lang].toDark);
   }
-  document.getElementById("theme-btn").addEventListener("click", () => {
+  $("#theme-btn").addEventListener("click", () => {
     root.dataset.theme = isDark() ? "light" : "dark";
     store.set("theme", root.dataset.theme);
     updateThemeButton();
+    redraw();
   });
-  media.addEventListener("change", updateThemeButton);
+  media.addEventListener("change", () => { updateThemeButton(); redraw(); });
 
-  // Copier l'adresse, avec repli sur une sélection du texte.
-  document.getElementById("copy-btn").addEventListener("click", () => {
-    const text = document.getElementById("mail-text");
-    const status = document.getElementById("copied");
-    const select = () => {
-      const range = document.createRange();
-      range.selectNodeContents(text);
-      const sel = window.getSelection();
-      sel.removeAllRanges();
-      sel.addRange(range);
-      status.textContent = UI[lang].selected;
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text.textContent.trim())
-        .then(() => { status.textContent = UI[lang].copied; })
-        .catch(select);
-    } else {
-      select();
+  /* ================= Rendu des projets ================= */
+  const byId = Object.fromEntries(PROJECTS.map(p => [p.id, p]));
+  const usage = {};
+  PROJECTS.forEach(p => p.stack.forEach(t => { usage[t] = (usage[t] || 0) + 1; }));
+
+  function cardHTML(p) {
+    return `<article class="card${p.star ? " star" : ""}" data-open="${p.id}">
+      <div class="top-line"><span class="kind">${esc(KIND[p.type][lang])} · ${p.year}</span><span class="tag">${esc(p.tag[lang])}</span></div>
+      <h3>${esc(p.name[lang])}</h3>
+      <p>${esc(p.short[lang])}</p>
+      <ul class="stack">${p.stack.slice(0, 6).map(t => `<li>${esc(t)}</li>`).join("")}${p.stack.length > 6 ? `<li>+${p.stack.length - 6}</li>` : ""}</ul>
+      <button class="more" type="button" data-open="${p.id}">${esc(UI[lang].open)} →</button>
+    </article>`;
+  }
+
+  let filter = "all";
+  function renderProjects() {
+    $("#filters").innerHTML = TYPES.map(t => `<button type="button" data-filter="${t.id}" aria-pressed="${t.id === filter}">${esc(t[lang])}</button>`).join("");
+    const q = $("#q").value.trim().toLowerCase();
+    const list = PROJECTS.filter(p => {
+      const okType = filter === "all" || p.type === filter || (filter === "team" && p.ctx === "team");
+      const hay = [p.name.fr, p.name.en, p.short[lang], p.tag[lang], ...p.stack].join(" ").toLowerCase();
+      return okType && (!q || hay.includes(q));
+    });
+    $("#count").textContent = UI[lang].count(list.length);
+    $("#all-projects").innerHTML = list.length ? list.map(cardHTML).join("") : `<p class="empty">${esc(UI[lang].none)}</p>`;
+    attachVines("#all-projects .card");
+  }
+  $("#filters").addEventListener("click", e => {
+    const b = e.target.closest("[data-filter]");
+    if (!b) return;
+    filter = b.dataset.filter;
+    renderProjects();
+  });
+  $("#q").addEventListener("input", renderProjects);
+
+  function renderHome() {
+    $("#featured").innerHTML = PROJECTS.filter(p => p.star).map(cardHTML).join("");
+    attachVines("#featured .card");
+    const techCount = Object.keys(usage).length;
+    const stats = [[PROJECTS.length, UI[lang].statProjects], [techCount, UI[lang].statTech], [61, UI[lang].statRepos], [8, UI[lang].statWeeks]];
+    $("#stats").innerHTML = stats.map(([n, l]) => `<div class="stat"><b>${n}</b><span>${esc(l)}</span></div>`).join("");
+  }
+
+  function projectButtons(ids) {
+    return ids.map(id => `<button type="button" data-open="${id}">${esc(byId[id].name[lang])}</button>`).join("");
+  }
+  let pickedTech = null;
+  function renderSkills() {
+    $("#but-grid").innerHTML = BUT.map(c => `<article class="comp">
+      <span class="num">${c.n}</span><h3>${esc(c.t[lang])}</h3><p>${esc(c.d[lang])}</p>
+      <div class="proofs" aria-label="${esc(UI[lang].proofs)}">${projectButtons(c.p)}</div>
+    </article>`).join("");
+    attachVines("#but-grid .comp");
+    $("#tech-groups").innerHTML = TECH_GROUPS.map(g => `<div class="tech-group"><h3>${esc(g.t[lang])}</h3>
+      <div class="tech-list">${g.items.filter(t => usage[t]).map(t => `<button type="button" data-tech="${esc(t)}" aria-pressed="${t === pickedTech}">${esc(t)} <small>${usage[t]}</small></button>`).join("")}</div></div>`).join("");
+    renderTechPanel();
+  }
+  function renderTechPanel() {
+    const panel = $("#tech-panel");
+    if (!pickedTech) {
+      panel.innerHTML = `<h3>${esc(UI[lang].techPick)}</h3><p>${esc(UI[lang].techHint)}</p>`;
+      return;
     }
+    const ids = PROJECTS.filter(p => p.stack.includes(pickedTech)).map(p => p.id);
+    panel.innerHTML = `<h3>${esc(pickedTech)}</h3><p>${esc(UI[lang].techUsed(ids.length))}</p><div class="tech-results">${projectButtons(ids)}</div>`;
+  }
+  $("#tech-groups").addEventListener("click", e => {
+    const b = e.target.closest("[data-tech]");
+    if (!b) return;
+    pickedTech = pickedTech === b.dataset.tech ? null : b.dataset.tech;
+    document.querySelectorAll("[data-tech]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.tech === pickedTech)));
+    renderTechPanel();
   });
 
-  // Hébergeur affiché dans les mentions légales.
+  function renderAll() { renderHome(); renderProjects(); renderSkills(); }
+
+  /* ================= Fiche projet ================= */
+  const sheet = $("#sheet");
+  let lastFocus = null;
+  function openSheet(id) {
+    const p = byId[id];
+    if (!p) return;
+    lastFocus = document.activeElement;
+    $("#sheet-in").innerHTML = `
+      <div class="top-line"><span class="tag">${esc(p.tag[lang])}</span><span class="kind" style="font-family:var(--f-mono);font-size:.78rem;color:var(--muted)">${esc(KIND[p.type][lang])} · ${p.year}</span></div>
+      <h2 id="sheet-title">${esc(p.name[lang])}</h2>
+      <p>${esc(p.long[lang])}</p>
+      <h3>${esc(UI[lang].did)}</h3>
+      <ul class="did">${p.did[lang].map(d => `<li>${esc(d)}</li>`).join("")}</ul>
+      <h3>${esc(UI[lang].stack)}</h3>
+      <ul class="stack">${p.stack.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+      ${p.proof ? `<p class="proof">${p.proof[lang]}</p>` : ""}
+      ${p.links.length ? `<div class="actions">${p.links.map(l => `<a class="btn small${l.primary ? " primary" : ""}" href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l[lang])}</a>`).join("")}</div>` : ""}`;
+    sheet.showModal();
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-open]");
+    if (b) openSheet(b.dataset.open);
+  });
+  $("#sheet-close").addEventListener("click", () => sheet.close());
+  sheet.addEventListener("click", e => { if (e.target === sheet) sheet.close(); });
+  sheet.addEventListener("close", () => { if (lastFocus) lastFocus.focus(); });
+
+  /* ================= Routage par le hash ================= */
+  const ROUTES = ["accueil", "projets", "competences", "contact"];
+  function route() {
+    const name = ROUTES.includes(location.hash.slice(1)) ? location.hash.slice(1) : "accueil";
+    document.querySelectorAll("[data-view]").forEach(v => { v.hidden = v.dataset.view !== name; });
+    document.querySelectorAll("[data-route]").forEach(a => {
+      if (a.dataset.route === name) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    window.scrollTo(0, 0);
+    vines = []; vineOf.clear();
+    const head = document.querySelector(`#view-${name} .view-head`);
+    if (head && !still.matches) {
+      requestAnimationFrame(() => { const v = new Vine(head, 3); v.hovering = false; vines.push(v); start(); });
+    }
+    if (name === "accueil") requestAnimationFrame(growPortrait);
+  }
+  addEventListener("hashchange", route);
+
+  /* ================= Contact ================= */
+  const form = $("#mail-form");
+  let lastMessage = "";
+  function setError(input, errEl, msg) {
+    input.setAttribute("aria-invalid", msg ? "true" : "false");
+    errEl.textContent = msg || "";
+    return !msg;
+  }
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const name = $("#f-name"), email = $("#f-email"), msg = $("#f-msg"), org = $("#f-org");
+    const ok = [
+      setError(name, $("#e-name"), name.value.trim() ? "" : UI[lang].errName),
+      setError(email, $("#e-email"), /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim()) ? "" : UI[lang].errEmail),
+      setError(msg, $("#e-msg"), msg.value.trim().length >= 20 ? "" : UI[lang].errMsg)
+    ];
+    if (ok.includes(false)) { form.querySelector('[aria-invalid="true"]').focus(); return; }
+    const topic = form.querySelector('input[name="topic"]:checked').value;
+    const subject = `[Portfolio] ${UI[lang].subject[topic]} – ${name.value.trim()}${org.value.trim() ? " (" + org.value.trim() + ")" : ""}`;
+    const body = `${msg.value.trim()}\n\n—\n${UI[lang].from} : ${name.value.trim()}\n${org.value.trim() ? UI[lang].org + " : " + org.value.trim() + "\n" : ""}${UI[lang].replyTo} : ${email.value.trim()}`;
+    lastMessage = `${subject}\n\n${body}`;
+    form.hidden = true;
+    const sent = $("#sent");
+    sent.hidden = false;
+    $("#msg-status").textContent = "";
+    sent.focus();
+    bloom($("#form-panel"));
+    location.href = `mailto:timoti.gomes.dev@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  });
+  $("#copy-msg").addEventListener("click", () => copyText("À : timoti.gomes.dev@gmail.com\n" + lastMessage, $("#msg-status")));
+  $("#new-msg").addEventListener("click", () => { form.reset(); form.hidden = false; $("#sent").hidden = true; $("#f-name").focus(); });
+  $("#copy-mail").addEventListener("click", () => copyText("timoti.gomes.dev@gmail.com", $("#mail-status"), $("#mail-text")));
+
+  /* ================= Mentions légales ================= */
   const hostName = location.hostname;
-  const host = document.getElementById("host");
-  if (hostName.endsWith("github.io")) host.textContent = "GitHub Pages (GitHub, Inc.)";
-  else if (hostName.includes("alwaysdata")) host.textContent = "Alwaysdata, 91 rue du Faubourg Saint-Honoré, 75008 Paris";
-  document.getElementById("year").textContent = String(new Date().getFullYear());
+  if (hostName.endsWith("github.io")) $("#host").textContent = "GitHub Pages (GitHub, Inc.)";
+  else if (hostName.includes("alwaysdata")) $("#host").textContent = "Alwaysdata, 91 rue du Faubourg Saint-Honoré, 75008 Paris";
+  $("#year").textContent = String(new Date().getFullYear());
 
-  // Points en mouvement lent en arrière-plan, coupés si l'utilisateur limite les animations.
-  const canvas = document.getElementById("dots");
-  const ctx = canvas.getContext("2d");
-  const still = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let dots = [];
-  let frame = null;
+  /* ================= Jardin : pollen, lianes, passions ================= */
+  const dCanvas = $("#dots"), dCtx = dCanvas.getContext("2d");
+  const vCanvas = $("#vines"), vCtx = vCanvas.getContext("2d");
+  const fineHover = window.matchMedia("(hover: hover) and (pointer: fine)");
+  let pollen = [], vines = [], frame = null, animTime = 0;
+  const vineOf = new Map();
 
+  function palette() {
+    const s = getComputedStyle(root);
+    const g = n => s.getPropertyValue(n).trim();
+    return { body: g("--ink"), prop: g("--accent"), prop2: g("--spark"), bloom: g("--bloom"), a: g("--dot-a"), b: g("--dot-b") };
+  }
   function resize() {
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = innerWidth * ratio;
-    canvas.height = innerHeight * ratio;
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    const count = Math.round((innerWidth * innerHeight) / 16000);
-    dots = Array.from({ length: count }, () => ({
+    for (const [c, x] of [[dCanvas, dCtx], [vCanvas, vCtx]]) {
+      c.width = innerWidth * ratio; c.height = innerHeight * ratio;
+      x.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+    pollen = Array.from({ length: Math.round((innerWidth * innerHeight) / 16000) }, () => ({
       x: Math.random() * innerWidth, y: Math.random() * innerHeight,
       vx: Math.random() * 0.3 - 0.15, vy: Math.random() * 0.3 - 0.15,
       r: Math.random() * 2.2 + 0.8, alt: Math.random() > 0.5
     }));
   }
-  function draw() {
-    const styles = getComputedStyle(root);
-    const a = styles.getPropertyValue("--dot-a"), b = styles.getPropertyValue("--dot-b");
-    ctx.clearRect(0, 0, innerWidth, innerHeight);
-    for (const d of dots) {
-      if (!still.matches) {
-        d.x += d.vx; d.y += d.vy;
-        if (d.x < 0 || d.x > innerWidth) d.vx *= -1;
-        if (d.y < 0 || d.y > innerHeight) d.vy *= -1;
-      }
-      ctx.beginPath();
-      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-      ctx.fillStyle = d.alt ? a : b;
-      ctx.fill();
-    }
-    frame = still.matches || document.hidden ? null : requestAnimationFrame(draw);
-  }
-  function start() { if (frame === null) draw(); }
-  addEventListener("resize", () => { resize(); if (frame === null) draw(); });
-  document.addEventListener("visibilitychange", start);
-  still.addEventListener("change", start);
-  new MutationObserver(() => { if (frame === null) draw(); }).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
-  media.addEventListener("change", () => { if (frame === null) draw(); });
 
-  // Passions : petits personnages animés, dessinés aux couleurs du thème.
-  let animTime = 0;
-  function palette() {
-    const s = getComputedStyle(root);
-    return { body: s.getPropertyValue("--ink").trim(), prop: s.getPropertyValue("--accent").trim(), prop2: s.getPropertyValue("--spark").trim() };
-  }
-  function line(c, x1, y1, x2, y2, color, w = 4) {
-    c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2);
-    c.strokeStyle = color; c.lineWidth = w; c.lineCap = "round"; c.stroke();
-  }
-  function disc(c, x, y, r, color) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = color; c.fill(); }
-  const figures = {
-    "gym-canvas"(c, p, t) {
-      const lift = Math.abs(Math.sin(t)) * 12, hand = 45 - lift;
-      disc(c, 50, 20, 7, p.body);
-      line(c, 50, 27, 50, 50, p.body, 6);
-      line(c, 50, 50, 42, 75, p.body); line(c, 50, 50, 58, 75, p.body);
-      line(c, 45, 30, 35, 40, p.body, 3); line(c, 35, 40, 40, hand, p.body, 3);
-      line(c, 55, 30, 65, 40, p.body, 3); line(c, 65, 40, 60, hand, p.body, 3);
-      line(c, 25, hand, 75, hand, p.prop, 3);
-      c.fillStyle = p.prop; c.fillRect(20, hand - 6, 5, 12); c.fillRect(75, hand - 6, 5, 12);
-    },
-    "gaming-canvas"(c, p, t) {
-      c.strokeStyle = p.body; c.lineWidth = 2; c.strokeRect(65, 25, 25, 18);
-      c.fillStyle = p.prop2; c.globalAlpha = 0.25 + Math.abs(Math.sin(t * 2)) * 0.35;
-      c.fillRect(67, 27, 21, 14); c.globalAlpha = 1;
-      disc(c, 38, 35, 6, p.body);
-      line(c, 38, 41, 36, 55, p.body); line(c, 36, 55, 50, 55, p.body);
-      line(c, 38, 43, 48, 48, p.body, 3);
-      c.fillStyle = p.prop; c.beginPath(); c.ellipse(50, 48 + Math.sin(t * 5), 4, 2, 0, 0, Math.PI * 2); c.fill();
-    },
-    "bike-canvas"(c, p, t) {
-      const s = t * 3;
-      c.strokeStyle = p.prop; c.lineWidth = 2;
-      c.beginPath(); c.arc(30, 60, 10, 0, Math.PI * 2); c.stroke();
-      c.beginPath(); c.arc(75, 60, 10, 0, Math.PI * 2); c.stroke();
-      c.beginPath();
-      c.moveTo(30, 60); c.lineTo(45, 60); c.lineTo(40, 45); c.lineTo(30, 60);
-      c.moveTo(45, 60); c.lineTo(65, 45); c.lineTo(40, 45);
-      c.moveTo(75, 60); c.lineTo(65, 38);
-      c.stroke();
-      disc(c, 45, 30, 6, p.body);
-      line(c, 45, 36, 42, 50, p.body); line(c, 44, 38, 62, 38, p.body, 3);
-      line(c, 42, 50, 45 + Math.cos(s) * 5, 60 + Math.sin(s) * 5, p.body, 3);
-    },
-    "park-canvas"(c, p, t) {
-      const leg = Math.sin(t * 1.5) * 5;
-      disc(c, 40, 30, 6, p.body);
-      line(c, 40, 36, 40, 50, p.body);
-      line(c, 40, 50, 35 + leg, 75, p.body, 3); line(c, 40, 50, 45 - leg, 75, p.body, 3);
-      c.fillStyle = p.prop2; c.beginPath(); c.ellipse(70, 70, 10, 6, 0, 0, Math.PI * 2); c.fill();
-      disc(c, 80, 65, 5, p.prop2);
-    }
-  };
-  function drawFigures() {
-    const p = palette();
-    for (const id in figures) {
-      const c = document.getElementById(id).getContext("2d");
-      c.clearRect(0, 0, 100, 80);
-      figures[id](c, p, animTime);
-    }
-  }
-
-  // Lianes fleuries qui poussent autour d'une carte survolée à la souris.
-  const vCanvas = document.getElementById("vines");
-  const vCtx = vCanvas.getContext("2d");
-  const fineHover = window.matchMedia("(hover: hover) and (pointer: fine)");
-  let vines = [];
-  const vineOf = new Map();
-  function resizeVines() {
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    vCanvas.width = innerWidth * ratio;
-    vCanvas.height = innerHeight * ratio;
-    vCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  }
   function leaf(x, y, size, angle, color) {
     vCtx.save(); vCtx.translate(x, y); vCtx.rotate(angle); vCtx.fillStyle = color;
     vCtx.beginPath(); vCtx.moveTo(0, 0);
@@ -867,30 +1165,38 @@
     vCtx.beginPath(); vCtx.arc(0, 0, size / 3, 0, Math.PI * 2); vCtx.fillStyle = heart; vCtx.fill();
     vCtx.restore();
   }
+
+  // Une liane suit le contour d'un élément ; shape = "rect" ou "circle".
   class Vine {
-    constructor(el) {
+    constructor(el, speed = 6, shape = "rect") {
       const r = el.getBoundingClientRect();
       const x = r.left + scrollX, y = r.top + scrollY;
-      this.path = [{ x, y }, { x: x + r.width, y }, { x: x + r.width, y: y + r.height }, { x, y: y + r.height }];
-      this.x = x; this.y = y + r.height;
-      this.points = [{ x: this.x, y: this.y }];
+      if (shape === "circle") {
+        const cx = x + r.width / 2, cy = y + r.height / 2, rad = r.width / 2 + 8;
+        this.path = Array.from({ length: 49 }, (_, i) => {
+          const a = Math.PI * 0.75 + (i / 48) * Math.PI * 2;
+          return { x: cx + Math.cos(a) * rad, y: cy + Math.sin(a) * rad };
+        });
+        this.x = this.path[0].x; this.y = this.path[0].y;
+      } else {
+        this.path = [{ x, y }, { x: x + r.width, y }, { x: x + r.width, y: y + r.height }, { x, y: y + r.height }];
+        this.x = x; this.y = y + r.height;
+      }
+      this.speed = speed; this.points = [{ x: this.x, y: this.y }];
       this.leaves = []; this.step = 0; this.growing = true;
-      this.hovering = true; this.alpha = 1; this.delay = 120;
+      this.hovering = true; this.alpha = 1; this.delay = 120; this.flowerRate = 0.25;
     }
     update() {
       if (this.growing) {
         const target = this.path[this.step];
         const dx = target.x - this.x, dy = target.y - this.y, dist = Math.hypot(dx, dy);
-        if (dist < 6) {
+        if (dist < this.speed) {
           this.x = target.x; this.y = target.y;
           if (++this.step >= this.path.length) this.growing = false;
-        } else {
-          this.x += (dx / dist) * 6; this.y += (dy / dist) * 6;
-        }
+        } else { this.x += (dx / dist) * this.speed; this.y += (dy / dist) * this.speed; }
         this.points.push({ x: this.x, y: this.y });
-        if (Math.random() < 0.25) {
-          this.leaves.push({ x: this.x, y: this.y, size: 0, max: Math.random() * 8 + 6,
-            flower: Math.random() > 0.4, angle: Math.random() * Math.PI * 2 });
+        if (Math.random() < this.flowerRate) {
+          this.leaves.push({ x: this.x, y: this.y, size: 0, max: Math.random() * 8 + 6, flower: Math.random() > 0.4, alt: Math.random() > 0.5, angle: Math.random() * Math.PI * 2 });
         }
       }
       if (this.hovering) { this.alpha = 1; this.delay = 120; }
@@ -905,45 +1211,116 @@
       vCtx.strokeStyle = p.prop; vCtx.lineWidth = 3; vCtx.lineCap = "round"; vCtx.stroke();
       for (const l of this.leaves) {
         if (l.size < l.max) l.size += 0.2;
-        if (l.flower) flower(l.x, l.y, l.size, p.prop2, p.prop);
+        if (l.flower) flower(l.x, l.y, l.size, l.alt ? p.bloom : p.prop2, p.prop);
         else leaf(l.x, l.y, l.size, l.angle, p.prop);
       }
       vCtx.restore();
     }
   }
-  document.querySelectorAll(".project, .interest").forEach(el => {
-    el.addEventListener("mouseenter", () => {
-      if (!fineHover.matches || still.matches) return;
-      const vine = vineOf.get(el);
-      if (vine) { vine.hovering = true; vine.alpha = 1; }
-      else { const v = new Vine(el); vines.push(v); vineOf.set(el, v); start(); }
+  function attachVines(selector) {
+    document.querySelectorAll(selector).forEach(el => {
+      el.addEventListener("mouseenter", () => {
+        if (!fineHover.matches || still.matches) return;
+        const v = vineOf.get(el);
+        if (v) { v.hovering = true; v.alpha = 1; }
+        else { const nv = new Vine(el); vines.push(nv); vineOf.set(el, nv); start(); }
+      });
+      el.addEventListener("mouseleave", () => { const v = vineOf.get(el); if (v) v.hovering = false; });
     });
-    el.addEventListener("mouseleave", () => { const v = vineOf.get(el); if (v) v.hovering = false; });
-  });
-  function drawVines() {
-    vCtx.clearRect(0, 0, innerWidth, innerHeight);
-    if (!vines.length) return;
-    const p = palette();
-    vCtx.save(); vCtx.translate(-scrollX, -scrollY);
-    for (const v of vines) { v.update(); v.draw(p); }
-    vCtx.restore();
-    vines = vines.filter(v => v.alpha > 0);
-    for (const [el, v] of vineOf) if (v.alpha <= 0) vineOf.delete(el);
+  }
+  // Couronne de fleurs autour de la photo, qui reste en place.
+  function growPortrait() {
+    if (still.matches) return;
+    const img = $(".portrait");
+    if (!img || $("#view-accueil").hidden) return;
+    const v = new Vine(img, 5, "circle");
+    v.flowerRate = 0.45;
+    vines.push(v); vineOf.set(img, v); start();
+  }
+  // Bouquet qui éclot quand un message est prêt.
+  function bloom(el) {
+    if (still.matches) return;
+    const v = new Vine(el, 9);
+    v.flowerRate = 0.6; v.hovering = false; v.delay = 200;
+    vines.push(v); start();
   }
 
-  // Une seule boucle d'animation pour les points, les passions et les lianes.
-  const baseDraw = draw;
-  draw = function () {
-    baseDraw();
-    if (!still.matches) animTime += 0.05;
-    drawFigures();
-    drawVines();
+  function line(c, x1, y1, x2, y2, color, w = 4) { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.strokeStyle = color; c.lineWidth = w; c.lineCap = "round"; c.stroke(); }
+  function disc(c, x, y, r, color) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = color; c.fill(); }
+  const figures = {
+    "gym-canvas"(c, p, t) {
+      const hand = 45 - Math.abs(Math.sin(t)) * 12;
+      disc(c, 50, 20, 7, p.body); line(c, 50, 27, 50, 50, p.body, 6);
+      line(c, 50, 50, 42, 75, p.body); line(c, 50, 50, 58, 75, p.body);
+      line(c, 45, 30, 35, 40, p.body, 3); line(c, 35, 40, 40, hand, p.body, 3);
+      line(c, 55, 30, 65, 40, p.body, 3); line(c, 65, 40, 60, hand, p.body, 3);
+      line(c, 25, hand, 75, hand, p.prop, 3);
+      c.fillStyle = p.prop; c.fillRect(20, hand - 6, 5, 12); c.fillRect(75, hand - 6, 5, 12);
+    },
+    "gaming-canvas"(c, p, t) {
+      c.strokeStyle = p.body; c.lineWidth = 2; c.strokeRect(65, 25, 25, 18);
+      c.fillStyle = p.prop2; c.globalAlpha = 0.25 + Math.abs(Math.sin(t * 2)) * 0.35; c.fillRect(67, 27, 21, 14); c.globalAlpha = 1;
+      disc(c, 38, 35, 6, p.body); line(c, 38, 41, 36, 55, p.body); line(c, 36, 55, 50, 55, p.body); line(c, 38, 43, 48, 48, p.body, 3);
+      c.fillStyle = p.prop; c.beginPath(); c.ellipse(50, 48 + Math.sin(t * 5), 4, 2, 0, 0, Math.PI * 2); c.fill();
+    },
+    "bike-canvas"(c, p, t) {
+      const s = t * 3;
+      c.strokeStyle = p.prop; c.lineWidth = 2;
+      c.beginPath(); c.arc(30, 60, 10, 0, Math.PI * 2); c.stroke();
+      c.beginPath(); c.arc(75, 60, 10, 0, Math.PI * 2); c.stroke();
+      c.beginPath(); c.moveTo(30, 60); c.lineTo(45, 60); c.lineTo(40, 45); c.lineTo(30, 60);
+      c.moveTo(45, 60); c.lineTo(65, 45); c.lineTo(40, 45); c.moveTo(75, 60); c.lineTo(65, 38); c.stroke();
+      disc(c, 45, 30, 6, p.body); line(c, 45, 36, 42, 50, p.body); line(c, 44, 38, 62, 38, p.body, 3);
+      line(c, 42, 50, 45 + Math.cos(s) * 5, 60 + Math.sin(s) * 5, p.body, 3);
+    },
+    "park-canvas"(c, p, t) {
+      const leg = Math.sin(t * 1.5) * 5;
+      disc(c, 40, 30, 6, p.body); line(c, 40, 36, 40, 50, p.body);
+      line(c, 40, 50, 35 + leg, 75, p.body, 3); line(c, 40, 50, 45 - leg, 75, p.body, 3);
+      c.fillStyle = p.bloom; c.beginPath(); c.ellipse(70, 70, 10, 6, 0, 0, Math.PI * 2); c.fill();
+      disc(c, 80, 65, 5, p.prop2);
+    }
   };
-  addEventListener("resize", () => { resizeVines(); vines = []; vineOf.clear(); });
+
+  function drawScene() {
+    const p = palette();
+    dCtx.clearRect(0, 0, innerWidth, innerHeight);
+    for (const d of pollen) {
+      if (!still.matches) {
+        d.x += d.vx; d.y += d.vy;
+        if (d.x < 0 || d.x > innerWidth) d.vx *= -1;
+        if (d.y < 0 || d.y > innerHeight) d.vy *= -1;
+      }
+      dCtx.beginPath(); dCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2); dCtx.fillStyle = d.alt ? p.a : p.b; dCtx.fill();
+    }
+    if (!$("#view-accueil").hidden) {
+      for (const id in figures) {
+        const c = document.getElementById(id).getContext("2d");
+        c.clearRect(0, 0, 100, 80);
+        figures[id](c, p, animTime);
+      }
+    }
+    vCtx.clearRect(0, 0, innerWidth, innerHeight);
+    if (vines.length) {
+      vCtx.save(); vCtx.translate(-scrollX, -scrollY);
+      for (const v of vines) { v.update(); v.draw(p); }
+      vCtx.restore();
+      vines = vines.filter(v => v.alpha > 0);
+      for (const [el, v] of vineOf) if (v.alpha <= 0) vineOf.delete(el);
+    }
+    if (!still.matches) animTime += 0.05;
+    frame = still.matches || document.hidden ? null : requestAnimationFrame(drawScene);
+  }
+  function start() { if (frame === null) drawScene(); }
+  function redraw() { if (frame === null) drawScene(); }
+
+  addEventListener("resize", () => { resize(); vines = []; vineOf.clear(); redraw(); });
+  document.addEventListener("visibilitychange", start);
+  still.addEventListener("change", start);
 
   resize();
-  resizeVines();
   applyLang(lang);
+  route();
   start();
 </script>
 </body>
