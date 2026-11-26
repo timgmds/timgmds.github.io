@@ -290,6 +290,14 @@
     border: 1px solid var(--line); background: var(--surface); color: var(--ink); display: inline-flex; gap: 6px; align-items: center;
   }
   .tech-list button small { color: var(--muted); font-size: 0.72rem; }
+  .ti { width: 14px; height: 14px; flex: none; display: block; }
+  .ti-mono {
+    display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 4px;
+    background: var(--accent-soft); color: var(--accent); font-family: var(--f-mono); font-size: 0.55rem; font-weight: 600; line-height: 1;
+  }
+  .tech-list button[aria-pressed="true"] .ti-mono { background: var(--accent-ink); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ti-dark { filter: invert(1); } }
+  :root[data-theme="dark"] .ti-dark { filter: invert(1); }
   .tech-list button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
   .tech-list button[aria-pressed="true"] small { color: var(--accent-ink); }
   .tech-panel {
@@ -901,6 +909,23 @@
     { t: { fr: "Outils et qualité", en: "Tooling and quality" }, items: ["Git", "GitLab CI", "Docker", "Linux", "Apache", "Vercel", "Vite", "Vitest", "PHPUnit", "Codeception", "Tests unitaires"] }
   ];
 
+  // Logos officiels (Simple Icons) ; sans logo connu, un badge aux initiales.
+  const TECH_ICONS = {
+    "JavaScript": "javascript", "TypeScript": "typescript", "React": "react", "Next.js": "nextdotjs", "HTML": "html5",
+    "CSS": "css", "Tailwind CSS": "tailwindcss", "Bootstrap": "bootstrap", "Twig": "twig", "PWA": "pwa",
+    "PHP": "php", "Symfony": "symfony", "API Platform": "apiplatform", "JWT": "jsonwebtokens", "Node.js": "nodedotjs",
+    "Python": "python", ".NET": "dotnet", "Zod": "zod", "PostgreSQL": "postgresql", "MariaDB": "mariadb",
+    "SQLite": "sqlite", "Jupyter": "jupyter", "Godot": "godotengine", "GDScript": "godotengine", "Three.js": "threedotjs",
+    "WebGL": "webgl", "WebRTC": "webrtc", "MCP": "modelcontextprotocol", "Git": "git", "GitLab CI": "gitlab",
+    "Docker": "docker", "Linux": "linux", "Apache": "apache", "Vercel": "vercel", "Vite": "vite", "Vitest": "vitest"
+  };
+  const DARK_ICONS = new Set(["nextdotjs", "symfony", "jsonwebtokens", "threedotjs", "webgl", "webrtc", "vercel", "modelcontextprotocol", "pwa", "twig", "mariadb"]);
+  function techIcon(t) {
+    const slug = TECH_ICONS[t], mono = t.replace(/[^A-Za-z0-9#+]/g, "").slice(0, 2);
+    if (!slug) return `<span class="ti ti-mono" aria-hidden="true">${esc(mono)}</span>`;
+    return `<img class="ti${DARK_ICONS.has(slug) ? " ti-dark" : ""}" src="https://cdn.simpleicons.org/${slug}" alt="" width="14" height="14" loading="lazy" onerror="this.outerHTML='<span class=&quot;ti ti-mono&quot; aria-hidden=&quot;true&quot;>${esc(mono)}</span>'">`;
+  }
+
   /* ================= Interface : textes ================= */
   const EN = {
     nav_home: "Home", nav_projects: "Projects", nav_skills: "Skills", nav_contact: "Contact",
@@ -1114,7 +1139,7 @@
     </article>`).join("");
     attachVines("#but-grid .comp");
     $("#tech-groups").innerHTML = TECH_GROUPS.map(g => `<div class="tech-group"><h3>${esc(g.t[lang])}</h3>
-      <div class="tech-list">${g.items.filter(t => usage[t]).map(t => `<button type="button" data-tech="${esc(t)}" aria-pressed="${t === pickedTech}">${esc(t)} <small>${usage[t]}</small></button>`).join("")}</div></div>`).join("");
+      <div class="tech-list">${g.items.filter(t => usage[t]).map(t => `<button type="button" data-tech="${esc(t)}" aria-pressed="${t === pickedTech}">${techIcon(t)}${esc(t)} <small>${usage[t]}</small></button>`).join("")}</div></div>`).join("");
     renderTechPanel();
   }
   function renderTechPanel() {
