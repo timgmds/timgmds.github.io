@@ -769,7 +769,9 @@
       long: { fr: "Une application Symfony qui couvre toute la chaîne d'une plateforme de restaurants, avec des rôles distincts pour les clients, les patrons et l'administrateur, et des tests automatisés.", en: "A Symfony app covering the whole chain of a restaurant platform, with separate roles for customers, owners and the admin, and automated tests." },
       did: { fr: ["Espace de gestion des patrons par l'administrateur : contrôleur, formulaires de création et de modification.", "Création et modification des restaurants, carte du restaurant avec un bouton de modification réservé au patron et à l'admin.", "Refonte du front-end et de l'identité visuelle pour suivre la charte graphique (Twig).", "Travail en branches et merge requests, résolution de conflits après rebase."], en: ["Owner management area for the admin: controller, create and edit forms.", "Restaurant creation and editing, restaurant card with an edit button for owners and the admin only.", "Front-end and visual identity redesign to follow the style guide (Twig).", "Branches and merge requests, resolving conflicts after rebases."] },
       stack: ["Symfony", "PHP", "Twig", "Doctrine", "MariaDB", "SQLite"],
-      proof: { fr: "<b>46</b> commits sur 268 pour l'équipe", en: "<b>46</b> commits out of 268 for the team" }, links: [] },
+      proof: { fr: "<b>46</b> commits sur 268 pour l'équipe", en: "<b>46</b> commits out of 268 for the team" },
+      demo: { fr: "Comptes de démo (mot de passe : password) : client@test.com, patron@test.com, admin@test.com. Serveur gratuit : la première visite peut prendre une cinquantaine de secondes, et les données reviennent à zéro à chaque redémarrage.", en: "Demo accounts (password: password): client@test.com, patron@test.com, admin@test.com. Free server: the first visit can take about fifty seconds, and data resets on every restart." },
+      links: [{ fr: "Tester en direct", en: "Try it live", href: "https://resto-n-demo.onrender.com", primary: true }] },
     { id: "colive", type: "web", ctx: "team", year: 2026,
       name: { fr: "CoLive", en: "CoLive" },
       tag: { fr: "SAÉ · équipe", en: "University · team" },
@@ -777,7 +779,9 @@
       long: { fr: "Une application Symfony avec des comptes étudiants, un tableau de bord de modération, des données de test réalistes et des tests fonctionnels Codeception. J'y ai surtout pris en charge la sécurité et l'API.", en: "A Symfony app with student accounts, a moderation dashboard, realistic test data and Codeception functional tests. I mainly took care of security and the API." },
       did: { fr: ["Sécurité : contrôles d'accès renforcés (IsGranted), jetons CSRF vérifiés côté serveur, favoris envoyés en AJAX de façon sécurisée.", "RGPD : masquage partiel des données personnelles (e-mail, téléphone) dans les vues.", "API des annonces avec filtres, pagination et photos ; API des avis paginée et triée par note.", "Envoi de plusieurs images avec aperçu dans la messagerie."], en: ["Security: tighter access control (IsGranted), server-checked CSRF tokens, secure AJAX favourites.", "GDPR: partial masking of personal data (email, phone) in views.", "Listings API with filters, pagination and photos; reviews API paginated and sorted by rating.", "Multiple image uploads with previews in the messaging system."] },
       stack: ["Symfony", "PHP", "Twig", "Doctrine", "JavaScript", "Codeception"],
-      proof: { fr: "<b>13</b> commits, centrés sur la sécurité et l'API", en: "<b>13</b> commits, focused on security and the API" }, links: [] },
+      proof: { fr: "<b>13</b> commits, centrés sur la sécurité et l'API", en: "<b>13</b> commits, focused on security and the API" },
+      demo: { fr: "Comptes de démo : test@example.com (mot de passe : password), admin@colive.com (mot de passe : admin). Serveur gratuit : la première visite peut prendre une cinquantaine de secondes, et les données reviennent à zéro à chaque redémarrage.", en: "Demo accounts: test@example.com (password: password), admin@colive.com (password: admin). Free server: the first visit can take about fifty seconds, and data resets on every restart." },
+      links: [{ fr: "Tester en direct", en: "Try it live", href: "https://colive-demo.onrender.com", primary: true }] },
     { id: "forsale", type: "web", ctx: "team", year: 2026,
       name: { fr: "Symfony for Sale", en: "Symfony for Sale" },
       tag: { fr: "BUT · en binôme", en: "University · pair work" },
@@ -1175,7 +1179,8 @@
       <ul class="did">${p.did[lang].map(d => `<li>${esc(d)}</li>`).join("")}</ul>
       <h3>${esc(UI[lang].stack)}</h3>
       <ul class="stack">${p.stack.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
-      ${p.proof ? `<p class="proof">${p.proof[lang]}</p>` : ""}`;
+      ${p.proof ? `<p class="proof">${p.proof[lang]}</p>` : ""}
+      ${p.demo ? `<p class="proof">${esc(p.demo[lang])}</p>` : ""}`;
     sheet.showModal();
   }
   document.addEventListener("click", e => {
