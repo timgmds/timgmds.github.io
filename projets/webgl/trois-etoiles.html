@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>WebGL - Trois étoiles</title>
+    <script type="importmap">{"imports": {"gl.js/": "https://bns.sr/gl.js/"}}</script>
+  </head>
+  <body>
+    <canvas id="canvas:trois-etoiles" width="600" height="600"></canvas>
+    <script type="module">
+      import TroisEtoiles from "./trois-etoiles.js";
+      new TroisEtoiles ('canvas:trois-etoiles');
+    </script>
+  </body>
+</html>
