@@ -794,18 +794,19 @@
       stack: ["Power BI", "DAX", "Power Automate", "SharePoint"],
       proof: { fr: "Outils utilisés au quotidien par l'équipe", en: "Tools used daily by the team" },
       links: [] },
-    { id: "calc", type: "web", ctx: "personal", year: 2025,
-      name: { fr: "Calculateur", en: "Calculator" },
+    { id: "calc", type: "tool", ctx: "personal", year: 2026,
+      name: { fr: "Simulateur de financement", en: "Loan simulator" },
       tag: { fr: "Personnel", en: "Personal" },
-      short: { fr: "Outil de calcul interactif, mon premier projet en HTML, CSS et JavaScript.", en: "An interactive calculator, my first HTML, CSS and JavaScript project." },
-      long: { fr: "Un petit outil pour apprendre la manipulation du DOM et la gestion des événements.", en: "A small tool to learn DOM manipulation and event handling." },
-      did: { fr: ["Interface et logique de calcul en JavaScript."], en: ["Interface and calculation logic in JavaScript."] },
-      stack: ["HTML", "CSS", "JavaScript"], proof: null, links: [] }
+      short: { fr: "Tableau d'amortissement d'un emprunt, avec le détail de chaque calcul et l'export CSV.", en: "A loan amortisation schedule with every calculation explained and CSV export." },
+      long: { fr: "On saisit le montant, le taux, la durée et la périodicité : le simulateur calcule le taux périodique équivalent, l'échéance, les intérêts totaux et le tableau complet, et explique pas à pas comment il y arrive.", en: "Enter the amount, rate, duration and frequency: the simulator works out the equivalent periodic rate, the instalment, total interest and the full schedule, and explains each step." },
+      did: { fr: ["Calcul du taux équivalent (1 + i)^(1/k) − 1 et de l'échéance, en annuités constantes ou en amortissements constants.", "Périodicité mensuelle, trimestrielle, semestrielle ou annuelle, dernière échéance ajustée pour solder le capital.", "Détail des calculs pas à pas, export CSV, copie vers un tableur, validation des champs.", "Thème clair et sombre mémorisé, un seul fichier sans dépendance."], en: ["Equivalent rate (1 + i)^(1/k) − 1 and instalment, with constant annuities or constant amortisation.", "Monthly, quarterly, half-yearly or yearly payments, with the last one adjusted to clear the balance.", "Step-by-step working, CSV export, copy to a spreadsheet, field validation.", "Remembered light and dark theme, one file with no dependencies."] },
+      stack: ["JavaScript", "HTML", "CSS"], proof: { fr: "Un seul fichier HTML, aucune dépendance", en: "One HTML file, no dependencies" },
+      links: [{ fr: "Essayer le simulateur", en: "Try the simulator", href: "projets/simulateur.html", primary: true }] }
   ];
 
   // Ordre d'affichage : projets phares, puis projets d'équipe et projets personnels les plus solides.
   const ORDER = ["chasse", "iuthub", "neon", "resto", "colive", "gaminghub", "labo", "cervelles", "winter", "forsale", "chatmcp",
-    "novae", "bimind", "commits", "lost", "feu", "sae201", "csharp", "rts", "platformer", "webgl", "tdrony", "solitaire", "tp", "calc"];
+    "novae", "bimind", "commits", "calc", "lost", "feu", "sae201", "csharp", "rts", "platformer", "webgl", "tdrony", "solitaire", "tp"];
   PROJECTS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 
   const TYPES = [
