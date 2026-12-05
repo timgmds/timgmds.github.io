@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Épicycles, idée de jeu</title>
+<style>
+:root{--page:#111;--text:#eee;--muted:#aaa;--accent:#fff;--onaccent:#000;--rule:rgba(255,255,255,.18)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--page);color:var(--text);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:22px 20px 56px}
+header{display:grid;grid-template-columns:auto 1fr;align-items:end;gap:10px 28px;margin:0 0 14px}
+h1{font-family:Bahnschrift,"DIN Alternate","Roboto Condensed","Arial Narrow",sans-serif;font-stretch:condensed;font-weight:700;font-size:clamp(46px,8vw,92px);line-height:.82;letter-spacing:-.015em;margin:0}
+.pitch{font-size:18px;line-height:1.45;max-width:56ch;margin:0 0 4px}
+.goal{margin:0 0 12px;font-size:15px;max-width:96ch}
+.goal b{font-weight:650}
+.bar{display:flex;flex-wrap:wrap;gap:8px 0;align-items:center;margin:0 0 10px}
+.grp{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 12px 0 0;margin:0 12px 0 0;border-right:1px solid var(--rule)}
+.grp:last-child{border-right:0}
+.who{font-size:13px;color:var(--muted);margin-right:2px;white-space:nowrap}
+.btn{font:inherit;font-size:14px;line-height:1;display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 5px;border-radius:999px;border:1px solid var(--rule);background:transparent;color:var(--text);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.btn:hover{border-color:var(--c,var(--accent))}
+.btn[aria-pressed=true],.btn.held{background:var(--c,var(--accent));color:var(--onaccent);border-color:transparent}
+.btn[aria-pressed=true] kbd,.btn.held kbd{background:var(--onaccent);color:var(--c,var(--accent))}
+.btn:focus-visible,canvas:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.info{font-size:14px;display:inline-flex;align-items:center;gap:6px;color:var(--text)}
+kbd{font:600 12px/1 "Segoe UI",system-ui,sans-serif;min-width:22px;height:22px;padding:0 6px;display:inline-grid;place-items:center;border-radius:6px;background:var(--text);color:var(--page)}
+.stage{position:relative;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px var(--rule)}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/10;touch-action:none;cursor:crosshair}
+.toast{position:absolute;left:50%;top:16px;transform:translateX(-50%);background:var(--accent);color:var(--onaccent);padding:8px 18px;border-radius:999px;font-weight:600;font-size:15px;pointer-events:none;white-space:nowrap;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.hud{position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.55);color:#fff;font-size:14px;padding:5px 11px;border-radius:7px;pointer-events:none}
+.hud:empty{display:none}
+.hud span+span{margin-left:14px}
+.cols{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:30px;margin-top:26px}
+.cols h2{font-family:Bahnschrift,"DIN Alternate","Roboto Condensed","Arial Narrow",sans-serif;font-stretch:condensed;font-size:24px;line-height:1.1;font-weight:600;margin:0 0 10px;padding-top:10px;border-top:3px solid var(--accent)}
+.cols p{margin:0 0 10px;max-width:62ch}
+.cols ul{list-style:none;margin:0 0 12px;padding:0}
+.cols li{margin:0 0 8px}
+.cols li b{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+footer{margin-top:34px;padding-top:12px;border-top:1px solid var(--rule);color:var(--muted);font-size:14px;max-width:96ch}
+@media (max-width:820px){header{grid-template-columns:1fr}.cols{grid-template-columns:1fr;gap:18px}.grp{border-right:0}}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1 id="name"></h1><p class="pitch" id="pitch"></p></header>
+  <p class="goal" id="goal"></p>
+  <div class="bar" id="bar"></div>
+  <div class="stage">
+    <canvas id="cv" width="960" height="600" tabindex="0" aria-label="Démo jouable"></canvas>
+    <div class="toast" id="toast" hidden></div>
+    <div class="hud" id="hud"></div>
+  </div>
+  <div class="cols">
+    <section><h2>Qui fait quoi</h2><ul id="powers"></ul><p id="combo"></p></section>
+    <section><h2>L'algorithme</h2><div id="algo"></div></section>
+    <section><h2>Déjà vu ailleurs ?</h2><div id="orig"></div></section>
+  </div>
+  <footer>Prototype jetable pour choisir l'idée de notre SAE. Ici, une seule personne joue tous les rôles avec le clavier et la souris ; dans le vrai jeu (Godot 4, en réseau ou sur un même PC), chaque pouvoir appartient à un joueur différent. À ouvrir sur ordinateur.</footer>
+</div>
+<script>const META = {
+  file: 'epicycles', emoji: '✏️', name: 'Épicycles',
+  theme: { page: '#160e30', text: '#f1ecff', muted: '#a99cd6', accent: '#ffcf5c', onaccent: '#241a00', rule: 'rgba(241,236,255,.16)' },
+  pitch: "Toute l'équipe tient un seul crayon, au bout d'un bras à trois roues. Chacun fait tourner sa roue : ensemble, il faut redessiner la forme qui ouvre la porte.",
+  goal: "<b>Essaie :</b> règle la vitesse des trois roues pour que le trait doré recouvre la forme en pointillés. Au-dessus de 94 % de ressemblance, la porte s'ouvre. Le laboratoire (M) montre l'algorithme : dessine n'importe quoi, Fourier le refait avec des roues.",
+  buttons: [
+    { who: 'Joueur 1, grande roue', id: 'a-', label: '−', key: 'a', kind: 'action', color: '#ffcf5c' },
+    { who: 'Joueur 1, grande roue', id: 'a+', label: '+', key: 'z', kind: 'action', color: '#ffcf5c' },
+    { who: 'Joueur 2, roue moyenne', id: 'b-', label: '−', key: 'f', kind: 'action', color: '#7ee0c3' },
+    { who: 'Joueur 2, roue moyenne', id: 'b+', label: '+', key: 'g', kind: 'action', color: '#7ee0c3' },
+    { who: 'Joueur 3, petite roue', id: 'c-', label: '−', key: 'k', kind: 'action', color: '#ff8fb1' },
+    { who: 'Joueur 3, petite roue', id: 'c+', label: '+', key: 'l', kind: 'action', color: '#ff8fb1' },
+    { who: '', id: 'lab', label: 'Laboratoire de Fourier', key: 'm', kind: 'toggle' },
+    { who: '', id: 'skip', label: 'Forme suivante', key: 'n', kind: 'action' },
+  ],
+  powers: [
+    { who: 'Joueur 1, la grande roue', what: "Choisit sa vitesse et son sens : elle donne la forme générale." },
+    { who: 'Joueur 2, la roue moyenne', what: "Ajoute des boucles ou des pétales." },
+    { who: 'Joueur 3, la petite roue', what: "Ajoute les détails fins. Personne ne dessine seul : le trait est la somme des trois mouvements." },
+  ],
+  combo: "Dans le vrai jeu, le trait devient aussi solide quelques secondes : l'équipe dessine une rampe ou un pont pour le quatrième joueur. Il faut se parler (« ralentis la tienne, ajoute un tour ! »).",
+  algo: "<p>Le crayon est une <b>somme de cercles qui tournent</b> : une série de Fourier à trois termes. Le laboratoire applique la <b>transformée de Fourier discrète</b> à un dessin libre, trie les fréquences par amplitude et montre qu'avec plus de roues, la forme devient parfaite.</p><p>La ressemblance est une <b>distance de chanfrein</b> : pour chaque point du tracé, la distance au point le plus proche de la forme cible, dans les deux sens.</p><p>Réseau : trois entiers (les vitesses) suffisent à reproduire le dessin chez tout le monde.</p>",
+  orig: "<p>On connaît le jouet Spirographe et la planche à dessin à deux molettes, mais aucun jeu coopératif où chaque joueur tient une fréquence d'une série de Fourier.</p><p>Risque : le jeu peut devenir un casse-tête silencieux ; il faut des formes cibles parlantes et du rythme.</p>",
+};
+
+function createGame(app) {
+  const W = app.W, H = app.H, TAU = Math.PI * 2, CX = 470, CY = 300, OMEGA = 0.9, PERIOD = TAU / OMEGA;
+  const R = [120, 66, 36], COLS = ['#ffcf5c', '#7ee0c3', '#ff8fb1'];
+  const TARGETS = [[1, -3, 0], [2, -1, 4], [1, 4, -3], [-1, 3, 5]];
+  let speeds = [1, 1, 1], t = 0, trail = [], targetIdx = 0, target = curve(TARGETS[0]), score = 0, scoreT = 0, doors = 0, celebrate = 0;
+  let pendingNext = 0, lab = false, drawing = [], coeffs = null, nCircles = 12, labT = 0, labTrail = [];
+
+  function pen(sp, tt) {
+    let x = CX, y = CY;
+    const joints = [[x, y]];
+    for (let i = 0; i < 3; i++) { x += R[i] * Math.cos(sp[i] * OMEGA * tt); y += R[i] * Math.sin(sp[i] * OMEGA * tt); joints.push([x, y]); }
+    return joints;
+  }
+  function curve(sp) { const pts = []; for (let i = 0; i < 360; i++) { const j = pen(sp, i / 360 * PERIOD); pts.push(j[3]); } return pts; }
+
+  function chamfer() {
+    if (trail.length < 20) return 0;
+    const step = Math.max(1, trail.length / 120 | 0);
+    let sum = 0, n = 0;
+    for (let i = 0; i < trail.length; i += step) {
+      let best = Infinity; for (let k = 0; k < target.length; k += 2) { const dx = trail[i][0] - target[k][0], dy = trail[i][1] - target[k][1]; best = Math.min(best, dx * dx + dy * dy); }
+      sum += Math.sqrt(best); n++;
+    }
+    const full = t >= PERIOD;
+    if (full) for (let k = 0; k < target.length; k += 3) {
+      let best = Infinity; for (let i = 0; i < trail.length; i += step) { const dx = trail[i][0] - target[k][0], dy = trail[i][1] - target[k][1]; best = Math.min(best, dx * dx + dy * dy); }
+      sum += Math.sqrt(best); n++;
+    }
+    const s = Math.max(0, 1 - (sum / n) / 90);
+    return full ? s : s * (t / PERIOD);
+  }
+
+  function setSpeed(i, d) { speeds[i] = Math.max(-5, Math.min(5, speeds[i] + d)); t = 0; trail = []; }
+  function nextTarget() { targetIdx = (targetIdx + 1) % TARGETS.length; target = curve(TARGETS[targetIdx]); t = 0; trail = []; }
+
+  // ---------- laboratoire : transformée de Fourier discrète d'un dessin libre ----------
+  function resample(pts, n) {
+    const L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const total = L[L.length - 1], out = []; let j = 0;
+    for (let k = 0; k < n; k++) {
+      const s = total * k / n; while (j < L.length - 2 && L[j + 1] < s) j++;
+      const f = (s - L[j]) / Math.max(1e-9, L[j + 1] - L[j]);
+      out.push([pts[j][0] + f * (pts[j + 1][0] - pts[j][0]), pts[j][1] + f * (pts[j + 1][1] - pts[j][1])]);
+    }
+    return out;
+  }
+  function dft(pts) {
+    const n = pts.length, out = [];
+    for (let k = 0; k < n; k++) {
+      let re = 0, im = 0;
+      for (let m = 0; m < n; m++) { const a = -TAU * k * m / n; re += pts[m][0] * Math.cos(a) - pts[m][1] * Math.sin(a); im += pts[m][0] * Math.sin(a) + pts[m][1] * Math.cos(a); }
+      re /= n; im /= n;
+      out.push({ f: k <= n / 2 ? k : k - n, amp: Math.hypot(re, im), ph: Math.atan2(im, re) });
+    }
+    // Le terme de fréquence 0 est le centre du dessin : le bras part de là.
+    const c0 = out[0];
+    out.center = [c0.amp * Math.cos(c0.ph), c0.amp * Math.sin(c0.ph)];
+    const list = out.slice(1).sort((p, q) => q.amp - p.amp);
+    list.center = out.center;
+    return list;
+  }
+
+  function update(dt) {
+    if (lab) {
+      if (coeffs) { labT += dt * TAU / 8; if (labT > TAU) { labT -= TAU; labTrail = []; } }
+      app.hud(coeffs ? `<span>${nCircles} roue${nCircles > 1 ? 's' : ''} (↑ ↓ pour changer)</span>` : '<span>Dessine une forme à la souris, en un seul trait</span>');
+      return;
+    }
+    t += dt; celebrate -= dt;
+    trail.push(pen(speeds, t)[3]);
+    const maxPts = Math.ceil(PERIOD * 60) + 2; if (trail.length > maxPts) trail.shift();
+    scoreT -= dt; if (scoreT <= 0) { score = chamfer(); scoreT = 0.25; }
+    if (score >= 0.94 && t >= PERIOD && celebrate <= 0) { doors++; celebrate = 2.2; app.toast(`Porte ouverte ! (${doors})`, 2200); pendingNext = 1.5; }
+    if (pendingNext > 0 && (pendingNext -= dt) <= 0) nextTarget();
+    const fmt = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
+    app.hud(`<span>Roues : ${speeds.map(fmt).join('  ')}</span><span>Ressemblance : ${Math.round(score * 100)} %</span>`);
+  }
+
+  function drawChain(ctx, joints) {
+    for (let i = 0; i < joints.length - 1; i++) {
+      const [x, y] = joints[i], r = Math.hypot(joints[i + 1][0] - x, joints[i + 1][1] - y);
+      ctx.strokeStyle = 'rgba(241,236,255,.22)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke();
+    }
+    ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+    for (let i = 0; i < joints.length - 1; i++) {
+      ctx.strokeStyle = i < 3 ? COLS[i] : 'rgba(241,236,255,.7)';
+      ctx.beginPath(); ctx.moveTo(joints[i][0], joints[i][1]); ctx.lineTo(joints[i + 1][0], joints[i + 1][1]); ctx.stroke();
+    }
+  }
+  function drawTrail(ctx, pts, color) {
+    if (pts.length < 2) return;
+    const parts = 6, len = pts.length;
+    ctx.lineWidth = 3.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = color;
+    for (let p = 0; p < parts; p++) {
+      const a = Math.floor(p * len / parts), b = Math.min(len - 1, Math.floor((p + 1) * len / parts) + 1);
+      ctx.globalAlpha = 0.25 + 0.75 * (p + 1) / parts; ctx.beginPath(); ctx.moveTo(pts[a][0], pts[a][1]);
+      for (let i = a + 1; i <= b; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function draw(ctx) {
+    const g = ctx.createRadialGradient(CX, CY, 40, CX, CY, 620); g.addColorStop(0, '#24184d'); g.addColorStop(1, '#0d0820');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    if (lab) return drawLab(ctx);
+    // forme cible
+    ctx.setLineDash([6, 8]); ctx.strokeStyle = 'rgba(185,167,255,.6)'; ctx.lineWidth = 3;
+    ctx.beginPath(); target.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
+    ctx.save(); ctx.shadowColor = '#ffcf5c'; ctx.shadowBlur = 10; drawTrail(ctx, trail, '#ffcf5c'); ctx.restore();
+    drawChain(ctx, pen(speeds, t));
+    const tip = pen(speeds, t)[3]; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(tip[0], tip[1], 4, 0, TAU); ctx.fill();
+    // porte
+    const dx = 820, dy = 170, dw = 90, dh = 260, open = celebrate > 0 ? 1 : 0;
+    ctx.fillStyle = 'rgba(241,236,255,.08)'; ctx.fillRect(dx, dy, dw, dh);
+    ctx.fillStyle = open ? '#ffcf5c' : 'rgba(255,207,92,.75)'; ctx.fillRect(dx, dy + dh * (1 - score), dw, dh * score);
+    ctx.strokeStyle = '#f1ecff'; ctx.lineWidth = 2; ctx.strokeRect(dx, dy, dw, dh);
+    ctx.strokeStyle = 'rgba(241,236,255,.5)'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(dx - 8, dy + dh * 0.08); ctx.lineTo(dx + dw + 8, dy + dh * 0.08); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#f1ecff'; ctx.font = '600 15px "Segoe UI", sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(open ? 'Ouverte !' : 'Porte', dx + dw / 2, dy + dh + 24);
+    ctx.fillText(`Forme ${targetIdx + 1} / ${TARGETS.length}`, dx + dw / 2, dy - 14);
+  }
+
+  function drawLab(ctx) {
+    ctx.fillStyle = 'rgba(241,236,255,.85)'; ctx.font = '600 16px "Segoe UI", sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('Laboratoire de Fourier', 24, 34);
+    if (drawing.length > 1) {
+      ctx.strokeStyle = coeffs ? 'rgba(185,167,255,.45)' : '#b9a7ff'; ctx.lineWidth = 3; ctx.setLineDash(coeffs ? [6, 8] : []);
+      ctx.beginPath(); drawing.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke(); ctx.setLineDash([]);
+    }
+    if (!coeffs) return;
+    let [x, y] = coeffs.center;
+    const joints = [[x, y]];
+    for (let i = 0; i < Math.min(nCircles, coeffs.length); i++) {
+      const c = coeffs[i]; x += c.amp * Math.cos(c.f * labT + c.ph); y += c.amp * Math.sin(c.f * labT + c.ph); joints.push([x, y]);
+    }
+    labTrail.push(joints[joints.length - 1]);
+    drawChain(ctx, joints);
+    ctx.save(); ctx.shadowColor = '#ffcf5c'; ctx.shadowBlur = 10; drawTrail(ctx, labTrail, '#ffcf5c'); ctx.restore();
+  }
+
+  return {
+    update, draw,
+    action(id) {
+      if (lab && id !== 'skip') return;
+      const m = { 'a-': [0, -1], 'a+': [0, 1], 'b-': [1, -1], 'b+': [1, 1], 'c-': [2, -1], 'c+': [2, 1] }[id];
+      if (m) setSpeed(m[0], m[1]);
+      if (id === 'skip') nextTarget();
+    },
+    toggle(id) { if (id === 'lab') { lab = !lab; drawing = []; coeffs = null; labTrail = []; } return lab; },
+    keyDown(k) {
+      if (!lab || !coeffs) return;
+      if (k === 'arrowup') { nCircles = Math.min(coeffs.length, nCircles < 10 ? nCircles + 1 : nCircles + 5); labTrail = []; }
+      if (k === 'arrowdown') { nCircles = Math.max(1, nCircles <= 10 ? nCircles - 1 : nCircles - 5); labTrail = []; }
+    },
+    pointerDown(p) { if (lab) { drawing = [[p.x, p.y]]; coeffs = null; labTrail = []; } },
+    pointerMove(p) { if (lab && app.pointer.down && drawing.length) { const l = drawing[drawing.length - 1]; if (Math.hypot(p.x - l[0], p.y - l[1]) > 3) drawing.push([p.x, p.y]); } },
+    pointerUp() {
+      if (!lab || drawing.length < 10) return;
+      coeffs = dft(resample(drawing, 200)); labT = 0; labTrail = [];
+      if (nCircles > coeffs.length) nCircles = coeffs.length;
+    },
+  };
+}
+
+// Coquille commune des démos : canvas, boutons, clavier, souris, boucle de jeu.
+// Chaque jeu définit META et createGame(app) avant ce fichier.
+(function () {
+  const W = 960, H = 600;
+  const $ = id => document.getElementById(id);
+  const cv = $('cv');
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = W * dpr; cv.height = H * dpr;
+  const ctx = cv.getContext('2d');
+
+  for (const [k, v] of Object.entries(META.theme)) document.documentElement.style.setProperty('--' + k, v);
+  $('name').textContent = META.name;
+  $('pitch').textContent = META.pitch;
+  $('goal').innerHTML = META.goal;
+  $('powers').innerHTML = META.powers.map(p => `<li><b>${p.who}</b>${p.what}</li>`).join('');
+  $('combo').innerHTML = META.combo;
+  $('algo').innerHTML = META.algo;
+  $('orig').innerHTML = META.orig;
+
+  const toastEl = $('toast'), hudEl = $('hud');
+  let toastTimer = 0, lastHud = null;
+  const held = new Set();
+  const buttons = META.buttons;
+
+  const app = {
+    W, H, ctx, cv,
+    keys: new Set(),
+    pointer: { x: W / 2, y: H / 2, down: false, button: 0, inside: false },
+    tool: (buttons.find(b => b.kind === 'tool') || {}).id || null,
+    t: 0,
+    toast(msg, ms = 2400) {
+      toastEl.textContent = msg; toastEl.hidden = false;
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => { toastEl.hidden = true; }, ms);
+    },
+    hud(html) { if (html !== lastHud) { hudEl.innerHTML = html; lastHud = html; } },
+    key(k) { return app.keys.has(k); },
+    isDown(id) {
+      const b = buttons.find(x => x.id === id);
+      return held.has(id) || !!(b && b.key && app.keys.has(b.key));
+    },
+    setTool(id) { selectTool(id); },
+  };
+
+  const game = createGame(app);
+
+  // Barre de boutons, groupée par joueur.
+  const bar = $('bar'), els = {};
+  let grp = null, lastWho;
+  for (const b of buttons) {
+    if (b.who !== lastWho || !grp) {
+      grp = document.createElement('div'); grp.className = 'grp'; bar.appendChild(grp);
+      if (b.who) { const s = document.createElement('span'); s.className = 'who'; s.textContent = b.who; grp.appendChild(s); }
+      lastWho = b.who;
+    }
+    if (b.kind === 'info') {
+      const s = document.createElement('span'); s.className = 'info'; s.innerHTML = b.label; grp.appendChild(s); continue;
+    }
+    const el = document.createElement('button');
+    el.type = 'button'; el.className = 'btn';
+    el.innerHTML = (b.key ? `<kbd>${b.keyLabel || b.key.toUpperCase()}</kbd>` : '') + `<span>${b.label}</span>`;
+    if (b.color) el.style.setProperty('--c', b.color);
+    if (b.kind === 'tool' || b.kind === 'toggle') el.setAttribute('aria-pressed', 'false');
+    if (b.kind === 'hold') {
+      const on = e => { e.preventDefault(); held.add(b.id); el.classList.add('held'); };
+      const off = () => { held.delete(b.id); el.classList.remove('held'); };
+      el.addEventListener('pointerdown', on);
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => el.addEventListener(t, off));
+    } else {
+      el.addEventListener('click', () => trigger(b));
+    }
+    grp.appendChild(el); els[b.id] = el;
+  }
+
+  function selectTool(id) {
+    app.tool = id;
+    for (const b of buttons) if (b.kind === 'tool') els[b.id].setAttribute('aria-pressed', String(b.id === id));
+    if (game.onTool) game.onTool(id);
+  }
+  function trigger(b) {
+    if (b.kind === 'tool') selectTool(b.id);
+    else if (b.kind === 'action' && game.action) game.action(b.id);
+    else if (b.kind === 'toggle' && game.toggle) els[b.id].setAttribute('aria-pressed', String(!!game.toggle(b.id)));
+  }
+  if (app.tool) selectTool(app.tool);
+  if (game.initToggles) for (const [id, on] of Object.entries(game.initToggles())) els[id] && els[id].setAttribute('aria-pressed', String(on));
+
+  // Clavier
+  const norm = e => (e.key === ' ' ? ' ' : e.key.toLowerCase());
+  addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    const k = norm(e);
+    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
+    const first = !app.keys.has(k);
+    app.keys.add(k);
+    for (const b of buttons) if (b.key === k && b.kind === 'hold' && els[b.id]) els[b.id].classList.add('held');
+    if (!first || e.repeat) return;
+    if (!(e.ctrlKey || e.metaKey)) for (const b of buttons) if (b.key === k && b.kind !== 'hold') trigger(b);
+    if (game.keyDown) game.keyDown(k, e);
+  });
+  addEventListener('keyup', e => {
+    const k = norm(e); app.keys.delete(k);
+    for (const b of buttons) if (b.key === k && b.kind === 'hold' && els[b.id]) els[b.id].classList.remove('held');
+  });
+  addEventListener('blur', () => { app.keys.clear(); held.clear(); document.querySelectorAll('.held').forEach(x => x.classList.remove('held')); });
+
+  // Souris / tactile, en coordonnées logiques 960 × 600
+  const local = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
+  cv.addEventListener('pointerdown', e => {
+    cv.setPointerCapture(e.pointerId); cv.focus({ preventScroll: true });
+    const p = local(e); Object.assign(app.pointer, p, { down: true, button: e.button, inside: true });
+    if (game.pointerDown) game.pointerDown(p, e.button, e);
+  });
+  cv.addEventListener('pointermove', e => {
+    const p = local(e); Object.assign(app.pointer, p, { inside: true });
+    if (game.pointerMove) game.pointerMove(p, e);
+  });
+  const up = e => { const p = local(e); app.pointer.down = false; if (game.pointerUp) game.pointerUp(p, e.button, e); };
+  cv.addEventListener('pointerup', up);
+  cv.addEventListener('pointercancel', up);
+  cv.addEventListener('pointerleave', () => { app.pointer.inside = false; });
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  cv.addEventListener('wheel', e => { if (game.wheel) { e.preventDefault(); game.wheel(Math.sign(e.deltaY)); } }, { passive: false });
+
+  // Accès de test : avancer la démo image par image depuis la console.
+  window.__demo = {
+    app, game,
+    step(n = 1, dt = 1 / 60) {
+      for (let i = 0; i < n; i++) { app.t += dt; game.update(dt); }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); game.draw(ctx);
+    },
+  };
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(1 / 30, Math.max(0, (now - last) / 1000)); last = now;
+    app.t += dt;
+    game.update(dt);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    game.draw(ctx);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

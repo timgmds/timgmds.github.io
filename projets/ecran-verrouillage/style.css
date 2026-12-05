@@ -1,0 +1,206 @@
+/* Écran de verrouillage animé — style */
+
+:root {
+  --lueur: 43, 255, 176;          /* couleur de la lueur du texte (r, g, b), réglée par script.js */
+  --decalage-x: 0px;              /* anti-marquage : léger déplacement de l'horloge */
+  --decalage-y: 0px;
+  --police: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #03060f;
+  color: #fff;
+  font-family: var(--police);
+  cursor: none;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Fond ---------- */
+
+#ciel {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Secours si WebGL est indisponible */
+body.sans-webgl #ciel { display: none; }
+body.sans-webgl {
+  background:
+    radial-gradient(120% 60% at 30% 70%, rgba(var(--lueur), .35), transparent 60%),
+    radial-gradient(100% 50% at 75% 60%, rgba(140, 90, 255, .30), transparent 60%),
+    linear-gradient(#050816, #0b1a2e);
+  background-size: 200% 200%, 200% 200%, 100% 100%;
+  animation: derive 40s ease-in-out infinite alternate;
+}
+@keyframes derive {
+  from { background-position: 0% 50%, 100% 50%, 0 0; }
+  to   { background-position: 100% 50%, 0% 50%, 0 0; }
+}
+
+/* Fondu d'ouverture */
+#voile {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  pointer-events: none;
+  transition: opacity 2.4s ease;
+}
+body.pret #voile { opacity: 0; }
+
+/* ---------- Horloge ---------- */
+
+#ecran {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  padding: 0 6vw;
+  pointer-events: none;
+}
+
+#bloc-heure {
+  display: flex;
+  flex-direction: column;
+  transform: translate(var(--decalage-x), var(--decalage-y));
+  transition: transform 6s ease-in-out;
+  opacity: 0;
+  filter: blur(10px);
+}
+body.pret #bloc-heure {
+  opacity: 1;
+  filter: blur(0);
+  transition: transform 6s ease-in-out, opacity 1.8s ease .6s, filter 1.8s ease .6s;
+}
+
+/* Positions */
+#ecran.pos-haut      { justify-content: center; align-items: flex-start; padding-top: 11vh; }
+#ecran.pos-haut #bloc-heure      { align-items: center; text-align: center; }
+#ecran.pos-centre    { justify-content: center; align-items: center; }
+#ecran.pos-centre #bloc-heure    { align-items: center; text-align: center; }
+#ecran.pos-basgauche { justify-content: flex-start; align-items: flex-end; padding-bottom: 14vh; }
+#ecran.pos-basgauche #bloc-heure { align-items: flex-start; text-align: left; }
+
+#heure {
+  display: flex;
+  align-items: baseline;
+  font-size: clamp(4.5rem, 13vw, 11.5rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  text-shadow:
+    0 2px 18px rgba(0, 0, 0, .35),
+    0 0 60px rgba(var(--lueur), .35);
+}
+
+.chiffre {
+  position: relative;
+  display: inline-block;
+  min-width: 0.6em;
+  text-align: center;
+}
+.chiffre > span {
+  display: inline-block;
+}
+.chiffre > span.sortant {
+  position: absolute;
+  left: 0;
+  right: 0;
+  animation: sortie .7s cubic-bezier(.5, 0, .75, 0) forwards;
+}
+.chiffre > span.entrant {
+  animation: entree .8s cubic-bezier(.2, .8, .25, 1) both;
+}
+@keyframes sortie {
+  to { opacity: 0; transform: translateY(-28%); filter: blur(8px); }
+}
+@keyframes entree {
+  from { opacity: 0; transform: translateY(28%); filter: blur(8px); }
+}
+
+.deux-points {
+  display: inline-block;
+  padding: 0 0.04em;
+  opacity: .85;
+  transform: translateY(-0.06em);
+}
+
+#heure .secondes {
+  display: flex;
+  font-size: 0.34em;
+  font-weight: 500;
+  opacity: .7;
+  margin-left: 0.25em;
+}
+#heure .ampm {
+  font-size: 0.26em;
+  font-weight: 500;
+  opacity: .75;
+  margin-left: 0.35em;
+  letter-spacing: 0.02em;
+}
+
+#date {
+  margin-top: 0.35em;
+  font-size: clamp(1.2rem, 2.4vw, 2.1rem);
+  font-weight: 500;
+  opacity: .92;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, .45);
+}
+
+#message {
+  margin-top: 1.1em;
+  max-width: 40ch;
+  font-size: clamp(.95rem, 1.35vw, 1.25rem);
+  font-weight: 400;
+  opacity: .72;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, .5);
+}
+#message:empty { display: none; }
+
+/* ---------- Indice de déverrouillage ---------- */
+
+#indice {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 5vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .6em;
+  font-size: clamp(.85rem, 1.05vw, 1rem);
+  letter-spacing: .03em;
+  color: rgba(255, 255, 255, .75);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.5s ease 2s;
+}
+body.pret #indice { opacity: 1; animation: respire 5s ease-in-out 3.5s infinite; }
+body.sans-indice #indice { display: none; }
+
+@keyframes respire {
+  0%, 100% { opacity: .45; }
+  50%      { opacity: .9; }
+}
+
+/* Mode aperçu (capture d'image) : pas d'animation d'entrée */
+body.apercu #voile,
+body.apercu #bloc-heure,
+body.apercu #indice { transition: none !important; animation: none !important; }
+body.apercu #indice { opacity: .8; }
+body.sans-horloge #ecran,
+body.sans-horloge #indice { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .chiffre > span.sortant, .chiffre > span.entrant { animation-duration: .01s; }
+  body.pret #indice { animation: none; }
+}

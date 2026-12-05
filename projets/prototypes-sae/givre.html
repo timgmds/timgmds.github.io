@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Givre, idée de jeu</title>
+<style>
+:root{--page:#111;--text:#eee;--muted:#aaa;--accent:#fff;--onaccent:#000;--rule:rgba(255,255,255,.18)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--page);color:var(--text);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:22px 20px 56px}
+header{display:grid;grid-template-columns:auto 1fr;align-items:end;gap:10px 28px;margin:0 0 14px}
+h1{font-family:Bahnschrift,"DIN Alternate","Roboto Condensed","Arial Narrow",sans-serif;font-stretch:condensed;font-weight:700;font-size:clamp(46px,8vw,92px);line-height:.82;letter-spacing:-.015em;margin:0}
+.pitch{font-size:18px;line-height:1.45;max-width:56ch;margin:0 0 4px}
+.goal{margin:0 0 12px;font-size:15px;max-width:96ch}
+.goal b{font-weight:650}
+.bar{display:flex;flex-wrap:wrap;gap:8px 0;align-items:center;margin:0 0 10px}
+.grp{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 12px 0 0;margin:0 12px 0 0;border-right:1px solid var(--rule)}
+.grp:last-child{border-right:0}
+.who{font-size:13px;color:var(--muted);margin-right:2px;white-space:nowrap}
+.btn{font:inherit;font-size:14px;line-height:1;display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 5px;border-radius:999px;border:1px solid var(--rule);background:transparent;color:var(--text);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.btn:hover{border-color:var(--c,var(--accent))}
+.btn[aria-pressed=true],.btn.held{background:var(--c,var(--accent));color:var(--onaccent);border-color:transparent}
+.btn[aria-pressed=true] kbd,.btn.held kbd{background:var(--onaccent);color:var(--c,var(--accent))}
+.btn:focus-visible,canvas:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.info{font-size:14px;display:inline-flex;align-items:center;gap:6px;color:var(--text)}
+kbd{font:600 12px/1 "Segoe UI",system-ui,sans-serif;min-width:22px;height:22px;padding:0 6px;display:inline-grid;place-items:center;border-radius:6px;background:var(--text);color:var(--page)}
+.stage{position:relative;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px var(--rule)}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/10;touch-action:none;cursor:crosshair}
+.toast{position:absolute;left:50%;top:16px;transform:translateX(-50%);background:var(--accent);color:var(--onaccent);padding:8px 18px;border-radius:999px;font-weight:600;font-size:15px;pointer-events:none;white-space:nowrap;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.hud{position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.55);color:#fff;font-size:14px;padding:5px 11px;border-radius:7px;pointer-events:none}
+.hud:empty{display:none}
+.hud span+span{margin-left:14px}
+.cols{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:30px;margin-top:26px}
+.cols h2{font-family:Bahnschrift,"DIN Alternate","Roboto Condensed","Arial Narrow",sans-serif;font-stretch:condensed;font-size:24px;line-height:1.1;font-weight:600;margin:0 0 10px;padding-top:10px;border-top:3px solid var(--accent)}
+.cols p{margin:0 0 10px;max-width:62ch}
+.cols ul{list-style:none;margin:0 0 12px;padding:0}
+.cols li{margin:0 0 8px}
+.cols li b{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+footer{margin-top:34px;padding-top:12px;border-top:1px solid var(--rule);color:var(--muted);font-size:14px;max-width:96ch}
+@media (max-width:820px){header{grid-template-columns:1fr}.cols{grid-template-columns:1fr;gap:18px}.grp{border-right:0}}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1 id="name"></h1><p class="pitch" id="pitch"></p></header>
+  <p class="goal" id="goal"></p>
+  <div class="bar" id="bar"></div>
+  <div class="stage">
+    <canvas id="cv" width="960" height="600" tabindex="0" aria-label="Démo jouable"></canvas>
+    <div class="toast" id="toast" hidden></div>
+    <div class="hud" id="hud"></div>
+  </div>
+  <div class="cols">
+    <section><h2>Qui fait quoi</h2><ul id="powers"></ul><p id="combo"></p></section>
+    <section><h2>L'algorithme</h2><div id="algo"></div></section>
+    <section><h2>Déjà vu ailleurs ?</h2><div id="orig"></div></section>
+  </div>
+  <footer>Prototype jetable pour choisir l'idée de notre SAE. Ici, une seule personne joue tous les rôles avec le clavier et la souris ; dans le vrai jeu (Godot 4, en réseau ou sur un même PC), chaque pouvoir appartient à un joueur différent. À ouvrir sur ordinateur.</footer>
+</div>
+<script>const META = {
+  file: 'givre', emoji: '❄️', name: 'Givre',
+  theme: { page: '#071330', text: '#e6f6ff', muted: '#8fb3cf', accent: '#7fd8ff', onaccent: '#04182b', rule: 'rgba(230,246,255,.15)' },
+  pitch: "Pour franchir le gouffre, l'équipe fait pousser un pont de givre. Le froid fait pousser, le vent oriente, la chaleur taille.",
+  goal: "<b>Essaie :</b> maintiens le souffle froid (outil 1) au bord d'une falaise, puis avance doucement au-dessus du gouffre : le givre pousse vers ton souffle. Le vent (flèches) oriente les branches. Quand le givre relie les deux falaises, le marcheur traverse ; fais fondre les murs gênants avec la chaleur (outil 3).",
+  buttons: [
+    { who: 'Joueur 1', id: 'cold', label: 'Souffle froid (maintenir)', key: '1', kind: 'tool', color: '#7fd8ff' },
+    { who: 'Joueur 2', id: 'wl', label: 'Vent', key: 'arrowleft', keyLabel: '←', kind: 'hold' },
+    { who: 'Joueur 2', id: 'wr', label: 'Vent', key: 'arrowright', keyLabel: '→', kind: 'hold' },
+    { who: 'Joueur 2', id: 'wu', label: 'Vent', key: 'arrowup', keyLabel: '↑', kind: 'hold' },
+    { who: 'Joueur 2', id: 'wd', label: 'Vent', key: 'arrowdown', keyLabel: '↓', kind: 'hold' },
+    { who: 'Joueur 3', id: 'heat', label: 'Chaleur (maintenir)', key: '3', kind: 'tool', color: '#ff7a3d' },
+    { who: '', id: 'reset', label: 'Recommencer', key: 'r', kind: 'action' },
+  ],
+  powers: [
+    { who: 'Joueur 1, le souffle froid', what: "Libère des particules de froid qui errent et gèlent dès qu'elles touchent du givre ou de la roche." },
+    { who: 'Joueur 2, le vent', what: "Pousse les particules dans une direction : les branches s'allongent face au vent, du côté d'où viennent les particules." },
+    { who: 'Joueur 3, la chaleur', what: "Fait fondre les branches mal placées, pour que le pont soit plat et praticable." },
+  ],
+  combo: "Exemple : le joueur 1 souffle au bord de la falaise gauche, le joueur 2 met le vent vers la droite pour que le givre avance au-dessus du vide, le joueur 3 fait fondre les branches qui pendent sous le pont.",
+  algo: "<p>La croissance est une <b>agrégation limitée par diffusion</b> (DLA) : des particules font une marche aléatoire, biaisée par le vent, et se figent au contact du cristal. Les belles formes fractales naissent toutes seules de cette règle.</p><p>Pour savoir si le pont relie les deux falaises, chaque case gelée est fusionnée avec ses voisines dans un <b>union-find</b> : une seule comparaison suffit ensuite. Union-find ne sait pas défaire une union : quand la chaleur fait fondre, on reconstruit la structure (O(n α(n))).</p><p>Réseau : une graine aléatoire commune rend la pousse identique chez tout le monde.</p>",
+  orig: "<p>Les pouvoirs de glace existent partout (tracer un chemin gelé, geler l'eau), mais pas une croissance fractale qu'on guide à plusieurs.</p><p>Risque : la pousse doit rester assez rapide et contrôlable pour être amusante.</p>",
+};
+
+function createGame(app) {
+  const W = app.W, H = app.H, CS = 5, GW = W / CS, GH = H / CS, N = GW * GH;
+  const EMPTY = 0, ROCK = 1, ICE = 2;
+  const cell = new Uint8Array(N), age = new Float32Array(N), parent = new Int32Array(N), size = new Int32Array(N);
+  let seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const LEFT_EDGE = 250, RIGHT_EDGE = 710, TOP = 340;
+  let wx = new Int16Array(3000), wy = new Int16Array(3000), wl = new Int16Array(3000), nw = 0;
+  let windAng = 0, windStr = 0, joined = false, rebuildT = 0, walker;
+  const leftRock = (TOP / CS + 4) * GW + 2, rightRock = (TOP / CS + 4) * GW + GW - 3;
+
+  const find = k => { while (parent[k] !== k) { parent[k] = parent[parent[k]]; k = parent[k]; } return k; };
+  const union = (a, b) => { a = find(a); b = find(b); if (a === b) return; if (size[a] < size[b]) [a, b] = [b, a]; parent[b] = a; size[a] += size[b]; };
+  function linkCell(k) {
+    const x = k % GW, y = k / GW | 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      if (!dx && !dy) continue; const nx = x + dx, ny = y + dy;
+      if (nx >= 0 && ny >= 0 && nx < GW && ny < GH && cell[ny * GW + nx]) union(k, ny * GW + nx);
+    }
+  }
+  function rebuild() {
+    for (let k = 0; k < N; k++) { parent[k] = k; size[k] = 1; }
+    for (let k = 0; k < N; k++) if (cell[k]) linkCell(k);
+  }
+  function reset() {
+    cell.fill(EMPTY); nw = 0; joined = false; windAng = 0; windStr = 0;
+    for (let y = TOP / CS; y < GH; y++) for (let x = 0; x < GW; x++) {
+      const px = x * CS; if (px < LEFT_EDGE || px >= RIGHT_EDGE) cell[y * GW + x] = ROCK;
+    }
+    rebuild();
+    walker = { x: 200, y: TOP, vy: 0, state: 'wait', phase: 0, told: false };
+  }
+  reset();
+
+  const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  function stepWalkers() {
+    const w = [Math.cos(windAng) * windStr, Math.sin(windAng) * windStr], beta = 1.5;
+    const p = DIRS.map(d => Math.exp(beta * (d[0] * w[0] + d[1] * w[1])));
+    const tot = p.reduce((a, b) => a + b), cum = []; let acc = 0; for (const v of p) cum.push(acc += v / tot);
+    for (let i = 0; i < nw; i++) {
+      for (let s = 0; s < 10; s++) {
+        const r = rnd(); const d = DIRS[r < cum[0] ? 0 : r < cum[1] ? 1 : r < cum[2] ? 2 : 3];
+        const nx = wx[i] + d[0], ny = wy[i] + d[1];
+        if (nx < 0 || ny < 0 || nx >= GW || ny >= GH || ++wl[i] > 800) { kill(i); i--; break; }
+        if (cell[ny * GW + nx]) continue;
+        wx[i] = nx; wy[i] = ny;
+        let touch = false;
+        for (const [dx, dy] of DIRS) { const ax = nx + dx, ay = ny + dy; if (ax >= 0 && ay >= 0 && ax < GW && ay < GH && cell[ay * GW + ax]) { touch = true; break; } }
+        if (touch) { const k = ny * GW + nx; cell[k] = ICE; age[k] = app.t; parent[k] = k; size[k] = 1; linkCell(k); kill(i); i--; break; }
+      }
+    }
+  }
+  function kill(i) { nw--; wx[i] = wx[nw]; wy[i] = wy[nw]; wl[i] = wl[nw]; }
+
+  // Surface sous le marcheur (il sait escalader jusqu'à 90 px) : 'wall' si c'est plus haut, null s'il n'y a rien dessous.
+  function surfaceAt(px, fromY) {
+    const x = Math.floor(px / CS); if (x < 0 || x >= GW) return null;
+    const top = Math.max(0, Math.floor((fromY - 90) / CS));
+    if (cell[top * GW + x]) return 'wall';
+    for (let y = top; y < Math.min(GH, Math.floor((fromY + 90) / CS)); y++) if (cell[y * GW + x]) return y * CS;
+    return null;
+  }
+  function moveWalker(dt) {
+    const w = walker;
+    if (w.state === 'won') return;
+    if (w.state === 'wait') { if (joined) { w.state = 'walk'; if (!w.told) { app.toast('Le pont relie les deux falaises : le marcheur y va !'); w.told = true; } } return; }
+    if (w.state === 'fall') { w.vy += 900 * dt; w.y += w.vy * dt; if (w.y > H + 30) walker = { x: 200, y: TOP, vy: 0, state: 'wait', phase: 0, told: true }; return; }
+    if (w.state === 'blocked') { if ((w.timer -= dt) <= 0) w.state = 'walk'; else return; }
+    const nx = w.x + 40 * dt, s = surfaceAt(nx, w.y);
+    if (s === 'wall') { w.state = 'blocked'; w.timer = 1; if (!w.wallTold) { app.toast('Un mur de givre bloque : fais-le fondre avec la chaleur.'); w.wallTold = true; } return; }
+    if (s === null) {                        // petit trou : il saute par-dessus s'il voit du givre juste devant
+      for (const ahead of [6, 12, 18, 24]) { const s2 = surfaceAt(nx + ahead, w.y); if (typeof s2 === 'number') { w.x = nx + ahead; w.y = s2; return; } }
+    }
+    if (s === null) { w.state = 'fall'; w.vy = 0; app.toast('Trou dans le pont : le marcheur tombe !'); return; }
+    if (s < w.y - 2) { w.y = Math.max(s, w.y - 110 * dt); w.phase += dt * 14; return; }   // il grimpe
+    w.x = nx; w.y = Math.min(s, w.y + 160 * dt); w.phase += dt * 9;
+    if (w.x > RIGHT_EDGE + 60) { w.state = 'won'; app.toast('Le marcheur a traversé, bravo !', 3500); }
+  }
+
+  function update(dt) {
+    const L = app.isDown('wl'), R = app.isDown('wr'), U = app.isDown('wu'), D = app.isDown('wd');
+    const vx = (R ? 1 : 0) - (L ? 1 : 0), vy = (D ? 1 : 0) - (U ? 1 : 0);
+    if (vx || vy) { windAng = Math.atan2(vy, vx); windStr = 0.7; }
+    const p = app.pointer;
+    if (p.down && p.inside && app.tool === 'cold') {
+      for (let k = 0; k < 18 && nw < 3000; k++) {
+        const a = rnd() * Math.PI * 2, r = 50 + rnd() * 40, x = Math.floor((p.x + Math.cos(a) * r) / CS), y = Math.floor((p.y + Math.sin(a) * r) / CS);
+        if (x >= 0 && y >= 0 && x < GW && y < GH && !cell[y * GW + x]) { wx[nw] = x; wy[nw] = y; wl[nw] = 0; nw++; }
+      }
+    }
+    if (p.down && p.inside && app.tool === 'heat') {
+      let melted = false; const cx = p.x / CS, cy = p.y / CS, r = 26 / CS;
+      for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) {
+        if (x < 0 || y < 0 || x >= GW || y >= GH) continue; const k = y * GW + x;
+        if (cell[k] === ICE && (x - cx) ** 2 + (y - cy) ** 2 <= r * r) { cell[k] = EMPTY; melted = true; }
+      }
+      if (melted) rebuildT = 0.15;
+    }
+    if (rebuildT > 0 && (rebuildT -= dt) <= 0) rebuild();
+    stepWalkers();
+    joined = find(leftRock) === find(rightRock);
+    moveWalker(dt);
+    const names = ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗'], idx = ((Math.round(windAng / (Math.PI / 4)) % 8) + 8) % 8;
+    app.hud(`<span>Vent : ${windStr ? names[idx] : 'aucun'}</span><span>${joined ? 'Pont relié !' : 'Pont pas encore relié'}</span>`);
+  }
+
+  // ---------- rendu ----------
+  const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
+  (function () {
+    const c = bg.getContext('2d');
+    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#050d24'); g.addColorStop(1, '#0d2550'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 160; i++) { c.fillStyle = `rgba(230,246,255,${0.2 + rnd() * 0.6})`; c.fillRect(rnd() * W, rnd() * TOP, rnd() < 0.1 ? 2 : 1, rnd() < 0.1 ? 2 : 1); }
+    c.fillStyle = '#122a4f'; c.beginPath(); c.moveTo(0, TOP);
+    for (let x = 0; x <= W; x += 30) c.lineTo(x, TOP - 70 - 50 * Math.abs(Math.sin(x / 160)) - 20 * Math.sin(x / 37)); c.lineTo(W, TOP); c.fill();
+  })();
+  const iceCv = document.createElement('canvas'); iceCv.width = GW; iceCv.height = GH;
+  const ictx = iceCv.getContext('2d'), img = ictx.createImageData(GW, GH);
+
+  function draw(ctx) {
+    ctx.drawImage(bg, 0, 0);
+    ctx.fillStyle = '#1a2a44';
+    ctx.fillRect(0, TOP, LEFT_EDGE, H - TOP); ctx.fillRect(RIGHT_EDGE, TOP, W - RIGHT_EDGE, H - TOP);
+    ctx.fillStyle = '#e6f6ff'; ctx.fillRect(0, TOP, LEFT_EDGE, 6); ctx.fillRect(RIGHT_EDGE, TOP, W - RIGHT_EDGE, 6);
+    const d = img.data;
+    for (let k = 0; k < N; k++) {
+      const o = k * 4;
+      if (cell[k] !== ICE) { d[o + 3] = 0; continue; }
+      const f = Math.max(0, 1 - (app.t - age[k]) / 3);
+      d[o] = 160 + 90 * f; d[o + 1] = 215 + 35 * f; d[o + 2] = 245 + 10 * f; d[o + 3] = 235;
+    }
+    ictx.putImageData(img, 0, 0);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45; ctx.filter = 'blur(4px)'; ctx.imageSmoothingEnabled = true; ctx.drawImage(iceCv, 0, 0, W, H); ctx.restore();
+    ctx.imageSmoothingEnabled = true; ctx.drawImage(iceCv, 0, 0, W, H);
+    ctx.fillStyle = 'rgba(230,246,255,.55)';
+    for (let i = 0; i < nw; i += 2) ctx.fillRect(wx[i] * CS + 2, wy[i] * CS + 2, 1.5, 1.5);
+    // marcheur
+    const { x, y } = walker, sw = walker.state === 'walk' ? Math.sin(walker.phase) * 4 : 0;
+    ctx.strokeStyle = '#ffd36b'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x, y - 12); ctx.lineTo(x - sw, y); ctx.moveTo(x, y - 12); ctx.lineTo(x + sw, y); ctx.moveTo(x, y - 12); ctx.lineTo(x, y - 25); ctx.stroke();
+    ctx.fillStyle = '#ffd36b'; ctx.beginPath(); ctx.arc(x, y - 31, 6, 0, Math.PI * 2); ctx.fill();
+    // girouette
+    ctx.save(); ctx.translate(900, 50); ctx.strokeStyle = 'rgba(230,246,255,.4)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.stroke();
+    if (windStr) { ctx.rotate(windAng); ctx.strokeStyle = '#7fd8ff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-18, 0); ctx.lineTo(18, 0); ctx.lineTo(10, -7); ctx.moveTo(18, 0); ctx.lineTo(10, 7); ctx.stroke(); } ctx.restore();
+    const p = app.pointer;
+    if (p.inside) {
+      if (app.tool === 'cold') { ctx.strokeStyle = 'rgba(127,216,255,.6)'; ctx.lineWidth = 2; ctx.setLineDash([3, 6]); ctx.beginPath(); ctx.arc(p.x, p.y, 60, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.stroke(); }
+      if (app.tool === 'heat') { const g = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, 30); g.addColorStop(0, 'rgba(255,122,61,.7)'); g.addColorStop(1, 'rgba(255,122,61,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, 30, 0, Math.PI * 2); ctx.fill(); }
+    }
+  }
+
+  return { update, draw, action(id) { if (id === 'reset') reset(); }, _dbg: { get walker() { return walker; }, surf: (x, y) => surfaceAt(x, y), get nw() { return nw; }, get ice() { let c = 0; for (let k = 0; k < N; k++) if (cell[k] === ICE) c++; return c; } } };
+}
+
+// Coquille commune des démos : canvas, boutons, clavier, souris, boucle de jeu.
+// Chaque jeu définit META et createGame(app) avant ce fichier.
+(function () {
+  const W = 960, H = 600;
+  const $ = id => document.getElementById(id);
+  const cv = $('cv');
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = W * dpr; cv.height = H * dpr;
+  const ctx = cv.getContext('2d');
+
+  for (const [k, v] of Object.entries(META.theme)) document.documentElement.style.setProperty('--' + k, v);
+  $('name').textContent = META.name;
+  $('pitch').textContent = META.pitch;
+  $('goal').innerHTML = META.goal;
+  $('powers').innerHTML = META.powers.map(p => `<li><b>${p.who}</b>${p.what}</li>`).join('');
+  $('combo').innerHTML = META.combo;
+  $('algo').innerHTML = META.algo;
+  $('orig').innerHTML = META.orig;
+
+  const toastEl = $('toast'), hudEl = $('hud');
+  let toastTimer = 0, lastHud = null;
+  const held = new Set();
+  const buttons = META.buttons;
+
+  const app = {
+    W, H, ctx, cv,
+    keys: new Set(),
+    pointer: { x: W / 2, y: H / 2, down: false, button: 0, inside: false },
+    tool: (buttons.find(b => b.kind === 'tool') || {}).id || null,
+    t: 0,
+    toast(msg, ms = 2400) {
+      toastEl.textContent = msg; toastEl.hidden = false;
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => { toastEl.hidden = true; }, ms);
+    },
+    hud(html) { if (html !== lastHud) { hudEl.innerHTML = html; lastHud = html; } },
+    key(k) { return app.keys.has(k); },
+    isDown(id) {
+      const b = buttons.find(x => x.id === id);
+      return held.has(id) || !!(b && b.key && app.keys.has(b.key));
+    },
+    setTool(id) { selectTool(id); },
+  };
+
+  const game = createGame(app);
+
+  // Barre de boutons, groupée par joueur.
+  const bar = $('bar'), els = {};
+  let grp = null, lastWho;
+  for (const b of buttons) {
+    if (b.who !== lastWho || !grp) {
+      grp = document.createElement('div'); grp.className = 'grp'; bar.appendChild(grp);
+      if (b.who) { const s = document.createElement('span'); s.className = 'who'; s.textContent = b.who; grp.appendChild(s); }
+      lastWho = b.who;
+    }
+    if (b.kind === 'info') {
+      const s = document.createElement('span'); s.className = 'info'; s.innerHTML = b.label; grp.appendChild(s); continue;
+    }
+    const el = document.createElement('button');
+    el.type = 'button'; el.className = 'btn';
+    el.innerHTML = (b.key ? `<kbd>${b.keyLabel || b.key.toUpperCase()}</kbd>` : '') + `<span>${b.label}</span>`;
+    if (b.color) el.style.setProperty('--c', b.color);
+    if (b.kind === 'tool' || b.kind === 'toggle') el.setAttribute('aria-pressed', 'false');
+    if (b.kind === 'hold') {
+      const on = e => { e.preventDefault(); held.add(b.id); el.classList.add('held'); };
+      const off = () => { held.delete(b.id); el.classList.remove('held'); };
+      el.addEventListener('pointerdown', on);
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => el.addEventListener(t, off));
+    } else {
+      el.addEventListener('click', () => trigger(b));
+    }
+    grp.appendChild(el); els[b.id] = el;
+  }
+
+  function selectTool(id) {
+    app.tool = id;
+    for (const b of buttons) if (b.kind === 'tool') els[b.id].setAttribute('aria-pressed', String(b.id === id));
+    if (game.onTool) game.onTool(id);
+  }
+  function trigger(b) {
+    if (b.kind === 'tool') selectTool(b.id);
+    else if (b.kind === 'action' && game.action) game.action(b.id);
+    else if (b.kind === 'toggle' && game.toggle) els[b.id].setAttribute('aria-pressed', String(!!game.toggle(b.id)));
+  }
+  if (app.tool) selectTool(app.tool);
+  if (game.initToggles) for (const [id, on] of Object.entries(game.initToggles())) els[id] && els[id].setAttribute('aria-pressed', String(on));
+
+  // Clavier
+  const norm = e => (e.key === ' ' ? ' ' : e.key.toLowerCase());
+  addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    const k = norm(e);
+    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
+    const first = !app.keys.has(k);
+    app.keys.add(k);
+    for (const b of buttons) if (b.key === k && b.kind === 'hold' && els[b.id]) els[b.id].classList.add('held');
+    if (!first || e.repeat) return;
+    if (!(e.ctrlKey || e.metaKey)) for (const b of buttons) if (b.key === k && b.kind !== 'hold') trigger(b);
+    if (game.keyDown) game.keyDown(k, e);
+  });
+  addEventListener('keyup', e => {
+    const k = norm(e); app.keys.delete(k);
+    for (const b of buttons) if (b.key === k && b.kind === 'hold' && els[b.id]) els[b.id].classList.remove('held');
+  });
+  addEventListener('blur', () => { app.keys.clear(); held.clear(); document.querySelectorAll('.held').forEach(x => x.classList.remove('held')); });
+
+  // Souris / tactile, en coordonnées logiques 960 × 600
+  const local = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
+  cv.addEventListener('pointerdown', e => {
+    cv.setPointerCapture(e.pointerId); cv.focus({ preventScroll: true });
+    const p = local(e); Object.assign(app.pointer, p, { down: true, button: e.button, inside: true });
+    if (game.pointerDown) game.pointerDown(p, e.button, e);
+  });
+  cv.addEventListener('pointermove', e => {
+    const p = local(e); Object.assign(app.pointer, p, { inside: true });
+    if (game.pointerMove) game.pointerMove(p, e);
+  });
+  const up = e => { const p = local(e); app.pointer.down = false; if (game.pointerUp) game.pointerUp(p, e.button, e); };
+  cv.addEventListener('pointerup', up);
+  cv.addEventListener('pointercancel', up);
+  cv.addEventListener('pointerleave', () => { app.pointer.inside = false; });
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  cv.addEventListener('wheel', e => { if (game.wheel) { e.preventDefault(); game.wheel(Math.sign(e.deltaY)); } }, { passive: false });
+
+  // Accès de test : avancer la démo image par image depuis la console.
+  window.__demo = {
+    app, game,
+    step(n = 1, dt = 1 / 60) {
+      for (let i = 0; i < n; i++) { app.t += dt; game.update(dt); }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); game.draw(ctx);
+    },
+  };
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(1 / 30, Math.max(0, (now - last) / 1000)); last = now;
+    app.t += dt;
+    game.update(dt);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    game.draw(ctx);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

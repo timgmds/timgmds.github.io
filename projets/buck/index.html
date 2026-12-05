@@ -1,0 +1,1924 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Buck Boxing Club</title>
+<meta name="author" content="Timoti Gomes Dos Santos">
+<meta name="description" content="Buck Boxing Club : jeu d'arcade de boxe en pixel art, seul contre l'ordinateur ou à deux. Par Timoti Gomes Dos Santos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* Mise en page : un écran de borne d'arcade centré, la toile pixel au milieu, les touches dessous */
+:root{
+  --night:#130f19;
+  --panel:#1f1829;
+  --edge:#3a3050;
+  --ink:#efe6d6;
+  --muted:#9a8fae;
+  --gold:#f0b43c;
+  --f-display:"Silkscreen", ui-monospace, "Courier New", monospace;
+  --f-body:"VT323", ui-monospace, "Courier New", monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background:var(--night);color:var(--ink);font-family:var(--f-body);font-size:20px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  padding-block:16px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  -webkit-user-select:none;user-select:none;
+}
+#screen{
+  display:block;width:768px;height:432px;max-width:100%;
+  image-rendering:pixelated;image-rendering:crisp-edges;
+  background:#000;border-radius:3px;touch-action:none;
+  box-shadow:0 0 0 3px #2a2236,0 0 0 6px #0b0810,0 20px 60px rgba(0,0,0,.6);
+}
+#screen:focus-visible{outline:2px solid var(--gold);outline-offset:8px}
+.keys{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;color:var(--muted);width:min(820px,100%);line-height:1.3}
+.keys span{white-space:nowrap}
+.keys .wrap{white-space:normal;text-align:center;min-width:0}
+.keys .row{flex-basis:100%;height:0;margin-top:2px}
+.keys b{color:var(--ink);font-weight:400}
+.keys .p1{color:#7fb0ff}
+.keys .p2{color:#ff8270}
+.keys .note{font-size:16px;opacity:.8}
+kbd{
+  font-family:var(--f-display);font-size:11px;color:var(--ink);background:var(--panel);
+  border:1px solid var(--edge);border-bottom-width:3px;border-radius:3px;padding:1px 6px;margin-right:3px;
+}
+.tools{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.tools button{
+  font-family:var(--f-display);font-size:11px;color:var(--ink);background:var(--panel);
+  border:1px solid var(--edge);border-bottom-width:3px;border-radius:4px;padding:6px 10px;cursor:pointer;
+}
+.tools button:focus-visible,.pad button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.pad{display:none;width:100%;max-width:560px;justify-content:space-between;gap:12px}
+.pad .cluster{display:grid;gap:8px}
+.pad .move{grid-template-columns:repeat(2,64px)}
+.pad .hits{grid-template-columns:repeat(2,76px)}
+.pad .folie{background:#4a1f3f;border-color:#8a3a72;color:#ffc2e4}
+.pad button{
+  height:56px;font-family:var(--f-display);font-size:10px;color:var(--ink);
+  background:var(--panel);border:1px solid var(--edge);border-bottom-width:4px;border-radius:8px;
+  touch-action:none;
+}
+.pad button.on{background:#3a2f4d;border-bottom-width:1px;transform:translateY(3px)}
+.pad .hit{background:#4a1f24;border-color:#7a3038}
+body.touch .pad{display:flex}
+body.touch .keys{display:none}
+@media (prefers-reduced-motion:reduce){.pad button.on{transform:none}}
+</style>
+</head>
+<body>
+<canvas id="screen" width="256" height="144" tabindex="0" aria-label="Buck, jeu de boxe en pixel art"></canvas>
+
+<div class="pad" id="pad">
+  <div class="cluster move">
+    <button data-k="left" aria-label="Gauche">&#9664;</button>
+    <button data-k="right" aria-label="Droite">&#9654;</button>
+    <button data-k="block">GARDE</button>
+    <button data-k="duck">ESQUIVE</button>
+  </div>
+  <div class="cluster hits">
+    <button class="hit" data-k="jab">JAB</button>
+    <button class="hit" data-k="hook">CROCHET</button>
+    <button class="hit" data-k="upper">UPPER</button>
+    <button class="hit folie" data-k="folie">FOLIE</button>
+  </div>
+</div>
+
+<div class="keys" id="keys">
+  <span><b>Solo :</b></span>
+  <span><kbd>Q</kbd><kbd>D</kbd> / <kbd>&larr;</kbd><kbd>&rarr;</kbd> bouger</span>
+  <span><kbd>Z</kbd> / <kbd>&uarr;</kbd> / <kbd>Espace</kbd> garde</span>
+  <span><kbd>S</kbd> / <kbd>&darr;</kbd> esquive</span>
+  <span><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> jab, crochet, uppercut</span>
+  <span><kbd>I</kbd> folie</span>
+  <span class="row"></span>
+  <span><b>Coop :</b></span>
+  <span><b class="p1">Buck</b> <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> + <kbd>F</kbd><kbd>G</kbd><kbd>H</kbd>, folie <kbd>R</kbd></span>
+  <span><b class="p2">Malou</b> flèches + <kbd>J</kbd><kbd>K</kbd><kbd>L</kbd>, folie <kbd>I</kbd></span>
+  <span class="row"></span>
+  <span class="wrap"><b>Manette :</b> A jab, X crochet, Y uppercut, LB garde, B esquive, RT folie (réglable dans MANETTES)</span>
+  <span class="row"></span>
+  <span><kbd>P</kbd> pause</span>
+  <span><kbd>M</kbd> son</span>
+  <span class="note">En QWERTY, ZQSD devient WASD.</span>
+</div>
+
+<div class="tools">
+  <button id="padsBtn" type="button">MANETTES</button>
+  <button id="muteBtn" type="button">SON : OUI</button>
+  <button id="fsBtn" type="button">PLEIN ÉCRAN</button>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+// ---------- Constantes ----------
+const W = 256, H = 144, GY = 120, XMIN = 26, XMAX = 230, MIN_GAP = 20;
+const cv = document.getElementById('screen');
+const ctx = cv.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+let G = ctx; // contexte de dessin courant (permet de dessiner hors écran)
+
+const rnd = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, u) => a + (b - a) * u;
+function rect(x, y, w, h, c) { G.fillStyle = c; G.fillRect(Math.floor(x), Math.floor(y), w, h); }
+
+// ---------- Police bitmap 3x5 ----------
+const GLYPHS = {
+  A:[2,5,7,5,5],B:[6,5,6,5,6],C:[3,4,4,4,3],D:[6,5,5,5,6],E:[7,4,6,4,7],F:[7,4,6,4,4],G:[3,4,5,5,3],
+  H:[5,5,7,5,5],I:[7,2,2,2,7],J:[1,1,1,5,2],K:[5,5,6,5,5],L:[4,4,4,4,7],M:[5,7,7,5,5],N:[6,5,5,5,5],
+  O:[2,5,5,5,2],P:[6,5,6,4,4],Q:[2,5,5,6,3],R:[6,5,6,5,5],S:[3,4,2,1,6],T:[7,2,2,2,2],U:[5,5,5,5,7],
+  V:[5,5,5,5,2],W:[5,5,7,7,5],X:[5,5,2,5,5],Y:[5,5,2,2,2],Z:[7,1,2,4,7],
+  0:[7,5,5,5,7],1:[2,6,2,2,7],2:[6,1,2,4,7],3:[6,1,2,1,6],4:[5,5,7,1,1],5:[7,4,6,1,6],6:[3,4,7,5,7],
+  7:[7,1,2,2,2],8:[7,5,7,5,7],9:[7,5,7,1,6],
+  '!':[2,2,2,0,2],'?':[6,1,2,0,2],'.':[0,0,0,0,2],',':[0,0,0,2,4],':':[0,2,0,2,0],'-':[0,0,7,0,0],
+  '+':[0,2,7,2,0],'/':[1,1,2,4,4],"'":[2,2,0,0,0],'(':[1,2,2,2,1],')':[4,2,2,2,4],'<':[1,2,4,2,1],
+  '>':[4,2,1,2,4],'%':[5,1,2,4,5],'*':[5,2,7,2,5],'"':[5,5,0,0,0]
+};
+const norm = s => String(s).toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const textW = (s, sc = 1) => Math.max(0, norm(s).length * 4 - 1) * sc;
+function glyphs(s, x, y, c, sc) {
+  G.fillStyle = c;
+  for (const ch of s) {
+    const g = GLYPHS[ch];
+    if (g) for (let r = 0; r < 5; r++) for (let k = 0; k < 3; k++)
+      if ((g[r] >> (2 - k)) & 1) G.fillRect(x + k * sc, y + r * sc, sc, sc);
+    x += 4 * sc;
+  }
+}
+// align : 'l' | 'c' | 'r' ; shadow : couleur d'ombre portée ; outline : contour complet
+function text(s, x, y, c, sc = 1, align = 'l', shadow = null, outline = null) {
+  s = norm(s);
+  const w = textW(s, sc);
+  x = Math.round(align === 'c' ? x - w / 2 : align === 'r' ? x - w : x);
+  y = Math.round(y);
+  const o = Math.max(1, Math.floor(sc / 3));
+  if (outline) for (const [dx, dy] of [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[-1,1],[1,-1]]) glyphs(s, x + dx * o, y + dy * o, outline, sc);
+  if (shadow) glyphs(s, x + o * (sc > 2 ? 2 : 1), y + o * (sc > 2 ? 2 : 1), shadow, sc);
+  glyphs(s, x, y, c, sc);
+}
+
+// ---------- Son (synthétisé) ----------
+let AC = null, master = null, muted = false, nbuf = null;
+function initAudio() {
+  if (!AC) {
+    try {
+      AC = new (window.AudioContext || window.webkitAudioContext)();
+      master = AC.createGain(); master.gain.value = 0.45; master.connect(AC.destination);
+    } catch (e) { AC = null; }
+  }
+  if (AC && AC.state === 'suspended') AC.resume();
+}
+function noiseBuf() {
+  if (!nbuf) {
+    nbuf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
+    const d = nbuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  return nbuf;
+}
+function env(g, t, a, peak, dur) {
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(peak, t + a);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + a + dur);
+}
+function tone(f0, dur, type, vol, f1 = 0, delay = 0, attack = 0.004) {
+  const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t);
+  if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + attack + dur);
+  env(g, t, attack, vol, dur); o.connect(g); g.connect(master);
+  o.start(t); o.stop(t + attack + dur + 0.05);
+}
+function hiss(dur, vol, ftype, freq, delay = 0, attack = 0.002, q = 1) {
+  const t = AC.currentTime + delay, s = AC.createBufferSource(), fl = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = noiseBuf(); fl.type = ftype; fl.frequency.value = freq; fl.Q.value = q;
+  env(g, t, attack, vol, dur); s.connect(fl); fl.connect(g); g.connect(master);
+  s.start(t, Math.random()); s.stop(t + attack + dur + 0.05);
+}
+function sfx(type, p = 1) {
+  if (!AC || muted) return;
+  switch (type) {
+    case 'hit':
+      tone(110 + 60 * p, 0.16, 'sine', Math.min(1, 0.5 + p * 0.4), 38);
+      hiss(0.07, 0.45 * p, 'lowpass', 1400 + 1800 * p);
+      if (p > 1) tone(70, 0.32, 'triangle', 0.5, 30);
+      break;
+    case 'block': tone(220, 0.06, 'square', 0.07, 120); hiss(0.05, 0.25, 'bandpass', 900, 0, 0.002, 2); break;
+    case 'swing': hiss(0.09, 0.05 + 0.05 * p, 'bandpass', 1900 - 600 * p, 0, 0.012, 1.5); break;
+    case 'dodge': hiss(0.12, 0.12, 'highpass', 2500, 0, 0.02); tone(500, 0.08, 'triangle', 0.06, 900); break;
+    case 'bell':
+      for (let i = 0; i < p; i++) {
+        tone(1250, 1.4, 'sine', 0.28, 0, i * 0.3); tone(2512, 0.9, 'sine', 0.09, 0, i * 0.3);
+        tone(3450, 0.6, 'sine', 0.05, 0, i * 0.3);
+      }
+      break;
+    case 'tick': tone(1000, 0.05, 'square', 0.06); break;
+    case 'down': tone(240, 0.6, 'sawtooth', 0.12, 50); hiss(0.4, 0.3, 'lowpass', 400); break;
+    case 'crowd': hiss(1.8, 0.2, 'bandpass', 1000, 0, 0.35, 0.6); hiss(1.5, 0.1, 'bandpass', 2300, 0.1, 0.3, 0.8); break;
+    case 'select': tone(660, 0.07, 'square', 0.07); tone(990, 0.1, 'square', 0.07, 0, 0.07); break;
+    case 'puff': hiss(0.2, 0.06, 'lowpass', 600); break;
+    case 'win': [523, 659, 784, 1047].forEach((f, i) => tone(f, i === 3 ? 0.5 : 0.12, 'square', 0.07, 0, i * 0.13)); break;
+    case 'lose': [392, 330, 262].forEach((f, i) => tone(f, i === 2 ? 0.6 : 0.2, 'triangle', 0.12, 0, i * 0.22)); break;
+    case 'bark':
+      for (let i = 0; i < p; i++) {
+        const dl = i * 0.17;
+        tone(430, 0.09, 'sawtooth', 0.13, 250, dl, 0.005);
+        tone(860, 0.06, 'square', 0.035, 480, dl, 0.005);
+        hiss(0.08, 0.16, 'bandpass', 1100, dl, 0.003, 3);
+      }
+      break;
+    case 'slap': hiss(0.04, 0.28, 'highpass', 1800); tone(320, 0.05, 'square', 0.05, 200); break;
+    case 'lick': tone(180, 0.32, 'sine', 0.18, 520); hiss(0.32, 0.22, 'bandpass', 700, 0, 0.04, 4); hiss(0.2, 0.12, 'bandpass', 1400, 0.12, 0.03, 4); break;
+    case 'whimper': tone(1250, 0.32, 'sine', 0.07, 700); tone(1050, 0.32, 'sine', 0.05, 620, 0.3); break;
+    case 'ready': [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.08, 'square', 0.05, 0, i * 0.06)); break;
+    case 'snore': tone(90, 0.5, 'sawtooth', 0.04, 70, 0, 0.2); break;
+    case 'bite': tone(900, 0.04, 'square', 0.1, 300); hiss(0.05, 0.3, 'highpass', 2500); tone(200, 0.12, 'sawtooth', 0.1, 90, 0.03); break;
+  }
+}
+
+// ---------- Les boxeurs ----------
+const BUCK = {
+  name: 'Buck', title: 'le boxer', ears: 'flop', tail: 'stub', muzzle: 4, muzzleH: 6, bulk: 0, teeth: true, drooly: 0.7, mask: true,
+  folieName: 'ZOOMIES !!!', finisher: 'lick',
+  stats: { hp: 100, speed: 1.15, power: 1 },
+  pal: { fur:'#c9853f', dark:'#8f5a28', chest:'#f3ead9', mTop:'#2b1d17', mBot:'#3a271e', ear:'#6e4220',
+         paw:'#f3ead9', nose:'#141010', shorts:'#2f6fd0', trim:'#f3ead9', glove:'#d8322f', gloveHi:'#ff8270', gloveDk:'#8e1a1a' }
+};
+// Malou, le frère de Buck : un malinois fauve au masque noir, plus vif mais un peu moins costaud
+const MALOU = {
+  name: 'Malou', title: 'le malinois', ears: 'point', tail: 'long', muzzle: 6, muzzleH: 5, bulk: 0, drooly: 0.4, mask: true,
+  folieName: 'MALIGATOR !!!', finisher: 'bite',
+  stats: { hp: 95, speed: 1.35, power: 0.95 },
+  pal: { fur:'#c98d4e', dark:'#8c5a28', chest:'#ddb072', mTop:'#1e1612', mBot:'#2a1f18', ear:'#2a1f18', earIn:'#c98d4e',
+         paw:'#ddb072', nose:'#0e0a08', shorts:'#d8322f', trim:'#f3ead9', glove:'#2f6fd0', gloveHi:'#7fb0ff', gloveDk:'#1b3f7a' }
+};
+const RIVALS = [
+  { name: 'Ragout', title: 'le bouledogue', ears: 'rose', tail: 'stub', muzzle: 3, muzzleH: 8, bulk: 2, teeth: true, drooly: 1,
+    quote: "JE SUIS UN MUR. UN MUR QUI MORD... ET QUI FAIT LA SIESTE.",
+    quirk: 'nap', quirkEvery: [600, 1000], tip: 'QUAND IL FAIT LA SIESTE, TAPE !',
+    bars: { force: 3, vitesse: 1, endurance: 3 },
+    stats: { hp: 110, speed: 0.75, power: 1.0 },
+    ai: { aggr: 0.4, react: 12, block: 0.3, duck: 0.04, think: 40, w: { jab: 0.35, hook: 0.45, upper: 0.2 } },
+    pal: { fur:'#ece4d6', dark:'#b8a58e', chest:'#fbf6ee', mTop:'#d9c6b0', mBot:'#f1d8cf', ear:'#8a6a50',
+           paw:'#fbf6ee', nose:'#3a2626', shorts:'#3c8d3c', trim:'#e9f5d0', glove:'#e3b52f', gloveHi:'#ffe08a', gloveDk:'#9a7410' } },
+  { name: 'Zephyr', title: 'le levrier', ears: 'fold', tail: 'thin', muzzle: 7, muzzleH: 4, bulk: -1, drooly: 0.2,
+    quote: "TU M'AS VU ? MOI NON PLUS. ATTENDS... C'EST UNE BALLE ?",
+    quirk: 'ball', quirkEvery: [540, 900], tip: 'ESQUIVE (BAS) PUIS CONTRE-ATTAQUE',
+    bars: { force: 1, vitesse: 3, endurance: 2 },
+    stats: { hp: 80, speed: 1.5, power: 0.8 },
+    ai: { aggr: 0.55, react: 5, block: 0.12, duck: 0.4, think: 14, w: { jab: 0.65, hook: 0.25, upper: 0.1 } },
+    pal: { fur:'#9aa3ad', dark:'#68707b', chest:'#d9dde2', mTop:'#8b949e', mBot:'#c9ced5', ear:'#5b626c',
+           paw:'#d9dde2', nose:'#1a1a1e', shorts:'#8e3fc4', trim:'#f0d8ff', glove:'#2fb5c4', gloveHi:'#9cf0f7', gloveDk:'#16707a' } },
+  { name: 'Baron', title: 'le dobermann', ears: 'point', tail: 'stub', muzzle: 6, muzzleH: 5, bulk: 0, counter: true, drooly: 0.3,
+    quote: "LA CEINTURE EST A MOI DEPUIS TROIS ANS. REGARDE CES MUSCLES.",
+    quirk: 'flex', quirkEvery: [800, 1300], tip: 'IL PUNIT LES COUPS RATES. GARDE TA FOLIE',
+    bars: { force: 3, vitesse: 2, endurance: 3 },
+    stats: { hp: 100, speed: 1.2, power: 1.05 },
+    ai: { aggr: 0.6, react: 5, block: 0.4, duck: 0.3, think: 11, w: { jab: 0.4, hook: 0.35, upper: 0.25 } },
+    pal: { fur:'#26201f', dark:'#120e0e', chest:'#b8662c', mTop:'#26201f', mBot:'#b8662c', ear:'#1a1514', earIn:'#b8662c',
+           browDot:'#c8763a', paw:'#b8662c', nose:'#050404', shorts:'#b01e2e', trim:'#e0b040', glove:'#e0b040', gloveHi:'#fff0a8', gloveDk:'#8a6410' } },
+];
+
+// Combat final : frère contre frère. En solo, l'autre frère est piloté par l'ordinateur et pique ses propres crises de folie.
+const FINAL = RIVALS.length;
+const isFinal = i => i === FINAL;
+const brotherAI = { aggr: 0.6, react: 6, block: 0.35, duck: 0.3, think: 11, w: { jab: 0.4, hook: 0.35, upper: 0.25 } };
+const BROTHER = {
+  Malou: Object.assign({}, MALOU, {
+    quote: "PAS DE CADEAU, FREROT. MEME SI JE T'AIME BIEN.", tip: 'QUAND IL PART EN FOLIE, GARDE (HAUT) !',
+    quirk: 'folie', quirkEvery: [650, 1050], counter: true, bars: { force: 2, vitesse: 3, endurance: 2 },
+    stats: { hp: 120, speed: 1.35, power: 0.95 }, ai: brotherAI }),
+  Buck: Object.assign({}, BUCK, {
+    quote: "TU M'AS TOUJOURS PIQUE MA BALLE. CE SOIR, JE LA REPRENDS.", tip: 'QUAND IL PART EN FOLIE, GARDE (HAUT) !',
+    quirk: 'folie', quirkEvery: [650, 1050], counter: true, bars: { force: 3, vitesse: 2, endurance: 2 },
+    stats: { hp: 125, speed: 1.15, power: 1 }, ai: brotherAI }),
+};
+// l'adversaire du combat i (au combat final : le frère qu'on ne joue pas, ou Malou pour le duel en coop)
+function rivalDef(i) {
+  if (!isFinal(i)) return RIVALS[i];
+  return mode === 'solo' && heroKey === 'malou' ? BROTHER.Buck : BROTHER.Malou;
+}
+
+const ATK = {
+  jab:   { s: 4,  a: 3, r: 8,  dmg: 5,  reach: 36, sta: 5,  stun: 12, push: 1.4, arm: 'f', pow: 0.5 },
+  hook:  { s: 9,  a: 3, r: 14, dmg: 10, reach: 31, sta: 12, stun: 18, push: 2.4, arm: 'b', pow: 0.85 },
+  upper: { s: 12, a: 4, r: 18, dmg: 14, reach: 27, sta: 17, stun: 24, push: 3.2, arm: 'b', pow: 1 },
+};
+// Poses clés des gants : garde (G), armé (W), frappe (S)
+const KEYPOSE = {
+  jab:   { G: [12, -30], W: [10, -30], S: [24, -33], uxW: 0,  uxS: 2, uyW: 0, uyS: 0 },
+  hook:  { G: [8, -33],  W: [-3, -32], S: [20, -35], uxW: -2, uxS: 3, uyW: 0, uyS: 0 },
+  upper: { G: [8, -33],  W: [3, -22],  S: [15, -47], uxW: 0,  uxS: 2, uyW: 3, uyS: -2 },
+};
+function atkTiming(f) {
+  const A = ATK[f.atk], k = f.tired ? 1.4 : 1;
+  return { s: Math.round(A.s * k), a: A.a, r: Math.round(A.r * k) };
+}
+
+function makeF(def, x, dir, isP) {
+  return {
+    def, pal: def.pal, x, dir, isP, vx: 0,
+    hp: def.stats.hp, maxHp: def.stats.hp, ghost: def.stats.hp, sta: 100,
+    state: 'idle', t: 0, anim: Math.floor(Math.random() * 40), atk: null, hit: false, tired: false,
+    stun: 0, kd: 0, counter: 0, duckCd: 0, flash: 0, puffT: 0, buffer: null, belt: false,
+    score: 0, landed: 0, thrown: 0, dodges: 0, counters: 0, upAt: 99,
+    folie: 0, folies: 0, quirk: null, distractDur: 0,
+    quirkT: def.quirkEvery ? Math.round(rnd(def.quirkEvery[0] * 0.6, def.quirkEvery[1] * 0.8)) : 0,
+    ai: { timer: 30, react: null, blockHold: 0, step: 0, stepDir: 1 },
+  };
+}
+
+// ---------- Dessin d'un boxeur ----------
+function pose(f) {
+  const P = { ux: 0, uy: 0, front: [12, -30], back: [8, -33], backFront: false, eyes: 'open', brow: !f.isP, mouth: 0, legs: 0, hop: 0 };
+  if (f.state === 'idle' || f.state === 'walk' || f.state === 'block') P.uy = Math.floor(f.anim / 20) % 2;
+  if (f.state === 'walk') P.legs = (Math.floor(f.anim / 7) % 2) ? 1 : -1;
+  if (f.sta < 22 && f.state !== 'attack' && f.state !== 'hurt') P.mouth = 2; // il halète, langue pendante
+  switch (f.state) {
+    case 'attack': {
+      const K = KEYPOSE[f.atk], T = atkTiming(f), t = f.t, back = ATK[f.atk].arm === 'b';
+      let ux, uy, g;
+      P.brow = true;
+      if (t < T.s) { const u = t / T.s; g = [lerp(K.G[0], K.W[0], u), lerp(K.G[1], K.W[1], u)]; ux = K.uxW * u; uy = K.uyW * u; }
+      else if (t < T.s + T.a) { g = K.S; ux = K.uxS; uy = K.uyS; P.backFront = back; }
+      else { const u = 1 - (t - T.s - T.a) / T.r; g = [lerp(K.G[0], K.S[0], u), lerp(K.G[1], K.S[1], u)]; ux = K.uxS * u; uy = K.uyS * u; P.backFront = back && u > 0.4; }
+      P.ux = Math.round(ux); P.uy = Math.round(uy);
+      const gg = [Math.round(g[0]), Math.round(g[1])];
+      if (back) { P.back = gg; P.front = [10, -31]; } else P.front = gg;
+      break;
+    }
+    case 'block': P.front = [12, -40]; P.back = [9, -38]; P.uy += 1; P.eyes = 'squint'; break;
+    case 'duck': P.uy = 8; P.ux = 2; P.brow = true; break;
+    case 'hurt': P.ux = -3; P.front = [8, -30]; P.back = [3, -35]; P.eyes = f.stun > 22 ? 'x' : 'shut'; P.mouth = 1; break;
+    case 'win': P.front = [12, -52]; P.back = [1, -53]; P.mouth = 2; P.eyes = 'happy'; P.hop = (Math.floor(f.anim / 12) % 2) ? -2 : 0; break;
+    case 'folie': {
+      P.eyes = 'crazy'; P.mouth = 2; P.brow = false; P.ux = 2;
+      if (f.t < 18) { P.legs = (f.anim >> 2) % 2 ? 1 : -1; P.front = [16, -32]; P.back = [12, -30]; }
+      else if (f.t < 78) {
+        const a = (f.t >> 2) % 2;
+        P.front = a ? [24, -35] : [14, -30]; P.back = a ? [12, -31] : [23, -37]; P.backFront = !a; P.uy = (f.t >> 1) % 2;
+      } else {
+        P.front = [13, -28]; P.back = [9, -30]; P.ux = 3;
+        if (f.def.finisher === 'bite') { P.bite = f.t < 98; P.ux = f.t >= 84 && f.t < 92 ? 6 : 3; }
+        else P.lick = f.t < 98 ? Math.min(12, (f.t - 78) * 2) : 0;
+      }
+      break;
+    }
+    case 'distract':
+      if (f.quirk === 'nap') { P.uy = 6; P.eyes = 'shut'; P.front = [9, -24]; P.back = [5, -26]; P.mouth = 1; P.brow = false; }
+      else if (f.quirk === 'ball') { P.eyes = 'crazy'; P.mouth = 2; P.brow = false; P.legs = (f.anim >> 2) % 2 ? 1 : -1; P.front = [10, -28]; P.back = [6, -30]; }
+      else { P.front = [12, -52]; P.back = [1, -53]; P.eyes = 'happy'; P.brow = false; P.uy = (f.anim >> 3) % 2; }
+      break;
+    case 'zoom':
+      P.eyes = 'crazy'; P.mouth = 2; P.brow = false; P.ux = 2; P.legs = (f.anim >> 2) % 2 ? 1 : -1;
+      P.front = [14, -30]; P.back = [10, -31]; P.hop = (f.anim >> 2) % 2 ? -1 : 0;
+      break;
+  }
+  return P;
+}
+
+function drawFighter(f, ox, oy) {
+  const p = f.pal, D = f.def, d = f.dir, bulk = D.bulk || 0;
+  const white = f.flash > 0 && (f.flash & 2);
+  G.fillStyle = 'rgba(10,6,20,.3)'; G.fillRect(Math.round(ox - 10), oy - 1, 20, 2);
+  const P = f.state === 'down' ? null : pose(f);
+  if (P) oy += P.hop;
+  const R = (lx, ly, w, h, c) => {
+    G.fillStyle = white ? '#ffffff' : c;
+    G.fillRect(Math.round(d > 0 ? ox + lx : ox - lx - w), Math.round(oy + ly), w, h);
+  };
+  if (!P) { drawDown(f, R); return; }
+
+  const ux = P.ux, uy = P.uy, hy = Math.round(Math.max(0, uy) * 0.5);
+  const arm = (s, g, fur) => {
+    const dx = g[0] - s[0], dy = g[1] - s[1], n = Math.max(Math.abs(dx), Math.abs(dy), 1);
+    for (let i = 0; i <= n - 2; i++) R(Math.round(s[0] + dx * i / n) - 1, Math.round(s[1] + dy * i / n) - 1, 3, 3, fur);
+    const gx = g[0] - 3, gy = g[1] - 3;
+    R(gx, gy, 6, 6, p.glove); R(gx + 1, gy, 4, 1, p.gloveHi); R(gx, gy + 1, 1, 2, p.gloveHi);
+    R(gx, gy + 5, 6, 1, p.gloveDk); R(gx + 2, gy + 3, 3, 1, p.gloveDk); R(gx - 1, gy + 1, 1, 4, p.trim);
+  };
+  const fsh = [3 + ux, -29 + uy], bsh = [-2 + ux, -29 + uy];
+  const fg = [P.front[0] + ux, P.front[1] + uy], bg = [P.back[0] + ux, P.back[1] + uy];
+  if (!P.backFront) arm(bsh, bg, p.dark);
+
+  // queue
+  const sy = -20 + hy;
+  // le moignon de queue frétille sans arrêt quand il est content
+  const happy = f.state === 'idle' || f.state === 'walk' || f.state === 'zoom' || f.state === 'win' || f.state === 'folie' || (f.state === 'distract' && f.quirk !== 'nap');
+  const wag = happy ? (f.anim >> (f.isP ? 1 : 2)) % 2 : 0;
+  if (D.tail === 'thin') { R(-8 - bulk, sy + 1, 2, 1, p.dark); R(-9 - bulk - wag, sy + 2, 1, 5, p.dark); R(-8 - bulk - wag, sy + 6, 1, 1, p.dark); }
+  else if (D.tail === 'long') { R(-8 - bulk, sy + 1, 2, 1, p.fur); R(-10 - bulk - wag, sy + 2, 2, 6, p.fur); R(-10 - bulk - wag, sy + 7, 2, 2, p.mTop); }
+  else R(-8 - bulk - wag, sy - wag, 2, 2, p.fur);
+
+  // jambes
+  const top = -12 + hy, bl = -6 + P.legs, fl = 2 - P.legs;
+  R(bl, top, 4, -2 - top, p.dark); R(bl, -2, 6, 2, p.paw);
+  R(fl, top, 4, -2 - top, p.fur); R(fl, top, 1, -2 - top, p.dark); R(fl, -2, 6, 2, p.paw);
+
+  // short
+  const sw = 14 + 2 * bulk, sx = -7 - bulk;
+  R(sx, sy, sw, 9, p.shorts); R(sx, sy, sw, 2, p.trim); R(-1, sy + 2, 1, 7, p.trim);
+  if (f.belt) { R(sx - 1, sy, sw + 2, 3, '#d9a72a'); R(-3, sy - 1, 7, 5, '#ffd86b'); R(-1, sy + 1, 3, 1, '#b07a10'); }
+
+  // torse
+  const tx = -6 - bulk + ux, ty = -33 + uy, tw = 12 + 2 * bulk, th = sy - ty + 1;
+  R(tx, ty, tw, th, p.fur); R(tx, ty, 1, th, p.dark);
+  R(tx + tw - 6, ty + 2, 5, th - 4, p.chest);
+
+  // tête
+  const hx = ux + (f.state === 'hurt' ? -1 : 0), hY = uy;
+  const Hd = (lx, ly, w, h, c) => R(lx + hx, ly + hY, w, h, c);
+  const m = D.muzzle, mh = D.muzzleH;
+  Hd(-4, -44, 10, 11, p.fur); Hd(-3, -45, 8, 1, p.fur); Hd(-4, -44, 1, 11, p.dark);
+  Hd(6, -40, m, 3, p.mTop); Hd(6, -37, m, mh - 3, p.mBot);
+  if (D.mask) Hd(4, -41, 2, 5, p.mTop); // masque noir qui remonte vers l'œil (boxer, malinois)
+  Hd(4 + m, -41, 3, 2, p.nose);
+  Hd(7, -37, m - 1, 1, '#1a0f0f');
+  if (P.mouth >= 1) Hd(7, -37, m - 1, 2, '#3b1014');
+  if (P.mouth >= 2) { Hd(8, -36, 2, 3, '#ff7f93'); Hd(8, -33, 2, 1, '#e0566e'); }
+  if (D.teeth) { Hd(5 + m, -36 + (mh - 6), 1, 1, '#ffffff'); Hd(7, -36 + (mh - 6), 1, 1, '#ffffff'); }
+  if (P.bite) {
+    // gueule grande ouverte, crocs dehors
+    Hd(6, -37, m, 3, '#3b1014'); Hd(6, -34, m, 2, p.mBot);
+    Hd(7, -37, 1, 1, '#ffffff'); Hd(4 + m, -37, 1, 1, '#ffffff'); Hd(7, -35, 1, 1, '#ffffff'); Hd(4 + m, -35, 1, 1, '#ffffff');
+  }
+  if (P.lick) { Hd(4 + m, -36, P.lick + 2, 2, '#ff7f93'); Hd(5 + m + P.lick, -37, 2, 4, '#ff7f93'); Hd(5 + m + P.lick, -36, 1, 1, '#ffb3c1'); }
+  // œil
+  const k = '#141018';
+  switch (P.eyes) {
+    case 'open': Hd(2, -41, 2, 2, '#ffffff'); Hd(3, -41, 1, 2, k); break;
+    case 'squint': Hd(2, -40, 2, 1, k); break;
+    case 'shut': Hd(1, -40, 3, 1, k); break;
+    case 'x': Hd(1, -42, 1, 1, k); Hd(3, -42, 1, 1, k); Hd(2, -41, 1, 1, k); Hd(1, -40, 1, 1, k); Hd(3, -40, 1, 1, k); break;
+    case 'happy': Hd(1, -40, 1, 1, k); Hd(2, -41, 1, 1, k); Hd(3, -40, 1, 1, k); break;
+    case 'crazy': Hd(1, -42, 3, 3, '#ffffff'); Hd(1 + ((f.anim >> 3) % 3), -41 + ((f.anim >> 4) % 2), 1, 1, k); break;
+  }
+  if (p.browDot) Hd(2, -44, 2, 1, p.browDot);
+  if (P.brow) { Hd(0, -43, 2, 1, p.dark); Hd(2, -42, 2, 1, p.dark); } else Hd(1, -43, 3, 1, p.dark);
+  // oreilles
+  const flap = f.state === 'zoom' || f.state === 'folie' || (f.state === 'distract' && f.quirk === 'ball');
+  const el = f.state === 'hurt' ? -1 : flap ? -((f.anim >> 2) % 2) * 2 : 0;
+  switch (D.ears) {
+    case 'flop': Hd(-3, -46 + el, 5, 2, p.ear); Hd(-3, -44 + el, 3, 5, p.ear); break;
+    case 'rose': Hd(-3, -46, 4, 2, p.ear); Hd(-4, -45, 1, 2, p.ear); break;
+    case 'fold': Hd(-5, -44 + el, 5, 2, p.ear); Hd(-6, -43 + el, 2, 2, p.ear); break;
+    case 'point': Hd(-2, -50, 3, 6, p.ear); Hd(-1, -52, 2, 2, p.ear); Hd(-1, -49, 1, 4, p.earIn); break;
+  }
+
+  arm(fsh, fg, p.fur);
+  if (P.backFront) arm(bsh, bg, p.dark);
+}
+
+function drawDown(f, R) {
+  const p = f.pal, k = '#141018';
+  R(4, -4, 10, 3, p.fur); R(13, -5, 3, 4, p.paw);
+  R(6, -8, 3, 4, p.dark); R(8, -9, 4, 2, p.paw);
+  R(-3, -6, 8, 6, p.shorts); R(-4, -6, 2, 6, p.trim);
+  R(-15, -6, 11, 6, p.fur); R(-15, -7, 11, 2, p.chest);
+  R(-25, -9, 10, 9, p.fur);
+  R(-23, -9 - f.def.muzzle + 1, 5, f.def.muzzle - 1, p.mTop); R(-22, -9 - f.def.muzzle, 3, 1, p.nose);
+  R(-26, -5, 3, 4, p.ear);
+  R(-22, -6, 1, 1, k); R(-20, -6, 1, 1, k); R(-21, -5, 1, 1, k); R(-22, -4, 1, 1, k); R(-20, -4, 1, 1, k);
+  R(-17, -10, 1, 3, '#ff7f93');
+  R(-12, -11, 6, 5, p.glove); R(-12, -11, 6, 1, p.gloveHi);
+  R(-29, -4, 6, 4, p.glove); R(-29, -4, 6, 1, p.gloveHi);
+  for (let i = 0; i < 3; i++) {
+    const a = f.anim * 0.15 + i * 2.09;
+    const sx = -20 + Math.round(Math.cos(a) * 8), sy = -17 + Math.round(Math.sin(a) * 2);
+    R(sx, sy, 1, 1, '#fff6b0'); R(sx - 1, sy, 1, 1, '#ffd84a'); R(sx + 1, sy, 1, 1, '#ffd84a');
+    R(sx, sy - 1, 1, 1, '#ffd84a'); R(sx, sy + 1, 1, 1, '#ffd84a');
+  }
+}
+
+// ---------- Décor : public, ring ----------
+const CROWD_COL = [['#3a2d4f','#5a4870'],['#4a3a5e','#6c5a82'],['#5b3f3a','#7d5a52'],['#2f3b55','#4c5c7c'],['#4f4560','#6f6385'],['#6a4a3c','#8c6a58']];
+const crowd = [];
+for (let row = 0; row < 6; row++) {
+  for (let x = -3; x < W + 4; x += 6) {
+    const c = CROWD_COL[(Math.random() * CROWD_COL.length) | 0];
+    crowd.push({ x: x + (row % 2) * 3 + Math.round(rnd(-1, 1)), y: 12 + row * 8, c: c[0], h: c[1], ph: Math.random() * 6.28, sp: 0.04 + Math.random() * 0.07, row, ear: (Math.random() * 3) | 0 });
+  }
+}
+let excite = 0;
+const flashes = [];
+
+const ringCv = document.createElement('canvas'); ringCv.width = W; ringCv.height = H;
+(function buildRing() {
+  G = ringCv.getContext('2d');
+  // mur du fond et bandeau
+  rect(0, 56, W, 12, '#1b1530'); rect(0, 56, W, 1, '#2c2347');
+  text('CHAMPIONNAT CANIN  -  POIDS MI-LOURDS  -  CHAMPIONNAT CANIN', W / 2, 60, '#4a3f6b', 1, 'c');
+  // tapis (trapèze dessiné ligne par ligne)
+  for (let y = 98; y < 126; y++) {
+    const inset = Math.round((126 - y) * 14 / 28);
+    const shade = y < 104 ? '#b9c0cc' : y < 112 ? '#c4cad5' : '#ced3dc';
+    rect(inset, y, W - 2 * inset, 1, shade);
+  }
+  rect(14, 98, W - 28, 1, '#9aa2b1');
+  // empreinte de patte au centre du tapis
+  const pc = '#b2b9c6';
+  rect(122, 112, 12, 6, pc); rect(123, 111, 10, 1, pc); rect(123, 118, 10, 1, pc);
+  rect(118, 107, 3, 3, pc); rect(124, 105, 3, 3, pc); rect(130, 105, 3, 3, pc); rect(136, 107, 3, 3, pc);
+  // tablier
+  rect(0, 126, W, 18, '#26346b'); rect(0, 126, W, 1, '#3c4f96'); rect(0, 127, W, 1, '#1a2450');
+  text('BUCK BOXING CLUB', W / 2, 133, '#e8e2f2', 1, 'c');
+  for (const px of [W / 2 - 42, W / 2 + 38]) { rect(px, 135, 4, 3, '#e0b040'); rect(px - 1, 132, 1, 2, '#e0b040'); rect(px + 1, 131, 1, 2, '#e0b040'); rect(px + 3, 131, 1, 2, '#e0b040'); rect(px + 4, 132, 1, 2, '#e0b040'); }
+  // poteaux
+  for (const px of [11, 241]) {
+    rect(px, 60, 4, 44, '#d9d2c5'); rect(px + 3, 60, 1, 44, '#a59d90'); rect(px - 1, 58, 6, 3, '#efe9dd');
+    rect(px - 1, 64, 6, 4, '#d8322f'); rect(px - 1, 74, 6, 4, '#ece6dc'); rect(px - 1, 84, 6, 4, '#2f6fd0');
+  }
+  // cordes
+  for (const [y, c, s] of [[65, '#d8322f', '#8e1a1a'], [75, '#ece6dc', '#9b958c'], [85, '#2f6fd0', '#1b3f7a']]) {
+    rect(15, y, 226, 2, c); rect(15, y + 2, 226, 1, s);
+  }
+  G = ctx;
+})();
+
+function drawArena(t) {
+  rect(0, 0, W, H, '#140f1e');
+  // gradins
+  rect(0, 0, W, 10, '#0e0a16');
+  for (const c of crowd) {
+    const bob = Math.round(Math.sin(t * c.sp + c.ph) * (0.6 + excite * 2.4));
+    rect(c.x - 2, c.y + 4 + bob, 6, 8, c.c);
+    rect(c.x - 1, c.y + bob, 4, 4, c.h);
+    // un public de chiens : oreilles dressées ou tombantes, et une truffe
+    if (c.ear === 0) { rect(c.x - 1, c.y - 1 + bob, 1, 1, c.h); rect(c.x + 2, c.y - 1 + bob, 1, 1, c.h); }
+    else if (c.ear === 1) { rect(c.x - 2, c.y + bob, 1, 3, c.c); rect(c.x + 3, c.y + bob, 1, 3, c.c); }
+    rect(c.x, c.y + 2 + bob, 2, 1, '#1a1420');
+    if (excite > 0.5 && (c.ph * 10 | 0) % 3 === 0) rect(c.x - 3, c.y - 2 + bob - Math.round(excite * 2), 1, 4, c.h); // bras levés
+  }
+  // assombrir les rangs du fond
+  G.fillStyle = 'rgba(14,10,22,.45)'; G.fillRect(0, 0, W, 22);
+  // flashs d'appareils photo
+  if (Math.random() < 0.015 + excite * 0.25) { const c = crowd[(Math.random() * crowd.length) | 0]; flashes.push({ x: c.x, y: c.y + 1, life: 4 }); }
+  for (let i = flashes.length - 1; i >= 0; i--) {
+    const fl = flashes[i];
+    G.fillStyle = 'rgba(255,255,240,.25)'; G.fillRect(fl.x - 3, fl.y - 3, 8, 8);
+    rect(fl.x, fl.y, 2, 2, '#ffffff');
+    if (--fl.life <= 0) flashes.splice(i, 1);
+  }
+  // projecteur
+  G.fillStyle = 'rgba(255,236,200,.05)';
+  G.beginPath(); G.moveTo(96, 0); G.lineTo(160, 0); G.lineTo(236, 126); G.lineTo(20, 126); G.closePath(); G.fill();
+  G.drawImage(ringCv, 0, 0);
+}
+
+// ---------- Particules et textes flottants ----------
+const parts = [], pops = [];
+function sparks(x, y, c, n) {
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = rnd(0.8, 2.6); parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rnd(8, 16), c: Math.random() < 0.4 ? '#ffffff' : c, g: 0 }); }
+}
+function dust(x) { for (let i = 0; i < 14; i++) parts.push({ x: x + rnd(-14, 14), y: GY - 1, vx: rnd(-0.8, 0.8), vy: rnd(-1, -0.2), life: rnd(16, 30), c: '#9aa2b1', g: 0.03 }); }
+function sweat(f) { parts.push({ x: f.x + f.dir * rnd(-2, 4), y: GY - 42, vx: -f.dir * rnd(0.3, 0.9), vy: rnd(-1.2, -0.6), life: 26, c: '#8fd3ff', g: 0.08 }); }
+function confetti() {
+  const cols = ['#f0b43c', '#d8322f', '#2f6fd0', '#ffffff', '#8fd3ff', '#ff8fb1'];
+  parts.push({ x: rnd(0, W), y: -2, vx: rnd(-0.3, 0.3), vy: rnd(0.4, 1), life: 200, c: cols[(Math.random() * cols.length) | 0], g: 0, wob: Math.random() * 6 });
+}
+function drool(f, n = 3) {
+  for (let i = 0; i < n; i++) parts.push({ x: f.x + f.dir * rnd(6, 11), y: GY - 36 + rnd(-1, 2), vx: -f.dir * rnd(-0.4, 1.4), vy: rnd(-1.6, -0.3), life: rnd(24, 40), c: Math.random() < 0.5 ? '#e8f4ff' : '#bcdcf5', g: 0.12 });
+}
+function heart(x, y, c = '#ff6b9a') { parts.push({ x, y, vx: rnd(-0.3, 0.3), vy: rnd(-0.7, -0.35), life: 60, c, g: -0.004, heart: true }); }
+function crowdShout() {
+  const c = crowd[(Math.random() * crowd.length) | 0];
+  const words = ['WOUF!', 'OUAF!', 'WAF!', 'GRR!', 'OUAAAH!', 'KAÏÏ!'];
+  pops.push({ x: clamp(c.x, 14, W - 14), y: c.y - 4, txt: words[(Math.random() * words.length) | 0], c: '#d8cfe8', life: 34, big: false });
+}
+function pop(x, y, txt, c, big = false) { pops.push({ x: clamp(x, textW(txt, big ? 2 : 1) / 2 + 2, W - textW(txt, big ? 2 : 1) / 2 - 2), y, txt, c, life: 46, big }); }
+function tickParts() {
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const q = parts[i];
+    q.x += q.vx + (q.wob !== undefined ? Math.sin(q.life * 0.1 + q.wob) * 0.3 : 0); q.y += q.vy; q.vy += q.g;
+    if (q.wob === undefined) { q.vx *= 0.9; q.vy *= q.g ? 1 : 0.9; }
+    if (--q.life <= 0 || q.y > H) parts.splice(i, 1);
+  }
+  for (let i = pops.length - 1; i >= 0; i--) { const q = pops[i]; q.y -= 0.35; if (--q.life <= 0) pops.splice(i, 1); }
+}
+function drawParts() {
+  for (const q of parts) {
+    if (q.heart) {
+      const x = Math.round(q.x) - 2, y = Math.round(q.y) - 2;
+      rect(x, y, 2, 1, q.c); rect(x + 3, y, 2, 1, q.c); rect(x, y + 1, 5, 1, q.c); rect(x + 1, y + 2, 3, 1, q.c); rect(x + 2, y + 3, 1, 1, q.c);
+      rect(x, y, 1, 1, '#ffd0de');
+    } else rect(q.x, q.y, 1, 1, q.c);
+  }
+  for (const q of pops) if (q.life > 6 || q.life % 2) text(q.txt, q.x, q.y, q.c, q.big ? 2 : 1, 'c', '#0b0810');
+}
+
+// ---------- Entrées ----------
+// Deux joueurs sur un clavier, repérés par la position physique des touches (AZERTY comme QWERTY) :
+// J1 à gauche (ZQSD + F G H, R folie), J2 à droite (flèches + J K L, I folie). En solo, tout pilote le même boxeur.
+const KEYMAP = {
+  KeyA: [0, 'left'], KeyD: [0, 'right'], KeyW: [0, 'block'], KeyS: [0, 'duck'], Space: [0, 'block'],
+  KeyF: [0, 'jab'], KeyG: [0, 'hook'], KeyH: [0, 'upper'], KeyR: [0, 'folie'],
+  ArrowLeft: [1, 'left'], ArrowRight: [1, 'right'], ArrowUp: [1, 'block'], ArrowDown: [1, 'duck'],
+  KeyJ: [1, 'jab'], KeyK: [1, 'hook'], KeyL: [1, 'upper'], KeyI: [1, 'folie'],
+  Numpad1: [1, 'jab'], Numpad2: [1, 'hook'], Numpad3: [1, 'upper'], Numpad0: [1, 'folie'],
+};
+const MENUMAP = {
+  Enter: 'confirm', NumpadEnter: 'confirm', Space: 'confirm', Escape: 'back',
+  ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down',
+  ArrowLeft: 'mleft', KeyA: 'mleft', ArrowRight: 'mright', KeyD: 'mright',
+};
+const MASH = ['jab', 'hook', 'upper', 'duck', 'block', 'folie'];
+const inp = [0, 1].map(() => ({ key: {}, pad: {}, touch: {}, pressed: new Set() }));
+const pressed = new Set(); // menus et commandes générales
+let mode = 'solo', heroKey = 'buck';
+const isHeld = (s, a) => !!(inp[s].key[a] || inp[s].pad[a] || inp[s].touch[a]);
+const slotsOf = h => mode === 'coop' ? [h.slot] : [0, 1];
+const hHeld = (h, a) => slotsOf(h).some(s => isHeld(s, a));
+const hPressed = (h, a) => slotsOf(h).some(s => inp[s].pressed.has(a));
+const anyPressed = a => inp[0].pressed.has(a) || inp[1].pressed.has(a);
+
+window.addEventListener('keydown', e => {
+  const km = KEYMAP[e.code], mm = MENUMAP[e.code], k = e.key.toLowerCase();
+  const glob = k === 'p' ? 'pause' : k === 'm' ? 'mute' : null;
+  if (!km && !mm && !glob) return;
+  e.preventDefault(); initAudio();
+  if (km) { inp[km[0]].key[km[1]] = true; if (!e.repeat) inp[km[0]].pressed.add(km[1]); }
+  if (e.repeat) return;
+  if (mm) pressed.add(mm);
+  if (glob) { pressed.add(glob); if (glob === 'mute') toggleMute(); }
+});
+window.addEventListener('keyup', e => { const km = KEYMAP[e.code]; if (km) inp[km[0]].key[km[1]] = false; });
+window.addEventListener('blur', () => {
+  for (const s of inp) { s.key = {}; s.touch = {}; }
+  if (scene === 'fight' && F && !F.paused) F.paused = true;
+});
+
+// ---------- Manettes ----------
+// Les boutons de coup se règlent dans le menu MANETTES (mémorisé) ; la croix et le stick restent fixes :
+// gauche/droite pour bouger, haut = garde, bas = esquive. A/START valident les menus, B/SELECT reviennent.
+const DEFAULT_MAP = { jab: 0, hook: 2, upper: 3, block: 4, duck: 1, folie: 7 };
+const PADCFG_KEY = 'buck-manettes';
+const padCfg = (() => {
+  try {
+    const c = JSON.parse(localStorage.getItem(PADCFG_KEY) || 'null');
+    if (c && c.map) return { map: { ...DEFAULT_MAP, ...c.map }, vib: c.vib !== false };
+  } catch (e) {}
+  return { map: { ...DEFAULT_MAP }, vib: true };
+})();
+function savePadCfg() { try { localStorage.setItem(PADCFG_KEY, JSON.stringify(padCfg)); } catch (e) {} }
+const padAssign = {}; // numéro de manette -> 'auto' | 'J1' | 'J2' | 'OFF'
+const padSlot = {};   // numéro de manette -> joueur 0, 1, ou -1 (aucun), recalculé à chaque image
+const padPrev = {}, rawPrev = {};
+let remapAction = null; // action en attente d'un nouveau bouton
+const CAPTURABLE = [0, 1, 2, 3, 4, 5, 6, 7, 10, 11];
+function connectedPads() {
+  try { return navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(g => g && g.connected !== false) : []; }
+  catch (e) { return []; }
+}
+function assignButton(a, n) {
+  const M = padCfg.map, old = M[a];
+  for (const k in M) if (k !== a && M[k] === n) M[k] = old; // le bouton était pris : on échange
+  M[a] = n; savePadCfg();
+}
+function pollPads() {
+  const list = connectedPads();
+  inp[0].pad = {}; inp[1].pad = {};
+  // qui joue avec quelle manette : réglage du menu, sinon automatique
+  // (en auto, une seule manette en coop va à Malou ; Buck garde le clavier)
+  const taken = new Set();
+  for (const gp of list) {
+    const a = padAssign[gp.index] || 'auto';
+    padSlot[gp.index] = a === 'J1' ? 0 : a === 'J2' ? 1 : a === 'OFF' ? -1 : null;
+    if (padSlot[gp.index] !== null && padSlot[gp.index] >= 0) taken.add(padSlot[gp.index]);
+  }
+  const free = (mode === 'coop' && list.length === 1 ? [1, 0] : [0, 1]).filter(s => !taken.has(s));
+  for (const gp of list) if (padSlot[gp.index] === null) padSlot[gp.index] = free.length ? free.shift() : -1;
+
+  for (const gp of list) {
+    const raw = gp.buttons.map(x => !!(x && x.pressed)), rp = rawPrev[gp.index] || [];
+    rawPrev[gp.index] = raw;
+    const b = n => !!raw[n];
+    // réglage en cours : le premier bouton enfoncé devient celui de l'action
+    let captured = false;
+    if (remapAction) {
+      const n = raw.findIndex((v, i) => v && !rp[i] && CAPTURABLE.includes(i));
+      if (n >= 0) { assignButton(remapAction, n); remapAction = null; captured = true; sfx('ready'); rumblePad(gp.index, 0.5, 120); }
+    }
+    const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0, M = padCfg.map;
+    const now = {
+      left: b(14) || ax < -0.45, right: b(15) || ax > 0.45, block: b(M.block) || b(12), duck: b(M.duck) || b(13) || ay > 0.6,
+      jab: b(M.jab), hook: b(M.hook), upper: b(M.upper), folie: b(M.folie),
+      m_confirm: b(0) || b(9), m_back: b(8), m_cancel: b(1), m_pause: b(9), m_up: b(12) || ay < -0.6, m_down: b(13) || ay > 0.6,
+      m_mleft: b(14) || ax < -0.45, m_mright: b(15) || ax > 0.45,
+    };
+    const prev = padPrev[gp.index] || (padPrev[gp.index] = {}), s = padSlot[gp.index];
+    for (const a in now) {
+      const rise = now[a] && !prev[a];
+      prev[a] = now[a];
+      if (captured) continue;
+      if (a.startsWith('m_')) { if (rise) pressed.add(a.slice(2)); }
+      else if (s >= 0) { if (now[a]) inp[s].pad[a] = true; if (rise) inp[s].pressed.add(a); }
+    }
+  }
+}
+// vibrations : quand un frère encaisse, sa manette tremble
+function rumblePad(index, strong, ms) {
+  if (!padCfg.vib) return;
+  try {
+    const gp = navigator.getGamepads()[index], v = gp && gp.vibrationActuator;
+    if (v && v.playEffect) v.playEffect('dual-rumble', { startDelay: 0, duration: ms, weakMagnitude: Math.min(1, strong * 0.8), strongMagnitude: Math.min(1, strong) }).catch(() => {});
+  } catch (e) {}
+}
+function rumbleHero(h, strong, ms) {
+  if (!h || !h.isP || !padCfg.vib) return;
+  const slots = slotsOf(h);
+  for (const gp of connectedPads()) if (slots.includes(padSlot[gp.index])) rumblePad(gp.index, strong, ms);
+}
+
+const padEl = document.getElementById('pad');
+for (const b of padEl.querySelectorAll('button')) {
+  const k = b.dataset.k;
+  const down = e => { e.preventDefault(); initAudio(); inp[0].touch[k] = true; inp[0].pressed.add(k); b.classList.add('on'); try { b.setPointerCapture(e.pointerId); } catch (_) {} };
+  const up = () => { inp[0].touch[k] = false; b.classList.remove('on'); };
+  b.addEventListener('pointerdown', down);
+  b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up);
+  b.addEventListener('contextmenu', e => e.preventDefault());
+}
+// toucher l'écran : côtés gauche/droit pour choisir dans le menu, centre pour valider
+let lastTapV = null;
+cv.addEventListener('pointerdown', e => {
+  e.preventDefault(); initAudio(); cv.focus();
+  const r = cv.getBoundingClientRect(), u = (e.clientX - r.left) / r.width;
+  lastTapV = (e.clientY - r.top) / r.height;
+  pressed.add(u < 0.3 ? 'tapL' : u > 0.7 ? 'tapR' : 'tap');
+});
+window.addEventListener('touchstart', () => { if (!document.body.classList.contains('touch')) { document.body.classList.add('touch'); fit(); } }, { passive: true });
+if (window.matchMedia && matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
+
+const muteBtn = document.getElementById('muteBtn');
+function toggleMute() { muted = !muted; muteBtn.textContent = muted ? 'SON : NON' : 'SON : OUI'; }
+muteBtn.addEventListener('click', () => { initAudio(); toggleMute(); muteBtn.blur(); });
+document.getElementById('padsBtn').addEventListener('click', e => { e.currentTarget.blur(); initAudio(); if (scene !== 'pads') openPads(); cv.focus(); });
+document.getElementById('fsBtn').addEventListener('click', e => {
+  e.currentTarget.blur();
+  const el = document.documentElement;
+  try {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  } catch (_) {}
+});
+
+const confirmPressed = () => pressed.has('confirm') || pressed.has('tap') || pressed.has('tapL') || pressed.has('tapR') || anyPressed('jab');
+const isTouch = () => document.body.classList.contains('touch');
+
+// ---------- Sauvegarde locale ----------
+const SAVE_KEY = 'buck-boxe-record';
+function loadBest() { try { return +localStorage.getItem(SAVE_KEY) || 0; } catch (e) { return 0; } }
+function saveBest(v) { try { localStorage.setItem(SAVE_KEY, String(v)); } catch (e) {} }
+let best = loadBest();
+
+// ---------- Modes de jeu ----------
+const HEROES = { buck: BUCK, malou: MALOU };
+const MODES = [
+  { mode: 'solo', hero: 'buck', label: 'SOLO AVEC BUCK' },
+  { mode: 'solo', hero: 'malou', label: 'SOLO AVEC MALOU' },
+  { mode: 'coop', hero: 'buck', label: 'COOP : BUCK + MALOU' },
+  { mode: 'pads', hero: null, label: 'REGLAGES DES MANETTES' },
+];
+let modeIdx = 0;
+const heroDefs = () => mode === 'coop' ? [BUCK, MALOU] : [HEROES[heroKey]];
+const teamName = () => F && F.versus ? F.heroes[0].def.name : mode === 'coop' ? 'LES FRERES' : HEROES[heroKey].name;
+
+// ---------- Combat ----------
+let scene = 'title', st = 0, idx = 0, F = null, result = null;
+
+function newFight(i) {
+  const final = isFinal(i);
+  // au combat final en coop, les deux joueurs s'affrontent : Buck (J1) contre Malou (J2)
+  const versus = final && mode === 'coop', coop = mode === 'coop' && !final;
+  const heroes = coop ? [makeF(BUCK, 60, 1, true), makeF(MALOU, 196, -1, true)]
+    : [makeF(versus ? BUCK : HEROES[heroKey], 90, 1, true)];
+  heroes.forEach((h, s) => { h.slot = s; h.mash = 0; h.downT = 0; h.out = false; });
+  let e;
+  if (versus) { e = makeF(MALOU, 166, -1, true); e.slot = 1; e.mash = 0; e.out = false; }
+  else {
+    // en coop, l'adversaire est au milieu, un frère de chaque côté, et il est plus costaud
+    e = makeF(rivalDef(i), coop ? 128 : 166, -1, false);
+    if (coop) { e.maxHp = e.hp = e.ghost = Math.round(e.maxHp * 1.8); }
+  }
+  // en solo, l'autre frère encourage depuis le coin du ring (sauf quand c'est lui l'adversaire)
+  const corner = coop || final ? null : makeF(heroKey === 'buck' ? MALOU : BUCK, 14, 1, true);
+  if (corner) corner.cheerT = 0;
+  F = { idx: i, coop, versus, final, heroes, e, all: heroes.concat([e]), corner, target: heroes[0], lastHitter: null, winners: [], retarget: 0,
+        round: 1, time: 60 * 60, phase: 'ready', pt: 0, bell: true, count: 0, countT: 0, downF: null, mash: 0,
+        hitstop: 0, shake: 0, white: 0, paused: false, ball: null, decisionWin: false };
+  parts.length = 0; pops.length = 0; excite = 0;
+}
+const heroPts = () => F.heroes.reduce((a, h) => a + h.score, 0) + F.e.kd * 20;
+const rivalPts = () => F.e.score + F.heroes.reduce((a, h) => a + h.kd, 0) * 20;
+
+function startAttack(f, type) {
+  const A = ATK[type];
+  if (f.sta < A.sta * 0.35) {
+    if (f.puffT <= 0) { pop(f.x, GY - 54, 'A BOUT DE SOUFFLE', '#9fd8ff'); sfx('puff'); f.puffT = 50; }
+    return false;
+  }
+  f.tired = f.sta < A.sta;
+  f.sta = Math.max(0, f.sta - A.sta);
+  f.state = 'attack'; f.atk = type; f.t = 0; f.hit = false; f.thrown++;
+  if (!f.isP && type !== 'jab' && Math.random() < 0.15) sfx('bark');
+  return true;
+}
+function doDuck(f) { f.state = 'duck'; f.t = 0; f.sta = Math.max(0, f.sta - 3); }
+
+function addFolie(f, v) {
+  if (!f.isP || f.state === 'folie') return;
+  const was = f.folie;
+  f.folie = Math.min(100, f.folie + v);
+  if (was < 100 && f.folie >= 100) { pop(f.x, GY - 64, 'FOLIE PRETE !', '#ff6bb5'); sfx('ready'); }
+}
+function startFolie(f) {
+  f.state = 'folie'; f.t = 0; f.atk = null; f.folie = 0; f.sta = 100; f.folies++; f.buffer = null;
+  pop(f.x, GY - 64, f.def.folieName || 'FOLIE !!!', '#ff6bb5', true);
+  sfx('bark', 3); F.shake = 3; excite = 1; rumbleHero(f, 0.5, 300);
+  for (let i = 0; i < 3; i++) crowdShout();
+}
+// la crise de folie : il fonce, mitraille de petites tapes, puis finit par une léchouille (Buck) ou un croc (Malou)
+function tickFolie(f, o) {
+  if (!o) { if (f.t >= 104) { f.state = 'idle'; f.t = 0; } return; }
+  const d = Math.abs(o.x - f.x), dir = Math.sign(o.x - f.x) || 1;
+  const k = f.isP ? 1 : 0.55; // la folie du frère piloté par l'ordinateur fait moins mal que celle qu'on gagne
+  f.dir = dir;
+  if (f.t < 18) {
+    if (d > 24) f.x += dir * 2.8;
+    if (f.t % 3 === 0) parts.push({ x: f.x - dir * 6, y: GY - 1, vx: -dir * 0.5, vy: -0.3, life: 14, c: '#9aa2b1', g: 0 });
+    return;
+  }
+  if (f.t < 78) {
+    if (d > 26) f.x += dir * 1.6;
+    if (f.t % 4 === 0 && d <= 34 && o.state !== 'down' && o.state !== 'folie') {
+      const hx = f.x + dir * (d - 8), hy = GY - 34 - ((f.t >> 2) % 2) * 3;
+      f.thrown++;
+      // une garde levée à temps encaisse les petites tapes
+      if (o.state === 'block') {
+        o.hp = Math.max(1, o.hp - 0.6); f.score += 0.6; o.sta = Math.max(0, o.sta - 1.5);
+        sparks(hx, hy, '#c9d6e8', 3); sfx('block'); rumbleHero(o, 0.15, 60);
+        return;
+      }
+      o.hp = Math.max(0, o.hp - 2.2 * k); f.score += 2.2 * k; f.landed++;
+      o.state = 'hurt'; o.t = 0; o.atk = null; o.stun = 12; o.vx += dir * 0.5; o.flash = 4;
+      sparks(hx, hy, '#ff9ad0', 4); sfx('slap'); F.shake = Math.max(F.shake, 1.5); rumbleHero(o, 0.3, 60);
+      if (Math.random() < 0.3) drool(o, 2);
+      if (o.hp <= 0) { knockdown(o, f); return; }
+    }
+    return;
+  }
+  if (f.t === 86 && d <= 38 && o.state === 'block') {
+    o.hp = Math.max(1, o.hp - 4); f.score += 4; o.sta = Math.max(0, o.sta - 10); o.vx += dir * 2;
+    pop(o.x, GY - 58, 'BIEN GARDE !', '#9fe6ff'); sfx('block'); rumbleHero(o, 0.4, 120);
+  } else if (f.t === 86 && d <= 38 && o.state !== 'down' && o.state !== 'folie') {
+    rumbleHero(o, 0.8, 250);
+    o.hp = Math.max(0, o.hp - 12 * k); f.score += 12 * k; f.landed++;
+    o.state = 'hurt'; o.t = 0; o.atk = null; o.stun = 50; o.vx += dir * 3.5; o.flash = 10;
+    F.hitstop = 10; F.shake = 6; excite = 1;
+    if (f.def.finisher === 'bite') {
+      pop(o.x, GY - 66, 'CROC !', '#ffffff', true); pop(o.x, GY - 50, 'AIE AIE AIE !', '#ff9a8a');
+      sfx('bite'); sparks(o.x - dir * 4, GY - 38, '#ffffff', 10);
+    } else {
+      pop(o.x, GY - 66, 'SLURP !', '#ff9ad0', true); pop(o.x, GY - 50, 'BEURK !', '#b8f08a');
+      sfx('lick'); drool(o, 8);
+    }
+    crowdShout(); crowdShout();
+    if (o.hp <= 0) { knockdown(o, f); return; }
+  }
+  if (f.t >= 104) { f.state = 'idle'; f.t = 0; }
+}
+
+// les manies des adversaires : sieste, balle, frime
+function startQuirk(f) {
+  const q = f.def.quirk;
+  f.quirkT = Math.round(rnd(f.def.quirkEvery[0], f.def.quirkEvery[1]));
+  if (q === 'folie') { startFolie(f); return; } // le frère, lui, pique ses propres crises
+  f.quirk = q; f.state = 'distract'; f.t = 0; f.atk = null;
+  if (q === 'nap') { f.distractDur = 130; pop(f.x, GY - 60, 'PETITE SIESTE...', '#b8d8ff'); sfx('snore'); }
+  else if (q === 'ball') {
+    f.distractDur = 170;
+    const left = Math.random() < 0.5;
+    F.ball = { x: left ? 14 : 242, y: 30, vx: left ? 1.5 : -1.5, vy: -0.5 };
+    pop(f.x, GY - 60, 'UNE BALLE !!', '#d8f06a'); sfx('bark', 2); crowdShout();
+  } else { f.distractDur = 80; pop(f.x, GY - 60, 'ADMIREZ CES MUSCLES', '#ffd84a'); }
+}
+function tickBall() {
+  const b = F.ball; if (!b) return;
+  b.vy += 0.15; b.x += b.vx; b.y += b.vy;
+  if (b.y >= GY - 3) { b.y = GY - 3; b.vy = Math.abs(b.vy) < 1.2 ? -2.4 : -b.vy * 0.72; }
+  if (b.x < 6 || b.x > 250) F.ball = null;
+}
+function drawBall() {
+  const b = F && F.ball; if (!b) return;
+  G.fillStyle = 'rgba(10,6,20,.3)'; G.fillRect(Math.round(b.x) - 2, GY - 1, 4, 1);
+  rect(b.x - 1, b.y - 1, 3, 3, '#cfe04a'); rect(b.x - 1, b.y, 3, 1, '#f4f8d8'); rect(b.x - 1, b.y - 1, 1, 1, '#e8f27a');
+}
+
+function tickFighter(f, o) {
+  f.anim++; f.t++;
+  if (f.counter > 0) f.counter--;
+  if (f.duckCd > 0) f.duckCd--;
+  if (f.flash > 0) f.flash--;
+  if (f.puffT > 0) f.puffT--;
+  if (f.state !== 'attack' && f.state !== 'down' && f.state !== 'hurt') f.sta = Math.min(100, f.sta + (f.state === 'block' ? 0.1 : 0.3));
+  if (f.state === 'attack') {
+    const T = atkTiming(f);
+    if (f.t === T.s) { f.vx += f.dir * 0.7; sfx('swing', ATK[f.atk].pow); }
+    if (o && f.t >= T.s && f.t < T.s + T.a && !f.hit) tryHit(f, o);
+    if (f.state === 'attack' && f.t >= T.s + T.a + T.r) { f.state = 'idle'; f.t = 0; f.atk = null; }
+  } else if (f.state === 'hurt') {
+    if (f.t >= f.stun) { f.state = 'idle'; f.t = 0; }
+  } else if (f.state === 'duck') {
+    if (f.t >= 22) { f.state = 'idle'; f.t = 0; f.duckCd = 12; }
+  } else if (f.state === 'folie') {
+    tickFolie(f, o);
+  } else if (f.state === 'distract') {
+    if (f.quirk === 'nap') {
+      f.sta = Math.min(100, f.sta + 0.5); f.hp = Math.min(f.maxHp, f.hp + 0.04);
+      if (f.t % 26 === 0) pops.push({ x: f.x - f.dir * 2 + (f.t % 52 ? 3 : 0), y: GY - 46, txt: 'Z', c: '#b8d8ff', life: 40, big: false });
+      if (f.t % 52 === 0) sfx('snore');
+    } else if (f.quirk === 'ball' && F && F.ball) {
+      const dx = F.ball.x - f.x;
+      f.x += Math.sign(dx) * Math.min(Math.abs(dx), 1.7); f.dir = dx >= 0 ? 1 : -1;
+    }
+    if (f.t >= f.distractDur || (f.quirk === 'ball' && F && !F.ball && f.t > 20)) {
+      if (f.quirk === 'nap') pop(f.x, GY - 60, 'HEIN ? QUOI ?', '#ffffff');
+      f.state = 'idle'; f.t = 0;
+    }
+  }
+  f.x += f.vx; f.vx *= 0.78; if (Math.abs(f.vx) < 0.05) f.vx = 0;
+  f.x = clamp(f.x, XMIN, XMAX);
+  f.ghost = f.ghost > f.hp ? Math.max(f.hp, f.ghost - 0.35) : f.hp;
+  if (f.sta < 20 && f.state !== 'down' && Math.random() < 0.04) sweat(f);
+}
+
+// en coop, l'adversaire frappe le frère le plus proche qui se trouve devant lui
+function victim(f, reach) {
+  let found = null, bd = 1e9;
+  for (const h of F.heroes) {
+    if (h.state === 'down') continue;
+    const dx = h.x - f.x, d = Math.abs(dx);
+    if (d > reach || dx * f.dir < -4) continue;
+    if (d < bd) { bd = d; found = h; }
+  }
+  return found;
+}
+
+function tryHit(f, o) {
+  const A = ATK[f.atk];
+  if (F && F.coop && !f.isP) { o = victim(f, A.reach); if (!o) return; }
+  if (Math.abs(o.x - f.x) > A.reach || o.state === 'down') return;
+  f.hit = true;
+  const hx = f.x + f.dir * (Math.abs(o.x - f.x) - 8), hy = GY - (f.atk === 'upper' ? 42 : 36);
+  if (o.state === 'folie') { pop(o.x, GY - 56, 'TROP RAPIDE !', '#ff9ad0'); return; }
+  if (o.state === 'duck' && o.t >= 1 && o.t <= 17 && f.atk !== 'upper') {
+    o.counter = 45; o.dodges++; addFolie(o, 18);
+    pop(o.x, GY - 56, o.isP ? 'WOUF ! ESQUIVE !' : 'ESQUIVE !', '#9fe6ff'); sfx('dodge');
+    if (o.isP) sfx('bark');
+    return;
+  }
+  let dmg = A.dmg * f.def.stats.power * (f.tired ? 0.55 : 1), crit = false, word = null;
+  // en coop, frapper l'adversaire dans le dos fait plus mal et passe sa garde
+  const behind = F && F.coop && f.isP && o.dir !== (Math.sign(f.x - o.x) || 1);
+  if (o.state === 'distract') { dmg *= 1.3; word = o.quirk === 'nap' ? 'REVEIL BRUTAL !' : 'HEIN ?!'; }
+  if (behind) { dmg *= 1.3; word = word || 'DANS LE DOS !'; }
+  if (o.state === 'duck' && f.atk === 'upper') { dmg *= 1.5; crit = true; word = 'EN PLEIN MENTON !'; }
+  if (f.counter > 0) { dmg *= 2; crit = true; f.counter = 0; f.counters++; word = 'CONTRE !'; }
+  if (o.state === 'block' && !behind) {
+    const through = f.atk === 'upper';
+    o.sta -= A.dmg * 1.5;
+    if (o.sta <= 0) {
+      o.sta = 0; pop(o.x, GY - 56, 'GARDE BRISEE !', '#ff9a6a');
+      hurt(o, f, A, dmg * 0.6, true, null, 38, hx, hy); return;
+    }
+    if (!through) {
+      o.hp = Math.max(1, o.hp - dmg * 0.15); f.score += dmg * 0.15;
+      o.vx += f.dir * A.push * 0.5; f.vx -= f.dir * 0.4;
+      sfx('block'); sparks(hx, hy - 3, '#c9d6e8', 4); rumbleHero(o, 0.15, 60);
+      return;
+    }
+    dmg *= 0.5; word = word || 'GARDE PERCEE !';
+  }
+  hurt(o, f, A, dmg, crit, word, 0, hx, hy);
+}
+
+function hurt(o, f, A, dmg, crit, word, stunOverride, hx, hy) {
+  o.hp = Math.max(0, o.hp - dmg); f.score += dmg; f.landed++;
+  o.state = 'hurt'; o.t = 0; o.atk = null; o.flash = 8;
+  o.stun = stunOverride || Math.round(A.stun * (crit ? 1.4 : 1));
+  o.vx += f.dir * A.push * (crit ? 1.6 : 1);
+  F.hitstop = crit ? 9 : (f.atk === 'jab' ? 2 : 5);
+  F.shake = Math.max(F.shake, crit ? 5 : A.pow * 3);
+  sparks(hx, hy, crit ? '#ffd84a' : '#ffe9a8', crit ? 14 : 7);
+  sfx('hit', crit ? 1.25 : A.pow);
+  rumbleHero(o, crit ? 0.9 : 0.3 + A.pow * 0.3, crit ? 220 : 110);
+  if (word) pop(o.x, GY - 58, word, '#ffd84a');
+  else if (f.atk === 'hook') pop(hx, hy - 10, 'BAM!', '#ffffff');
+  else if (f.atk === 'upper') pop(hx, hy - 10, 'POW!', '#ffffff');
+  excite = Math.min(1, excite + (crit ? 0.5 : 0.12 * A.pow));
+  if (Math.random() < (o.def.drooly || 0.5) * (f.atk === 'jab' ? 0.5 : 1)) drool(o, crit ? 6 : 3);
+  if (crit) crowdShout();
+  addFolie(f, crit ? 14 : f.atk === 'jab' ? 5 : 8); addFolie(o, 4);
+  if (f.isP) { F.lastHitter = f; if (crit) cornerCheer('ALLEZ FREROT !', 'win'); }
+  else f.ai.timer = Math.min(f.ai.timer, Math.round(rnd(8, 16)));
+  if (o.hp <= 0) knockdown(o, f);
+}
+
+function knockdown(o, f) {
+  o.kd++; o.state = 'down'; o.t = 0; o.vx = f.dir * 2.5; o.atk = null;
+  F.hitstop = 26; F.shake = 9; F.white = 5; F.ball = null;
+  excite = 1; dust(o.x); drool(o, 6);
+  sfx('down'); sfx('crowd'); sfx('whimper'); rumbleHero(o, 1, 450);
+  for (let i = 0; i < 4; i++) crowdShout();
+  // en coop, un frère au tapis se relève tout seul (ou avec l'aide de l'autre) pendant que le combat continue
+  if (F.coop && o.isP) {
+    o.mash = 0; o.downT = 0; o.out = o.kd >= 3;
+    pop(W / 2, 40, o.out ? o.def.name + ' EST K.O. !' : o.def.name + ' AU TAPIS !', '#ffffff', true);
+    if (F.heroes.every(h => h.state === 'down')) endKO([F.e]);
+    return;
+  }
+  for (const h of F.all) if (h !== o && (h.state === 'attack' || h.state === 'folie')) { h.state = 'idle'; h.t = 0; h.atk = null; }
+  F.phase = 'count'; F.count = 0; F.countT = 0; F.downF = o; F.mash = 0;
+  o.upAt = o.isP || o.kd >= 3 ? 99 : Math.floor(rnd(3, 6) + o.kd * 1.5);
+  if (o.isP) cornerCheer('RELEVE-TOI FREROT !', 'block'); else cornerCheer('OUAIIIS !', 'win');
+  pop(W / 2, 40, o.kd >= 3 ? 'TROISIEME CHUTE !' : 'AU TAPIS !', '#ffffff', true);
+}
+
+function getUp(o) {
+  o.state = 'idle'; o.t = 0;
+  o.hp = Math.round(o.maxHp * (o.kd === 1 ? 0.45 : 0.28)); o.ghost = o.hp;
+  o.sta = Math.max(o.sta, 55);
+  F.phase = 'ready'; F.pt = 60; F.bell = false; F.downF = null;
+  sfx('crowd');
+}
+
+// coop : le frère au tapis martèle ses touches ; si l'autre vient à côté de lui, il l'aide à se relever
+function tickHeroDown(h) {
+  h.anim++; h.downT++;
+  h.x = clamp(h.x + h.vx, XMIN, XMAX); h.vx *= 0.85;
+  if (h.out) return;
+  if (MASH.some(a => hPressed(h, a))) h.mash += Math.max(3.5, 8 - h.kd * 1.8);
+  const bro = F.heroes.find(b => b !== h && b.state !== 'down');
+  if (bro && Math.abs(bro.x - h.x) < 26) {
+    h.mash += 0.7;
+    if (h.downT % 60 === 0) pop(bro.x, GY - 58, 'ALLEZ FREROT !', '#9fe6ff');
+  }
+  h.mash = Math.max(0, h.mash - 0.22);
+  if (h.mash >= 100 && h.downT > 45) {
+    h.state = 'idle'; h.t = 0; h.mash = 0;
+    h.hp = Math.round(h.maxHp * (h.kd === 1 ? 0.45 : 0.28)); h.ghost = h.hp; h.sta = Math.max(h.sta, 55);
+    pop(h.x, GY - 60, 'DEBOUT !', '#ffd84a'); sfx('bark', 2); excite = Math.min(1, excite + 0.4);
+  }
+}
+
+// en coop, l'adversaire choisit sa cible : souvent celui qui vient de le frapper, sinon le plus proche
+function pickTarget() {
+  const alive = F.heroes.filter(h => h.state !== 'down');
+  if (!alive.length) return null;
+  if (alive.length === 1) return (F.target = alive[0]);
+  if (!alive.includes(F.target) || --F.retarget <= 0) {
+    const e = F.e;
+    const near = alive.reduce((a, b) => Math.abs(a.x - e.x) <= Math.abs(b.x - e.x) ? a : b);
+    F.target = F.lastHitter && alive.includes(F.lastHitter) && Math.random() < 0.6 ? F.lastHitter : near;
+    F.retarget = Math.round(rnd(110, 220));
+  }
+  return F.target;
+}
+
+// le frère dans le coin du ring (solo)
+function cornerCheer(txt, state) {
+  const c = F && F.corner; if (!c) return;
+  c.state = state; c.t = 0;
+  if (c.cheerT > 0) return;
+  c.cheerT = 90;
+  pops.push({ x: clamp(40, textW(txt) / 2 + 2, W), y: 98, txt, c: '#9fe6ff', life: 50, big: false });
+  if (state === 'win') sfx('bark');
+}
+function tickCorner() {
+  const c = F.corner; if (!c) return;
+  c.anim++; c.t++; if (c.cheerT > 0) c.cheerT--;
+  if (F.phase === 'fight' && c.state !== 'idle' && c.t > 50) { c.state = 'idle'; c.t = 0; }
+}
+
+function separate(a, b) {
+  const dx = b.x - a.x;
+  if (Math.abs(dx) >= MIN_GAP) return;
+  const s = dx >= 0 ? 1 : -1, push = (MIN_GAP - Math.abs(dx)) / 2;
+  a.x = clamp(a.x - s * push, XMIN, XMAX); b.x = clamp(b.x + s * push, XMIN, XMAX);
+  if (Math.abs(b.x - a.x) < MIN_GAP) {
+    if (a.x <= XMIN || a.x >= XMAX) b.x = a.x + s * MIN_GAP; else a.x = b.x - s * MIN_GAP;
+  }
+}
+
+function playerControl(p) {
+  for (const k of ['jab', 'hook', 'upper']) if (hPressed(p, k)) p.buffer = { k, life: 8 };
+  const free = p.state === 'idle' || p.state === 'walk' || p.state === 'block';
+  if (hPressed(p, 'folie') && free) {
+    if (p.folie >= 100) { startFolie(p); return; }
+    if (p.puffT <= 0) { pop(p.x, GY - 60, 'JAUGE PAS PLEINE', '#c9a6d8'); p.puffT = 40; }
+  }
+  if (p.buffer) {
+    if (free) { startAttack(p, p.buffer.k); p.buffer = null; return; }
+    if (--p.buffer.life <= 0) p.buffer = null;
+  }
+  if (!free) return;
+  if (hPressed(p, 'duck') && p.duckCd === 0) { doDuck(p); return; }
+  if (hHeld(p, 'block')) { if (p.state !== 'block') { p.state = 'block'; p.t = 0; } }
+  else if (p.state === 'block') { p.state = 'idle'; p.t = 0; }
+  const mv = (hHeld(p, 'right') ? 1 : 0) - (hHeld(p, 'left') ? 1 : 0);
+  const sp = p.def.stats.speed * (p.state === 'block' ? 0.35 : 1);
+  p.x = clamp(p.x + mv * sp, XMIN, XMAX);
+  if (p.state !== 'block') { const ns = mv ? 'walk' : 'idle'; if (ns !== p.state) { p.state = ns; p.t = 0; } }
+}
+
+function aiControl(f, p) {
+  const A = f.def.ai, d = Math.abs(p.x - f.x);
+  const free = f.state === 'idle' || f.state === 'walk' || f.state === 'block';
+  // réagir à un coup qui part
+  if (p.state === 'attack' && p.t === 1 && free && !f.ai.react && d < ATK[p.atk].reach + 10) {
+    const r = Math.random();
+    if (r < A.duck && f.duckCd === 0 && (p.atk !== 'upper' || Math.random() < 0.3)) f.ai.react = { type: 'duck', at: A.react };
+    else if (r < A.duck + A.block) f.ai.react = { type: 'block', at: A.react };
+  }
+  if (f.ai.react) {
+    if (--f.ai.react.at <= 0) {
+      if (free) {
+        if (f.ai.react.type === 'duck') doDuck(f);
+        else { f.state = 'block'; f.t = 0; f.ai.blockHold = Math.round(rnd(16, 32)); }
+      }
+      f.ai.react = null;
+    }
+  }
+  if (f.state === 'block') {
+    if (--f.ai.blockHold <= 0) { f.state = 'idle'; f.t = 0; }
+    return;
+  }
+  if (!(f.state === 'idle' || f.state === 'walk')) return;
+  if (f.def.quirk && --f.quirkT <= 0 && !f.ai.react && d > 30 && p.state !== 'folie') { startQuirk(f); return; }
+  // fenêtre de contre : frapper tout de suite
+  if (f.counter > 0 && d <= ATK.hook.reach) { startAttack(f, d <= ATK.upper.reach ? 'upper' : 'hook'); return; }
+  // le dobermann punit les coups ratés
+  if (f.def.counter && p.state === 'attack' && !p.hit && p.t > atkTiming(p).s + 2 && d <= ATK.hook.reach && Math.random() < 0.12) { startAttack(f, 'hook'); return; }
+
+  // déplacement
+  let want = 26 + (1 - A.aggr) * 16;
+  if (f.sta < 25 || f.hp < f.maxHp * 0.2) want = 50;
+  const toward = Math.sign(p.x - f.x) || 1;
+  let mv = 0;
+  if (d > want + 3) mv = toward; else if (d < want - 3) mv = -toward;
+  if (f.ai.step > 0) { f.ai.step--; mv = f.ai.stepDir; }
+  else if (Math.random() < 0.012) { f.ai.step = Math.round(rnd(8, 20)); f.ai.stepDir = Math.random() < 0.5 ? -1 : 1; }
+  f.x = clamp(f.x + mv * f.def.stats.speed * 0.85, XMIN, XMAX);
+  const ns = mv ? 'walk' : 'idle'; if (ns !== f.state) { f.state = ns; f.t = 0; }
+
+  // décision
+  if (--f.ai.timer > 0) return;
+  f.ai.timer = Math.round(A.think * rnd(0.6, 1.4));
+  if (d > ATK.jab.reach || Math.random() > A.aggr + 0.25) return;
+  const w = { ...A.w };
+  if (d > ATK.hook.reach) { w.hook = 0; w.upper = 0; } else if (d > ATK.upper.reach) w.upper = 0;
+  if (p.state === 'block') w.upper *= 3;
+  if (p.state === 'duck' && d <= ATK.upper.reach) { w.jab = 0; w.hook = 0; w.upper = 1; }
+  const tot = w.jab + w.hook + w.upper;
+  if (tot <= 0) return;
+  let r = Math.random() * tot, pick = 'jab';
+  for (const k of ['jab', 'hook', 'upper']) { r -= w[k]; if (r <= 0) { pick = k; break; } }
+  if (f.sta >= ATK[pick].sta * 0.6) startAttack(f, pick);
+  else f.ai.step = 20, f.ai.stepDir = -toward;
+}
+
+function walkTo(f, x, other) {
+  const dx = x - f.x;
+  f.dir = other.x >= f.x ? 1 : -1;
+  if (Math.abs(dx) > 1) { f.x += Math.sign(dx) * 0.9; if (f.state !== 'walk') { f.state = 'walk'; f.t = 0; } }
+  else if (f.state !== 'idle') { f.state = 'idle'; f.t = 0; }
+}
+
+// victoire : les frères piquent une crise de zoomies autour du ring, les autres frîment
+function celebrate(w) {
+  if (w.state === 'down') { if (w.out) return; w.hp = Math.max(w.hp, 1); }
+  w.t = 0; w.atk = null;
+  if (w.isP || w.def.folieName) { w.state = 'zoom'; w.dir = (w.x < W / 2 ? 1 : -1) * (w.slot === 1 ? -1 : 1); sfx('bark', 3); }
+  else w.state = 'win';
+}
+function tickCelebrate(w, t) {
+  w.anim++; w.t++;
+  if (w.state === 'zoom') {
+    w.x += w.dir * (2.6 + (w.slot || 0) * 0.4);
+    if (w.x <= XMIN + 4 || w.x >= XMAX - 4) { w.x = clamp(w.x, XMIN + 4, XMAX - 4); w.dir *= -1; dust(w.x); }
+    if (t % 4 === 0) parts.push({ x: w.x - w.dir * 6, y: GY - 1, vx: -w.dir * 0.4, vy: -0.3, life: 14, c: '#9aa2b1', g: 0 });
+    if (t > 150) { w.state = 'win'; w.t = 0; }
+  }
+  if (w.isP && t % 9 === 0) heart(w.x + rnd(-8, 8), GY - 50);
+  if (t % 20 === 0) crowdShout();
+}
+function endKO(winners) {
+  F.phase = 'ko'; F.pt = 0; F.winners = winners;
+  for (const w of winners) celebrate(w);
+  sfx('bell', 3); sfx('crowd'); excite = 1;
+  if (F.corner) { F.corner.state = winners[0].isP ? 'win' : 'block'; F.corner.t = 0; }
+}
+
+const place = (f, x, dir) => { if (!f.out) { f.x = x; f.dir = dir; } };
+function resetRound() {
+  F.ball = null;
+  for (const f of F.all) {
+    if (f.out) continue;
+    f.state = 'idle'; f.t = 0; f.atk = null; f.vx = 0; f.counter = 0; f.buffer = null; f.mash = 0;
+    f.hp = Math.max(1, Math.round(f.hp + (f.maxHp - f.hp) * 0.3)); f.ghost = f.hp; f.sta = 100;
+  }
+  if (F.coop) { place(F.heroes[0], 60, 1); place(F.heroes[1], 196, -1); place(F.e, 128, -1); }
+  else { place(F.heroes[0], 90, 1); place(F.e, 166, -1); }
+}
+
+function finish(win, how) {
+  const hs = F.heroes, e = F.e, sum = k => hs.reduce((a, h) => a + h[k], 0);
+  const stats = f => ({ name: f.def.name, landed: f.landed, thrown: f.thrown, dodges: f.dodges, counters: f.counters, folies: f.folies, kd: f.kd });
+  result = { win, how, idx: F.idx, final: F.final, versus: F.versus,
+             landed: sum('landed'), thrown: sum('thrown'), dodges: sum('dodges'), counters: sum('counters'),
+             folies: sum('folies'), kdGiven: e.kd, kdTaken: sum('kd'), ps: Math.round(heroPts()), es: Math.round(rivalPts()),
+             heroes: F.versus ? [] : heroDefs().map((d, i) => makeF(d, 0, i === 1 ? -1 : 1, true)),
+             duel: F.versus ? [stats(hs[0]), stats(e)] : null };
+  // en duel il y a toujours un vainqueur dans la famille : le jeu est terminé
+  if ((win || F.versus) && F.idx + 1 > best) { best = F.idx + 1; saveBest(best); }
+  scene = 'result'; st = 0;
+  sfx(win || F.versus ? 'win' : 'lose');
+}
+
+function updateFight() {
+  const e = F.e, hs = F.heroes;
+  if (pressed.has('pause') || (F.paused && (pressed.has('confirm') || pressed.has('tap')))) { F.paused = !F.paused; sfx('select'); }
+  if (F.paused) { if (pressed.has('back')) { scene = 'title'; st = 0; } return; }
+  if (F.white > 0) F.white--;
+  F.shake *= 0.85; if (F.shake < 0.3) F.shake = 0;
+  excite *= 0.985;
+  tickCorner();
+  if (F.hitstop > 0) { F.hitstop--; return; }
+
+  switch (F.phase) {
+    case 'ready':
+      F.pt++;
+      if (F.pt === 1 && F.bell) sfx('bell', 1);
+      for (const f of F.all) {
+        if (f.state === 'down') { if (F.coop && f.isP) tickHeroDown(f); else f.anim++; continue; }
+        tickFighter(f, null);
+        if (f.state === 'walk') { f.state = 'idle'; f.t = 0; }
+      }
+      if (F.pt >= 95) F.phase = 'fight';
+      break;
+    case 'fight': {
+      const target = pickTarget();
+      for (const h of hs) if (h.state !== 'down') playerControl(h);
+      if (F.versus) { if (e.state !== 'down') playerControl(e); }
+      else if (target) aiControl(e, target);
+      for (const h of hs) {
+        if (F.phase !== 'fight') break;
+        if (h.state === 'down') tickHeroDown(h); else tickFighter(h, e);
+      }
+      if (F.phase === 'fight') tickFighter(e, target || hs[0]);
+      for (const h of hs) if (h.state !== 'down') separate(h, e);
+      tickBall();
+      for (const h of hs) if (h.state !== 'attack' && h.state !== 'down') h.dir = e.x >= h.x ? 1 : -1;
+      if (target && e.state !== 'attack' && e.state !== 'distract' && e.state !== 'down') e.dir = target.x >= e.x ? 1 : -1;
+      if (F.phase === 'fight' && --F.time <= 0) {
+        F.time = 0; F.phase = 'roundEnd'; F.pt = 0; F.ball = null; sfx('bell', 3);
+        for (const f of F.all) if (f.state !== 'down') { f.state = 'idle'; f.t = 0; f.atk = null; }
+      }
+      break;
+    }
+    case 'count': {
+      const down = F.downF;
+      for (const f of F.all) {
+        if (f === down) continue;
+        if (f.state === 'down') { if (F.coop && f.isP) tickHeroDown(f); else f.anim++; continue; }
+        const off = (f.slot || 0) * 22; // deux frères = deux places différentes dans le coin
+        walkTo(f, f.x < down.x ? 50 + off : 206 - off, down); tickFighter(f, null);
+      }
+      down.anim++;
+      down.x = clamp(down.x + down.vx, XMIN, XMAX); down.vx *= 0.85;
+      F.countT++;
+      const every = down.kd >= 3 ? 26 : 48;
+      if (F.countT > 30 && (F.countT - 30) % every === 0) {
+        F.count++; sfx('tick');
+        if (F.count >= 10) { endKO(down === e ? hs.filter(h => !h.out) : [e]); break; }
+        if (!down.isP && F.count >= down.upAt) { getUp(down); break; }
+      }
+      if (down.isP && down.kd < 3) {
+        // en duel, seules les touches du joueur au tapis comptent (pas d'aide de l'adversaire !)
+        const helped = !F.versus && (pressed.has('tap') || pressed.has('confirm'));
+        if (MASH.some(a => hPressed(down, a)) || helped) F.mash += Math.max(3.5, 8 - down.kd * 1.8);
+        F.mash = Math.max(0, F.mash - 0.22);
+        if (F.mash >= 100 && F.count >= 1) getUp(down);
+      }
+      break;
+    }
+    case 'ko':
+      F.pt++;
+      for (const f of F.all) { if (F.winners.includes(f)) tickCelebrate(f, F.pt); else f.anim++; }
+      if (F.winners[0].isP && F.pt % 6 === 0) confetti();
+      if (F.pt >= 220) finish(F.winners[0] !== e, 'KO');
+      break;
+    case 'roundEnd':
+      F.pt++;
+      for (const f of F.all) { if (f.state === 'down') f.anim++; else tickFighter(f, null); }
+      if (F.pt >= 170) {
+        if (F.round < 3) { F.round++; F.time = 60 * 60; resetRound(); F.phase = 'ready'; F.pt = 0; F.bell = true; }
+        else { F.phase = 'decision'; F.pt = 0; F.decisionWin = heroPts() > rivalPts(); }
+      }
+      break;
+    case 'decision':
+      F.pt++;
+      if (F.pt === 90) {
+        F.winners = F.decisionWin ? hs.filter(h => !h.out) : [e];
+        for (const w of F.winners) celebrate(w);
+        if (F.corner) { F.corner.state = F.decisionWin ? 'win' : 'block'; F.corner.t = 0; }
+        sfx('crowd'); excite = 1;
+      }
+      if (F.pt > 90) for (const f of F.all) { if (F.winners.includes(f)) tickCelebrate(f, F.pt - 90); else f.anim++; }
+      if (F.pt >= 220) finish(F.decisionWin, 'POINTS');
+      break;
+  }
+}
+
+// ---------- HUD ----------
+function bar(x, y, w, h, v, max, col, ghost, rtl) {
+  rect(x - 1, y - 1, w + 2, h + 2, '#0b0810'); rect(x, y, w, h, '#3a2f4a');
+  const gw = Math.round(w * clamp(ghost / max, 0, 1)), fw = Math.round(w * clamp(v / max, 0, 1));
+  if (rtl) { rect(x + w - gw, y, gw, h, '#f4e6d0'); rect(x + w - fw, y, fw, h, col); }
+  else { rect(x, y, gw, h, '#f4e6d0'); rect(x, y, fw, h, col); }
+  rect(x, y, w, 1, 'rgba(255,255,255,.18)');
+}
+function hpCol(f, t) { return f.hp < f.maxHp * 0.25 && (t >> 3) % 2 ? '#ff5a4a' : '#f0b43c'; }
+// les bouts arrondis d'un os autour de la barre de vie
+function boneEnds(x, y, w, h) {
+  const ends = [];
+  for (const bx of [x - 4, x + w + 1]) for (const by of [y - 2, y + h - 1]) ends.push([bx, by]);
+  for (const [bx, by] of ends) rect(bx - 1, by - 1, 5, 5, '#0b0810');
+  for (const [bx, by] of ends) { rect(bx, by, 3, 3, '#efe2c8'); rect(bx, by, 1, 1, '#ffffff'); }
+}
+// bloc de jauges d'un frère : à gauche (J1) ou à droite (J2, en coop)
+function heroBlock(h, right, t) {
+  const al = right ? 'r' : 'l', nx = right ? 250 : 6;
+  text(h.def.name, nx, 2, '#ffffff', 1, al, '#0b0810');
+  boneEnds(right ? 158 : 8, 10, 90, 5);
+  bar(right ? 158 : 8, 10, 90, 5, h.hp, h.maxHp, hpCol(h, t), h.ghost, right);
+  bar(right ? 190 : 6, 19, 60, 2, h.sta, 100, '#5fc4e8', h.sta, right);
+  const full = h.folie >= 100;
+  bar(right ? 190 : 6, 24, 60, 2, h.folie, 100, full && (t >> 2) % 2 ? '#ffffff' : '#ff6bb5', h.folie, right);
+  text('FOLIE', right ? 187 : 69, 23, full ? '#ff6bb5' : '#7a5a86', 1, al);
+  for (let i = 0; i < h.kd; i++) rect(right ? 183 - i * 5 : 70 + i * 5, 18, 3, 3, '#ff5a4a');
+  let y = 31;
+  if (full && F.phase === 'fight' && h.state !== 'folie' && h.state !== 'down') {
+    const key = isTouch() ? 'BOUTON FOLIE' : mode === 'coop' ? (h.slot === 0 ? 'TOUCHE R' : 'TOUCHE I') : 'TOUCHE I';
+    if ((t >> 3) % 2) text('FOLIE PRETE ! ' + key, nx, y, '#ff6bb5', 1, al, '#0b0810');
+    y += 7;
+  }
+  if (h.counter > 0 && (t >> 2) % 2) text('CONTRE PRET !', nx, y, '#ffd84a', 1, al, '#0b0810');
+}
+function drawHud(t) {
+  const e = F.e;
+  rect(0, 0, W, 28, 'rgba(11,8,16,.55)');
+  heroBlock(F.heroes[0], false, t);
+  if (F.coop) {
+    heroBlock(F.heroes[1], true, t);
+    // en coop, la jauge de l'adversaire passe en bas, comme un boss
+    rect(0, 127, W, 17, 'rgba(11,8,16,.88)');
+    text(e.def.name + ', ' + e.def.title, W / 2, 129, '#ffffff', 1, 'c', '#0b0810');
+    boneEnds(68, 137, 120, 4);
+    bar(68, 137, 120, 4, e.hp, e.maxHp, hpCol(e, t), e.ghost, false);
+    for (let i = 0; i < e.kd; i++) rect(196 + i * 5, 137, 3, 3, '#ff5a4a');
+    for (const h of F.heroes) if (h.state === 'down' && F.phase !== 'ko') {
+      if (h.out) text('K.O.', h.x, GY - 22, '#ff9a8a', 1, 'c', '#0b0810');
+      else {
+        if ((t >> 3) % 2) text(isTouch() ? 'TAPE !' : 'MARTELE !', h.x, GY - 30, '#ffd84a', 1, 'c', '#0b0810');
+        bar(Math.round(h.x) - 12, GY - 23, 24, 2, h.mash, 100, '#ffd84a', h.mash, false);
+      }
+    }
+  } else if (F.versus) {
+    heroBlock(e, true, t);
+  } else {
+    text(e.def.name, 250, 2, '#ffffff', 1, 'r', '#0b0810');
+    boneEnds(158, 10, 90, 5);
+    bar(158, 10, 90, 5, e.hp, e.maxHp, hpCol(e, t), e.ghost, true);
+    bar(190, 19, 60, 2, e.sta, 100, '#5fc4e8', e.sta, true);
+    for (let i = 0; i < e.kd; i++) rect(183 - i * 5, 18, 3, 3, '#ff5a4a');
+  }
+  const secs = Math.ceil(F.time / 60);
+  text(String(secs).padStart(2, '0'), W / 2, 3, secs <= 10 && F.phase === 'fight' && (t >> 4) % 2 ? '#ff5a4a' : '#ffffff', 2, 'c', '#0b0810');
+  text('ROUND ' + F.round + '/3', W / 2, 15, '#b8acd0', 1, 'c');
+}
+
+function banner(str, col, sc, y = 54) {
+  text(str, W / 2, y, col, sc, 'c', null, '#0b0810');
+}
+
+function drawFight(t) {
+  const e = F.e;
+  G.save();
+  if (F.shake > 0) G.translate(Math.round(rnd(-F.shake, F.shake)), Math.round(rnd(-F.shake, F.shake) * 0.6));
+  drawArena(t);
+  // ceux au tapis d'abord, celui qui frappe passe devant
+  const rank = f => f.state === 'down' ? 0 : (f.state === 'attack' || f.state === 'folie') ? 2 : 1;
+  const order = [e].concat(F.heroes).sort((a, b) => rank(a) - rank(b));
+  for (const f of order) drawFighter(f, f.x, GY);
+  drawBall();
+  if (F.corner) drawFighter(F.corner, 14, 154);
+  drawParts();
+  G.restore();
+  drawHud(t);
+
+  if (F.phase === 'ready') {
+    if (F.pt < 60) banner('ROUND ' + F.round, '#ffffff', 3);
+    else banner('BOX !', '#ffd84a', 4);
+  } else if (F.phase === 'count') {
+    const down = F.downF;
+    if (F.count > 0) banner(String(F.count), '#ffffff', 6, 34);
+    if (down.isP) {
+      if (down.kd < 3) {
+        text(isTouch() ? 'TAPE SUR LES BOUTONS POUR TE RELEVER !' : 'MARTELE TES TOUCHES POUR TE RELEVER !', W / 2, 72, '#ffd84a', 1, 'c', '#0b0810');
+        bar(78, 80, 100, 4, F.mash, 100, '#ffd84a', F.mash, false);
+      } else text('TROIS CHUTES... ' + down.def.name + ' NE SE RELEVERA PAS', W / 2, 72, '#ff9a8a', 1, 'c', '#0b0810');
+    }
+  } else if (F.phase === 'ko') {
+    banner('K.O. !', F.winners[0].isP ? '#ffd84a' : '#ff5a4a', 6, 36);
+  } else if (F.phase === 'roundEnd') {
+    banner('FIN DU ROUND ' + F.round, '#ffffff', 2, 46);
+    text('POINTS  ' + norm(teamName()) + ' ' + Math.round(heroPts()) + '  -  ' + Math.round(rivalPts()) + ' ' + norm(e.def.name), W / 2, 64, '#d8cfe8', 1, 'c', '#0b0810');
+  } else if (F.phase === 'decision') {
+    banner('DECISION DES JUGES', '#ffffff', 2, 44);
+    const won = F.coop ? 'LES FRERES GAGNENT AUX POINTS' : teamName() + ' GAGNE AUX POINTS';
+    if (F.pt > 90) banner(F.decisionWin ? won : e.def.name + ' GAGNE AUX POINTS', F.decisionWin ? '#ffd84a' : '#ff5a4a', 1, 62);
+  }
+  if (F.white > 0) { G.fillStyle = 'rgba(255,255,255,' + (F.white / 6) + ')'; G.fillRect(0, 0, W, H); }
+  if (F.paused) {
+    G.fillStyle = 'rgba(11,8,16,.7)'; G.fillRect(0, 0, W, H);
+    banner('PAUSE', '#ffffff', 4, 46);
+    text(isTouch() ? 'TOUCHE L\'ECRAN POUR REPRENDRE' : 'P OU ENTREE : REPRENDRE   ECHAP : MENU', W / 2, 76, '#d8cfe8', 1, 'c');
+  }
+}
+
+// ---------- Écrans ----------
+const backPressed = () => pressed.has('back') || pressed.has('cancel');
+// sur l'écran titre, les deux frères s'entraînent face à face
+const demoB = makeF(BUCK, 104, 1, true), demoM = makeF(MALOU, 152, -1, true);
+demoB.home = 104; demoB.homeDir = 1; demoB.key = 'buck';
+demoM.home = 152; demoM.homeDir = -1; demoM.key = 'malou';
+function tickDemo(d, salt) {
+  d.anim++; d.t++;
+  if (d.state === 'attack') { const T = atkTiming(d); if (d.t >= T.s + T.a + T.r) { d.state = 'idle'; d.t = 0; d.atk = null; } }
+  else if (d.state === 'duck') { if (d.t >= 22) { d.state = 'idle'; d.t = 0; } }
+  else if (d.state === 'zoom') {
+    // crise de zoomies sur l'écran titre
+    d.x += d.dir * 2.6;
+    if (d.x < 34 || d.x > W - 34) { d.dir *= -1; dust(d.x); }
+    if (d.t % 4 === 0) parts.push({ x: d.x - d.dir * 6, y: GY - 1, vx: -d.dir * 0.4, vy: -0.3, life: 14, c: '#9aa2b1', g: 0 });
+    if (d.t >= 150) { d.state = 'walk'; d.t = 0; }
+  } else if (d.state === 'walk') {
+    const dx = d.home - d.x;
+    if (Math.abs(dx) < 1.5) { d.x = d.home; d.state = 'idle'; d.t = 0; d.dir = d.homeDir; }
+    else { d.dir = Math.sign(dx); d.x += d.dir; }
+  } else if ((st + salt) % 34 === 0) {
+    const r = Math.random();
+    if (r < 0.1) { d.state = 'zoom'; d.t = 0; sfx('bark', 2); excite = 0.8; }
+    else if (r < 0.25) doDuck(d); else { d.sta = 100; startAttack(d, r < 0.6 ? 'jab' : r < 0.85 ? 'hook' : 'upper'); }
+  }
+  const m = MODES[modeIdx];
+  if (d.state === 'idle' && (st + salt) % 60 === 0 && (m.mode === 'coop' || m.hero === d.key)) heart(d.x + rnd(-6, 6), GY - 52);
+}
+function placeBrothers(bx, mx) {
+  for (const d of [demoB, demoM]) { d.state = 'idle'; d.t = 0; d.atk = null; d.belt = false; }
+  demoB.x = bx; demoB.dir = 1; demoM.x = mx; demoM.dir = -1;
+}
+function updateTitle() {
+  st++; excite *= 0.99;
+  tickDemo(demoB, 0); tickDemo(demoM, 17);
+  const step = (pressed.has('up') || pressed.has('mleft') || pressed.has('tapL')) ? -1
+    : (pressed.has('down') || pressed.has('mright') || pressed.has('tapR')) ? 1 : 0;
+  if (step) { modeIdx = (modeIdx + step + MODES.length) % MODES.length; sfx('select'); }
+  else if (pressed.has('confirm') || pressed.has('tap') || anyPressed('jab')) {
+    const m = MODES[modeIdx];
+    sfx('select');
+    if (m.mode === 'pads') { openPads(); return; }
+    mode = m.mode; heroKey = m.hero;
+    idx = 0; startStory('intro');
+  }
+}
+function drawTitle(t) {
+  drawArena(t);
+  drawFighter(demoB, demoB.x, GY);
+  drawFighter(demoM, demoM.x, GY);
+  drawParts();
+  G.fillStyle = 'rgba(11,8,16,.35)'; G.fillRect(0, 0, W, 54);
+  text('BUCK', W / 2, 8, '#f0b43c', 7, 'c', '#8e1a1a', '#0b0810');
+  text('LE BOXER QUI BOXE, AVEC SON FRERE MALOU', W / 2, 48, '#efe6d6', 1, 'c', '#0b0810');
+  if (best > 0) text('RECORD ' + Math.min(best, FINAL + 1) + '/' + (FINAL + 1), 4, 2, '#ffd84a', 1, 'l', '#0b0810');
+  if (connectedPads().length) text('MANETTE OK', 252, 2, '#9fe6ff', 1, 'r', '#0b0810');
+  rect(0, 127, W, 17, '#1a2450');
+  const lab = MODES[modeIdx].label, lw = textW(lab) / 2;
+  text(lab, W / 2, 130, MODES[modeIdx].mode === 'pads' ? '#9fe6ff' : '#ffffff', 1, 'c', '#0b0810');
+  if ((t >> 4) % 2 === 0) { text('<', W / 2 - lw - 9, 130, '#ffd84a'); text('>', W / 2 + lw + 6, 130, '#ffd84a'); }
+  text(isTouch() ? 'COTES : CHOISIR  -  CENTRE : JOUER' : 'FLECHES : CHOISIR  -  ENTREE : JOUER', W / 2, 137, '#9a8fae', 1, 'c');
+}
+
+// ---------- Histoire ----------
+// 'intro' avant le premier combat, 'final' quand la ceinture est là et qu'il reste deux frères
+let storyKind = 'intro';
+function startStory(kind) {
+  storyKind = kind; scene = 'story'; st = 0;
+  if (kind === 'final') placeBrothers(92, 164); else placeBrothers(114, 142);
+}
+function storyLines() {
+  const gold = '#ffd84a', ink = '#efe6d6';
+  if (storyKind === 'final') return [
+    ['BARON EST AU TAPIS. LA CEINTURE EST LA, AU MILIEU DU RING.', ink],
+    ["MAIS IL N'Y A QU'UNE SEULE CEINTURE...", ink],
+    ['ET DEUX FRERES.', gold],
+    ['BUCK ET MALOU SE REGARDENT. PAS BESOIN DE PARLER.', ink],
+    ['COMBAT FINAL : FRERE CONTRE FRERE !', gold],
+  ];
+  const tonight = mode === 'coop' ? 'CE SOIR, LES DEUX FRERES MONTENT ENSEMBLE SUR LE RING.'
+    : heroKey === 'buck' ? 'CE SOIR, BUCK MONTE SUR LE RING. MALOU EST DANS SON COIN.'
+    : 'CE SOIR, MALOU MONTE SUR LE RING. BUCK EST DANS SON COIN.';
+  return [['BUCK LE BOXER ET MALOU LE MALINOIS SONT FRERES.', ink], ["UN BOXER ET UN MALINOIS ? C'EST UNE LONGUE HISTOIRE.", ink],
+          ['DEPUIS TOUT PETITS, ILS SE BAGARRENT POUR RIRE.', ink], [tonight, gold], ['OBJECTIF : LA CEINTURE DU CHAMPIONNAT CANIN.', ink]];
+}
+const storyLen = () => storyLines().reduce((a, l) => a + l[0].length, 0);
+function updateStory() {
+  st++; demoB.anim++; demoM.anim++;
+  if (storyKind === 'intro' && st % 40 === 0) heart(W / 2 + rnd(-4, 4), GY - 50);
+  if (storyKind === 'final' && st === storyLen() - 30) sfx('bell', 1);
+  if (confirmPressed()) {
+    if (st < storyLen() + 10) st = storyLen() + 10;
+    else { sfx('select'); scene = 'intro'; st = 0; }
+  }
+  if (backPressed()) { scene = 'title'; st = 0; }
+}
+function drawBelt(x, y) {
+  rect(x - 10, y, 20, 3, '#d9a72a'); rect(x - 10, y, 20, 1, '#ffd86b');
+  rect(x - 4, y - 2, 8, 7, '#ffd86b'); rect(x - 3, y - 1, 6, 5, '#e0b040'); rect(x - 1, y, 2, 3, '#fff6b0');
+}
+function drawStory(t) {
+  drawArena(t);
+  G.fillStyle = 'rgba(11,8,16,.78)'; G.fillRect(0, 0, W, H);
+  let left = st, y = 12;
+  for (const [l, col] of storyLines()) {
+    text(l.slice(0, Math.max(0, left)), Math.round(W / 2 - textW(l) / 2), y, col, 1, 'l');
+    left -= l.length; y += 11;
+  }
+  if (storyKind === 'final') {
+    // la ceinture posée au milieu du ring, qui brille entre les deux frères
+    drawBelt(W / 2, GY - 3);
+    if ((t >> 3) % 4 === 0) rect(W / 2 + 2, GY - 6, 1, 1, '#ffffff');
+  }
+  drawFighter(demoB, demoB.x, GY);
+  drawFighter(demoM, demoM.x, GY);
+  drawParts();
+  if (st > storyLen() && (t >> 5) % 2 === 0) text(isTouch() ? 'TOUCHE POUR CONTINUER' : 'ENTREE : C\'EST PARTI !', W / 2, 132, '#ffd84a', 1, 'c', '#0b0810');
+}
+
+// ---------- Présentation de l'adversaire ----------
+function updateIntro() {
+  st++; excite *= 0.99;
+  if (st > 20 && confirmPressed()) { sfx('select'); newFight(idx); scene = 'fight'; }
+  if (backPressed()) { scene = 'title'; st = 0; }
+}
+function drawScaled(f, x, y, sc) {
+  G.save(); G.translate(x, y); G.scale(sc, sc); drawFighter(f, 0, 0); G.restore();
+}
+let introHeroes = [], introKey = '', introE = null;
+function drawIntro(t) {
+  drawArena(t);
+  G.fillStyle = 'rgba(11,8,16,.72)'; G.fillRect(0, 0, W, H);
+  const final = isFinal(idx), versus = final && mode === 'coop', coop = mode === 'coop' && !final;
+  const R = rivalDef(idx);
+  const key = mode + heroKey + final;
+  if (introKey !== key) {
+    introHeroes = (final ? [versus ? BUCK : HEROES[heroKey]] : heroDefs()).map(d => makeF(d, 0, 1, true));
+    introKey = key;
+  }
+  if (!introE || introE.def !== R) introE = makeF(R, 0, -1, !!versus);
+  for (const h of introHeroes) h.anim++;
+  introE.anim++;
+  const slide = Math.max(0, 30 - st) * 3;
+  if (coop) { drawScaled(introHeroes[1], 58 - slide, 132, 2); drawScaled(introHeroes[0], 28 - slide, 132, 2); }
+  else drawScaled(introHeroes[0], 52 - slide, 132, 2);
+  drawScaled(introE, 204 + slide, 132, 2);
+  text(final ? 'COMBAT FINAL' : 'COMBAT ' + (idx + 1) + '/' + (FINAL + 1), W / 2, 6, final ? '#ffd84a' : '#b8acd0', 1, 'c');
+  text('"' + R.quote + '"', W / 2, 16, '#efe6d6', 1, 'c');
+  const tip = versus ? 'DUEL ENTRE JOUEURS : QUE LE MEILLEUR FRERE GAGNE !' : coop ? 'PRENEZ-LE EN SANDWICH ET TAPEZ DANS LE DOS' : R.tip;
+  text('ASTUCE : ' + tip, W / 2, 26, '#9fe6ff', 1, 'c', '#0b0810');
+  if (coop) text('EN COOP, IL A 80% DE VIE EN PLUS', W / 2, 35, '#ff9a8a', 1, 'c', '#0b0810');
+  if (st > 24) text('VS', W / 2, 44, '#d8322f', 4, 'c', null, '#0b0810');
+  const h0 = introHeroes[0].def;
+  const leftLabel = coop ? 'BUCK + MALOU' : versus ? 'BUCK (J1)' : h0.name + ', ' + h0.title;
+  text(leftLabel, coop ? 44 : 52, 136, '#ffffff', 1, 'c', '#0b0810');
+  text(versus ? 'MALOU (J2)' : R.name + ', ' + R.title, 204, 136, '#ffffff', 1, 'c', '#0b0810');
+  // fiche de l'adversaire
+  let y = 74;
+  for (const [lab, v] of [['FORCE', R.bars.force], ['VITESSE', R.bars.vitesse], ['ENDURANCE', R.bars.endurance]]) {
+    text(lab, W / 2 - 2, y, '#9a8fae', 1, 'r');
+    for (let i = 0; i < 3; i++) rect(W / 2 + 3 + i * 7, y, 5, 5, i < v ? '#f0b43c' : '#3a2f4a');
+    y += 9;
+  }
+  if (st > 40 && (t >> 5) % 2 === 0) text(isTouch() ? 'TOUCHE POUR COMBATTRE' : 'ENTREE : COMBATTRE', W / 2, 110, '#ffd84a', 1, 'c', '#0b0810');
+}
+
+// ---------- Résultat ----------
+let champs = [], champLines = [];
+function updateResult() {
+  st++;
+  for (const h of result.heroes) h.anim++;
+  if ((result.win || result.versus) && st % 5 === 0) confetti();
+  if (result.win && st % 14 === 0) heart(rnd(24, 60), 70);
+  if (st < 40) return;
+  if (confirmPressed()) {
+    sfx('select');
+    if (result.versus || (result.win && result.final)) enterChampion();
+    else if (result.win && result.idx === FINAL - 1) { idx = FINAL; startStory('final'); }
+    else if (result.win) { idx = result.idx + 1; scene = 'intro'; st = 0; }
+    else { idx = result.idx; scene = 'intro'; st = 0; }
+  } else if (backPressed()) { scene = 'title'; st = 0; }
+}
+function drawResult(t) {
+  drawArena(t);
+  G.fillStyle = 'rgba(11,8,16,.7)'; G.fillRect(0, 0, W, H);
+  if (result.versus) { drawDuelResult(t); drawParts(); return; }
+  const hs = result.heroes;
+  for (const h of hs) h.state = result.win ? 'win' : 'down';
+  if (hs.length === 2) { drawScaled(hs[0], 30, 128, 2); drawScaled(hs[1], 72, 128, 2); }
+  else drawScaled(hs[0], result.win ? 40 : 52, 128, 2);
+  const x = 160;
+  text(result.win ? 'VICTOIRE !' : 'DEFAITE', x, 12, result.win ? '#f0b43c' : '#ff5a4a', 3, 'c', null, '#0b0810');
+  text(result.how === 'KO' ? 'PAR K.O.' : 'AUX POINTS  ' + result.ps + ' - ' + result.es, x, 34, '#efe6d6', 1, 'c');
+  const acc = result.thrown ? Math.round(result.landed / result.thrown * 100) : 0;
+  const lines = [
+    ['COUPS PORTES', result.landed + '/' + result.thrown],
+    ['PRECISION', acc + '%'],
+    ['ESQUIVES', result.dodges],
+    ['CONTRES', result.counters],
+    ['CRISES DE FOLIE', result.folies],
+    ['CHUTES INFLIGEES', result.kdGiven],
+    ['CHUTES SUBIES', result.kdTaken],
+  ];
+  let y = 50;
+  for (const [a, b] of lines) { text(a, x - 52, y, '#9a8fae', 1, 'l'); text(String(b), x + 52, y, '#ffffff', 1, 'r'); y += 9; }
+  if (st > 40 && (t >> 5) % 2 === 0) {
+    const next = result.final ? 'ENTREE : LA CEINTURE !' : result.idx === FINAL - 1 ? 'ENTREE : LA SUITE...' : 'ENTREE : ADVERSAIRE SUIVANT';
+    const s = result.win ? next : 'ENTREE : REVANCHE    ECHAP : MENU';
+    text(isTouch() ? (result.win ? 'TOUCHE POUR CONTINUER' : 'TOUCHE POUR LA REVANCHE') : s, x, 115, '#ffd84a', 1, 'c', '#0b0810');
+  }
+  drawParts();
+}
+// duel en coop : le vainqueur saute de joie, le perdant est au tapis, et on compare les deux frères
+const duelSprites = [makeF(BUCK, 0, 1, true), makeF(MALOU, 0, -1, true)];
+function drawDuelResult(t) {
+  const [b, m] = result.duel, bWin = result.win;
+  duelSprites[0].state = bWin ? 'win' : 'down'; duelSprites[1].state = bWin ? 'down' : 'win';
+  for (const s of duelSprites) s.anim++;
+  // un frère couché prend plus de place : on le recentre pour qu'il reste dans l'écran
+  drawScaled(duelSprites[0], bWin ? 36 : 66, 128, 2);
+  drawScaled(duelSprites[1], bWin ? 190 : 220, 128, 2);
+  const winner = bWin ? b.name : m.name;
+  text(winner + ' GAGNE !', W / 2, 8, '#f0b43c', 3, 'c', null, '#0b0810');
+  text(result.how === 'KO' ? 'PAR K.O.' : 'AUX POINTS  ' + result.ps + ' - ' + result.es, W / 2, 30, '#efe6d6', 1, 'c');
+  const cx = W / 2, lx = cx - 40, rx = cx + 40;
+  text('BUCK', lx, 42, '#7fb0ff', 1, 'c'); text('MALOU', rx, 42, '#ff8270', 1, 'c');
+  const pct = s => (s.thrown ? Math.round(s.landed / s.thrown * 100) : 0) + '%';
+  const rows = [['COUPS', b.landed, m.landed], ['PRECISION', pct(b), pct(m)], ['ESQUIVES', b.dodges, m.dodges],
+                ['CONTRES', b.counters, m.counters], ['FOLIES', b.folies, m.folies], ['CHUTES', b.kd, m.kd]];
+  let y = 52;
+  for (const [lab, vb, vm] of rows) {
+    text(lab, cx, y, '#9a8fae', 1, 'c');
+    text(String(vb), lx, y, '#ffffff', 1, 'c'); text(String(vm), rx, y, '#ffffff', 1, 'c');
+    y += 9;
+  }
+  if (st > 40 && (t >> 5) % 2 === 0) text(isTouch() ? 'TOUCHE POUR LA CEINTURE' : 'ENTREE : LA CEINTURE !', W / 2, 112, '#ffd84a', 1, 'c', '#0b0810');
+}
+
+// ---------- Fin du jeu ----------
+function enterChampion() {
+  // qui porte la ceinture : le vainqueur du combat final ; son frère est à côté, langue pendante
+  const winDef = result.versus ? (result.win ? BUCK : MALOU) : HEROES[heroKey];
+  const loseDef = winDef === BUCK ? MALOU : BUCK;
+  const w = makeF(winDef, 0, 1, true), l = makeF(loseDef, 0, -1, true);
+  w.state = 'win'; w.belt = true; l.sta = 10;
+  champs = [w, l];
+  champLines = result.versus
+    ? [winDef.name + ' GAGNE LE COMBAT DES FRERES !', loseDef.name + " PORTE LE SAC DE SPORT. C'EST LA REGLE."]
+    : [winDef.name + ' EST CHAMPION DU CHAMPIONNAT CANIN !', loseDef.name + ' EST FIER DE SON FRERE. SIESTE POUR TOUT LE MONDE.'];
+  scene = 'champion'; st = 0;
+}
+function updateChampion() {
+  st++; for (const c of champs) c.anim++;
+  excite = 0.8;
+  if (st % 3 === 0) confetti();
+  if (st % 10 === 0) heart(W / 2 + rnd(-20, 20), 70);
+  if (st % 40 === 0) crowdShout();
+  if (st > 60 && (confirmPressed() || backPressed())) { sfx('select'); scene = 'title'; st = 0; }
+}
+function drawChampion(t) {
+  drawArena(t);
+  drawScaled(champs[0], W / 2 - 26, GY + 4, 2);
+  drawScaled(champs[1], W / 2 + 34, GY + 4, 2);
+  text('CHAMPION !', W / 2, 26, '#f0b43c', 4, 'c', '#8e1a1a', '#0b0810');
+  rect(0, 47, W, 19, 'rgba(11,8,16,.8)');
+  text(champLines[0], W / 2, 50, '#ffffff', 1, 'c', '#0b0810');
+  text(champLines[1], W / 2, 58, '#d8cfe8', 1, 'c', '#0b0810');
+  drawParts();
+  rect(0, 127, W, 17, '#1a2450');
+  if (st > 60 && (t >> 5) % 2 === 0) text(isTouch() ? 'TOUCHE POUR REVENIR AU MENU' : 'ENTREE : MENU', W / 2, 136, '#ffffff', 1, 'c', '#0b0810');
+}
+
+// ---------- Menu des manettes ----------
+const PAD_ACTIONS = [['jab', 'JAB'], ['hook', 'CROCHET'], ['upper', 'UPPERCUT'], ['block', 'GARDE'], ['duck', 'ESQUIVE'], ['folie', 'FOLIE']];
+const BTN_NAMES = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'SELECT', 'START', 'L3', 'R3'];
+const ASSIGN_OPTS = ['auto', 'J1', 'J2', 'OFF'];
+let padSel = 0, padsReturn = 'title', padMsg = '', padMsgT = 0;
+function openPads() {
+  padsReturn = scene; padSel = 0; remapAction = null;
+  if (scene === 'fight' && F) F.paused = true;
+  scene = 'pads';
+}
+function leavePads() { remapAction = null; scene = padsReturn; sfx('select'); }
+function padItems() {
+  return [...connectedPads().slice(0, 3).map(gp => ({ type: 'pad', gp })),
+          ...PAD_ACTIONS.map(([a, l]) => ({ type: 'map', a, l })),
+          { type: 'vib' }, { type: 'reset' }, { type: 'back' }];
+}
+function padName(gp) {
+  const n = norm(gp.id.replace(/\(.*?\)/g, '').replace(/[^A-Za-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim()) || 'MANETTE';
+  return (gp.index + 1) + '. ' + (n.length > 26 ? n.slice(0, 25) + '.' : n);
+}
+function assignLabel(gp) {
+  const a = padAssign[gp.index] || 'auto', s = padSlot[gp.index];
+  if (a === 'auto') return 'AUTO (' + (s === 0 ? 'J1' : s === 1 ? 'J2' : '-') + ')';
+  return a === 'OFF' ? 'AUCUN' : a;
+}
+function activatePadItem(it, dir) {
+  if (it.type === 'pad') {
+    const cur = padAssign[it.gp.index] || 'auto';
+    padAssign[it.gp.index] = ASSIGN_OPTS[(ASSIGN_OPTS.indexOf(cur) + dir + ASSIGN_OPTS.length) % ASSIGN_OPTS.length];
+    sfx('select'); rumblePad(it.gp.index, 0.6, 150);
+  } else if (it.type === 'map') { remapAction = it.a; sfx('select'); }
+  else if (it.type === 'vib') {
+    padCfg.vib = !padCfg.vib; savePadCfg(); sfx('select');
+    if (padCfg.vib) for (const gp of connectedPads()) rumblePad(gp.index, 0.7, 250);
+  } else if (it.type === 'reset') {
+    padCfg.map = { ...DEFAULT_MAP }; padCfg.vib = true; savePadCfg();
+    for (const k in padAssign) delete padAssign[k];
+    padMsg = 'REGLAGES REMIS PAR DEFAUT'; padMsgT = 100; sfx('ready');
+  } else if (it.type === 'back') leavePads();
+}
+function updatePads() {
+  st++; if (padMsgT > 0) padMsgT--;
+  const items = padItems();
+  padSel = clamp(padSel, 0, items.length - 1);
+  if (remapAction) { if (backPressed()) { remapAction = null; sfx('select'); } return; }
+  // toucher une ligne la choisit et l'active
+  if ((pressed.has('tap') || pressed.has('tapL') || pressed.has('tapR')) && lastTapV != null) {
+    const row = itemAtY(items, lastTapV * H);
+    if (row >= 0) { padSel = row; activatePadItem(items[row], pressed.has('tapL') ? -1 : 1); }
+    return;
+  }
+  if (pressed.has('up')) { padSel = (padSel - 1 + items.length) % items.length; sfx('tick'); }
+  if (pressed.has('down')) { padSel = (padSel + 1) % items.length; sfx('tick'); }
+  const it = items[padSel], lr = pressed.has('mleft') ? -1 : pressed.has('mright') ? 1 : 0;
+  if (lr && (it.type === 'pad' || it.type === 'vib')) activatePadItem(it, lr);
+  else if (pressed.has('confirm')) activatePadItem(it, 1);
+  else if (backPressed()) leavePads();
+}
+function padRowsY(items) {
+  const ys = []; let y = connectedPads().length ? 21 : 30;
+  items.forEach((it, i) => { if (i > 0 && it.type !== items[i - 1].type && (it.type === 'map' || it.type === 'vib')) y += 3; ys.push(y); y += 7; });
+  return ys;
+}
+function itemAtY(items, py) { const ys = padRowsY(items); return ys.findIndex(y => py >= y - 2 && py < y + 5); }
+function drawPads(t) {
+  drawArena(t);
+  G.fillStyle = 'rgba(11,8,16,.86)'; G.fillRect(0, 0, W, H);
+  text('MANETTES', W / 2, 4, '#f0b43c', 2, 'c', '#8e1a1a');
+  const items = padItems(), ys = padRowsY(items);
+  if (!connectedPads().length) text('AUCUNE MANETTE : BRANCHE-LA ET APPUIE SUR UN BOUTON', W / 2, 19, '#9a8fae', 1, 'c');
+  items.forEach((it, i) => {
+    const y = ys[i], sel = i === padSel, col = sel ? '#ffffff' : '#9a8fae';
+    if (sel) { rect(14, y - 2, W - 28, 8, 'rgba(240,180,60,.16)'); text('>', 17, y, '#ffd84a'); }
+    let label = '', value = '';
+    switch (it.type) {
+      case 'pad': label = padName(it.gp); value = assignLabel(it.gp); break;
+      case 'map': {
+        label = it.l;
+        const n = padCfg.map[it.a];
+        value = remapAction === it.a ? ((t >> 3) % 2 ? 'APPUIE SUR UN BOUTON...' : '') : (BTN_NAMES[n] || 'BOUTON ' + n);
+        break;
+      }
+      case 'vib': label = 'VIBRATIONS'; value = padCfg.vib ? 'OUI' : 'NON'; break;
+      case 'reset': label = 'TOUT REMETTRE PAR DEFAUT'; break;
+      case 'back': label = 'RETOUR'; break;
+    }
+    text(label, 23, y, col);
+    if (value) {
+      const vc = remapAction === it.a ? '#ff6bb5' : sel ? '#ffd84a' : '#d8cfe8';
+      text((sel && (it.type === 'pad' || it.type === 'vib') ? '< ' + value + ' >' : value), 240, y, vc, 1, 'r');
+    }
+  });
+  // zone de test : chaque action s'allume quand un joueur l'utilise (clavier ou manette)
+  const TEST = [['left', '<'], ['right', '>'], ['block', 'G'], ['duck', 'E'], ['jab', 'J'], ['hook', 'C'], ['upper', 'U'], ['folie', 'F']];
+  const ty = 117;
+  for (let s = 0; s < 2; s++) {
+    const x0 = s === 0 ? 20 : 136;
+    text(s === 0 ? 'J1' : 'J2', x0, ty + 1, s === 0 ? '#7fb0ff' : '#ff8270');
+    TEST.forEach(([a, l], i) => {
+      const on = isHeld(s, a), bx = x0 + 11 + i * 12;
+      rect(bx, ty - 1, 9, 8, on ? (s === 0 ? '#2f6fd0' : '#d8322f') : '#2a2236');
+      text(l, bx + 3, ty + 1, on ? '#ffffff' : '#6a5f80');
+    });
+  }
+  if (padMsgT > 0) text(padMsg, W / 2, 128, '#9fe6ff', 1, 'c');
+  const hint = remapAction ? 'APPUIE SUR LE BOUTON VOULU  -  ECHAP : ANNULER'
+    : isTouch() ? 'TOUCHE UNE LIGNE POUR LA REGLER' : 'HAUT/BAS : CHOISIR  -  A/ENTREE : REGLER  -  B/ECHAP : RETOUR';
+  text(hint, W / 2, 136, '#9a8fae', 1, 'c');
+}
+
+// petite bulle quand une manette est branchée ou débranchée
+let padToast = '', padToastT = 0;
+window.addEventListener('gamepadconnected', e => { padToast = 'MANETTE ' + (e.gamepad.index + 1) + ' BRANCHEE'; padToastT = 150; });
+window.addEventListener('gamepaddisconnected', e => {
+  padToast = 'MANETTE ' + (e.gamepad.index + 1) + ' DEBRANCHEE'; padToastT = 150;
+  delete padAssign[e.gamepad.index];
+  if (scene === 'fight' && F && !F.paused) F.paused = true;
+});
+function drawToast() {
+  if (padToastT <= 0) return;
+  padToastT--;
+  const w = textW(padToast) + 10;
+  rect(W / 2 - w / 2, 100, w, 11, 'rgba(11,8,16,.9)'); rect(W / 2 - w / 2, 100, w, 1, '#9fe6ff');
+  text(padToast, W / 2, 103, '#9fe6ff', 1, 'c');
+}
+
+// ---------- Boucle ----------
+let frame = 0;
+function update() {
+  frame++;
+  pollPads();
+  switch (scene) {
+    case 'title': updateTitle(); break;
+    case 'story': updateStory(); break;
+    case 'intro': updateIntro(); break;
+    case 'fight': updateFight(); break;
+    case 'result': updateResult(); break;
+    case 'champion': updateChampion(); break;
+    case 'pads': updatePads(); break;
+  }
+  if (!(scene === 'fight' && F.paused)) tickParts();
+  pressed.clear(); inp[0].pressed.clear(); inp[1].pressed.clear();
+}
+function draw() {
+  G = ctx;
+  switch (scene) {
+    case 'title': drawTitle(frame); break;
+    case 'story': drawStory(frame); break;
+    case 'intro': drawIntro(frame); break;
+    case 'fight': drawFight(frame); break;
+    case 'result': drawResult(frame); break;
+    case 'champion': drawChampion(frame); break;
+    case 'pads': drawPads(frame); break;
+  }
+  drawToast();
+}
+let last = performance.now(), acc = 0;
+const STEP = 1000 / 60;
+function loop(now) {
+  acc += Math.min(100, now - last); last = now;
+  while (acc >= STEP) { update(); acc -= STEP; }
+  draw();
+  requestAnimationFrame(loop);
+}
+
+// ---------- Mise à l'échelle ----------
+const keysEl = document.getElementById('keys');
+function fit() {
+  const below = (isTouch() ? padEl.offsetHeight : keysEl.offsetHeight) + 110;
+  const aw = Math.max(200, window.innerWidth - 32), ah = Math.max(144, window.innerHeight - below);
+  let s = Math.min(aw / W, ah / H);
+  if (s >= 2) s = Math.floor(s);
+  cv.style.width = Math.floor(W * s) + 'px';
+  cv.style.height = Math.floor(H * s) + 'px';
+}
+window.addEventListener('resize', fit);
+fit();
+cv.focus();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

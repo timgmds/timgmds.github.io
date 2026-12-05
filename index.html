@@ -809,6 +809,32 @@
       stack: ["TypeScript", "Phaser", "Vite"],
       proof: { fr: "Types vérifiés à chaque build", en: "Types checked on every build" },
       links: [{ fr: "Jouer dans le navigateur", en: "Play in the browser", href: "projets/dernier-feu/index.html", primary: true }] },
+    { id: "buck", type: "game", ctx: "personal", year: 2026,
+      name: { fr: "Buck Boxing Club", en: "Buck Boxing Club" },
+      tag: { fr: "Personnel", en: "Personal" },
+      short: { fr: "Jeu d'arcade de boxe en pixel art : Buck le boxer et son frère Malou le malinois, en solo ou à deux en coopération.", en: "A pixel-art arcade boxing game: Buck the boxer and his brother Malou the Malinois, solo or two-player co-op." },
+      long: { fr: "Tout tient dans un seul fichier HTML, sans bibliothèque : sprites dessinés en Canvas, sons synthétisés avec Web Audio, manettes reconnues.", en: "Everything fits in a single HTML file with no library: Canvas-drawn sprites, sounds synthesised with Web Audio, gamepad support." },
+      did: { fr: ["Combat en rounds : jab, crochet, uppercut, garde, esquive, contre et coups de folie ; victoire par KO ou aux points.", "Coopération à deux sur un clavier ou à la manette, réglages des manettes et progression sauvegardés."], en: ["Round-based fights: jab, hook, uppercut, guard, dodge, counter and frenzy moves; win by KO or on points.", "Two-player co-op on one keyboard or with gamepads, controller settings and progress saved."] },
+      stack: ["JavaScript", "Canvas", "Web Audio", "Gamepad API"],
+      proof: { fr: "Un seul fichier de 97 Ko", en: "A single 97 KB file" },
+      links: [{ fr: "Jouer dans le navigateur", en: "Play in the browser", href: "projets/buck/index.html", primary: true }] },
+    { id: "protos", type: "game", ctx: "school", year: 2026,
+      name: { fr: "9 prototypes de jeux coopératifs", en: "9 co-op game prototypes" },
+      tag: { fr: "BUT · SAE, choix du jeu", en: "University · team project pitch" },
+      short: { fr: "Neuf mécaniques de jeu jouables, pour choisir avec mon équipe le jeu coopératif de la SAE.", en: "Nine playable game mechanics, to pick the co-op game for our team project." },
+      long: { fr: "Chaque prototype repose sur un vrai algorithme et explique qui fait quoi, comment ça marche et ce qui le rend original. Un script Node assemble chaque démo en un fichier autonome.", en: "Each prototype is built on a real algorithm and explains who does what, how it works and what makes it original. A Node script bundles each demo into a standalone file." },
+      did: { fr: ["Algorithmes : Dijkstra, transformée de Fourier discrète, fluides de Jos Stam, colonisation de l'espace, agrégation limitée par diffusion, hachage spatial.", "Socle commun (boucle de jeu, commandes de trois joueurs sur un clavier) et page de présentation pour le vote de l'équipe."], en: ["Algorithms: Dijkstra, discrete Fourier transform, Jos Stam's fluids, space colonisation, diffusion-limited aggregation, spatial hashing.", "Shared core (game loop, three players on one keyboard) and a landing page for the team vote."] },
+      stack: ["JavaScript", "Canvas", "Node.js"],
+      proof: { fr: "9 algorithmes jouables", en: "9 playable algorithms" },
+      links: [{ fr: "Essayer les 9 prototypes", en: "Try the 9 prototypes", href: "projets/prototypes-sae/index.html", primary: true }] },
+    { id: "ecran", type: "web", ctx: "personal", year: 2026,
+      name: { fr: "Écran de verrouillage animé", en: "Animated lock screen" },
+      tag: { fr: "Personnel", en: "Personal" },
+      short: { fr: "Aurores boréales animées en WebGL au-dessus des montagnes, avec l'heure et la date façon Windows.", en: "Animated northern lights over mountains in WebGL, with a Windows-style clock and date." },
+      long: { fr: "Fond d'écran web pour Wallpaper Engine, lancé comme écran de veille juste avant l'écran de verrouillage de Windows. Fonctionne aussi dans un navigateur, réglable par l'adresse.", en: "A web wallpaper for Wallpaper Engine, run as a screensaver just before the Windows lock screen. Also works in a browser, configurable through the URL." },
+      did: { fr: ["Shader de fragment : bruit fractal pour les voiles d'aurore, ciel étoilé et silhouettes de montagnes.", "Cinq ambiances et couleurs réglables depuis Wallpaper Engine, script d'installation PowerShell."], en: ["Fragment shader: fractal noise for the aurora curtains, starry sky and mountain silhouettes.", "Five moods and colours adjustable from Wallpaper Engine, PowerShell install script."] },
+      stack: ["JavaScript", "WebGL", "CSS"], proof: null,
+      links: [{ fr: "Voir en plein écran", en: "View full screen", href: "projets/ecran-verrouillage/index.html", primary: true }] },
     { id: "rts", type: "game", ctx: "school", year: 2026,
       name: { fr: "First-RTS", en: "First-RTS" },
       tag: { fr: "BUT · TP Godot", en: "University · Godot lab" },
@@ -927,8 +953,8 @@
   ];
 
   // Ordre d'affichage : projets phares, puis projets d'équipe et projets personnels les plus solides.
-  const ORDER = ["chasse", "iuthub", "neon", "resto", "colive", "gaminghub", "labo", "cervelles", "winter", "forsale", "chatmcp",
-    "novae", "commits", "calc", "lost", "feu", "sae201", "csharp", "rts", "platformer", "webgl", "tdrony", "solitaire", "tp"];
+  const ORDER = ["chasse", "iuthub", "neon", "resto", "colive", "gaminghub", "labo", "cervelles", "protos", "winter", "forsale", "chatmcp",
+    "novae", "commits", "calc", "lost", "feu", "buck", "sae201", "csharp", "rts", "platformer", "webgl", "ecran", "tdrony", "solitaire", "tp"];
   PROJECTS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 
   // Visuels : captures des projets qu'on peut lancer, maquettes, captures fournies avec le jeu.
@@ -946,7 +972,10 @@
     neon: { img: "img/neon.jpg", gallery: ["img/neon-menu.jpg"] },
     lost: { img: "img/lost.jpg", gallery: ["img/lost-menu.jpg"] },
     feu: { img: "img/feu.jpg", gallery: ["img/feu.jpg", "img/feu-night.jpg", "img/feu-interior.jpg", "img/feu-storm.jpg", "img/feu-trade.jpg"] },
-    calc: { img: "img/calc.jpg", gallery: ["img/calc-resultats.jpg"] }
+    calc: { img: "img/calc.jpg", gallery: ["img/calc-resultats.jpg"] },
+    buck: { img: "img/buck.jpg", gallery: ["img/buck.jpg", "img/buck-commandes.jpg"] },
+    protos: { img: "img/prototypes.jpg", gallery: ["img/prototypes-liste.jpg", "img/prototypes-mycelium.jpg", "img/prototypes-fumet.jpg", "img/prototypes-moire.jpg"] },
+    ecran: { img: "img/ecran.jpg", gallery: ["img/ecran-apercu.jpg"] }
   };
   const playable = p => p.links.some(l => l.primary);
 
@@ -967,7 +996,7 @@
   /* ================= Données : compétences ================= */
   const BUT = [
     { n: "C1", t: { fr: "Réaliser", en: "Build" }, d: { fr: "Concevoir et coder des applications complètes, du front à l'API, en respectant les besoins des utilisateurs.", en: "Design and code complete applications, front end to API, around what users need." }, p: ["chasse", "resto", "labo", "gaminghub", "iuthub", "winter", "neon"] },
-    { n: "C2", t: { fr: "Optimiser", en: "Optimise" }, d: { fr: "Choisir les bons algorithmes et structures : moteurs de jeu, apprentissage, réseau temps réel, requêtes rapides.", en: "Pick the right algorithms and structures: game engines, learning, real-time networking, fast queries." }, p: ["cervelles", "gaminghub", "neon", "forsale", "novae"] },
+    { n: "C2", t: { fr: "Optimiser", en: "Optimise" }, d: { fr: "Choisir les bons algorithmes et structures : moteurs de jeu, apprentissage, réseau temps réel, requêtes rapides.", en: "Pick the right algorithms and structures: game engines, learning, real-time networking, fast queries." }, p: ["cervelles", "gaminghub", "neon", "forsale", "novae", "protos"] },
     { n: "C3", t: { fr: "Administrer", en: "Administer" }, d: { fr: "Installer, conteneuriser et déployer des services : serveur Linux, Docker Compose, Apache, intégration continue.", en: "Install, containerise and deploy services: Linux server, Docker Compose, Apache, continuous integration." }, p: ["iuthub", "gaminghub", "chasse", "forsale", "winter"] },
     { n: "C4", t: { fr: "Gérer les données", en: "Manage data" }, d: { fr: "Modéliser des bases relationnelles, garantir la qualité des données et les rendre lisibles en tableaux de bord.", en: "Model relational databases, keep data clean and make it readable in dashboards." }, p: ["tdrony", "novae", "gaminghub", "chasse", "sae201"] },
     { n: "C5", t: { fr: "Conduire un projet", en: "Run a project" }, d: { fr: "Planifier, fixer des jalons, présenter l'avancement et ajuster selon les retours.", en: "Plan, set milestones, present progress and adjust from feedback." }, p: ["novae", "chasse", "resto", "labo"] },

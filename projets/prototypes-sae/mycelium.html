@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mycélium, idée de jeu</title>
+<style>
+:root{--page:#111;--text:#eee;--muted:#aaa;--accent:#fff;--onaccent:#000;--rule:rgba(255,255,255,.18)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--page);color:var(--text);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:22px 20px 56px}
+header{display:grid;grid-template-columns:auto 1fr;align-items:end;gap:10px 28px;margin:0 0 14px}
+h1{font-family:Bahnschrift,"DIN Alternate","Roboto Condensed","Arial Narrow",sans-serif;font-stretch:condensed;font-weight:700;font-size:clamp(46px,8vw,92px);line-height:.82;letter-spacing:-.015em;margin:0}
+.pitch{font-size:18px;line-height:1.45;max-width:56ch;margin:0 0 4px}
+.goal{margin:0 0 12px;font-size:15px;max-width:96ch}
+.goal b{font-weight:650}
+.bar{display:flex;flex-wrap:wrap;gap:8px 0;align-items:center;margin:0 0 10px}
+.grp{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 12px 0 0;margin:0 12px 0 0;border-right:1px solid var(--rule)}
+.grp:last-child{border-right:0}
+.who{font-size:13px;color:var(--muted);margin-right:2px;white-space:nowrap}
+.btn{font:inherit;font-size:14px;line-height:1;display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 5px;border-radius:999px;border:1px solid var(--rule);background:transparent;color:var(--text);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.btn:hover{border-color:var(--c,var(--accent))}
+.btn[aria-pressed=true],.btn.held{background:var(--c,var(--accent));color:var(--onaccent);border-color:transparent}
+.btn[aria-pressed=true] kbd,.btn.held kbd{background:var(--onaccent);color:var(--c,var(--accent))}
+.btn:focus-visible,canvas:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.info{font-size:14px;display:inline-flex;align-items:center;gap:6px;color:var(--text)}
+kbd{font:600 12px/1 "Segoe UI",system-ui,sans-serif;min-width:22px;height:22px;padding:0 6px;display:inline-grid;place-items:center;border-radius:6px;background:var(--text);color:var(--page)}
+.stage{position:relative;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px var(--rule)}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/10;touch-action:none;cursor:crosshair}
+.toast{position:absolute;left:50%;top:16px;transform:translateX(-50%);background:var(--accent);color:var(--onaccent);padding:8px 18px;border-radius:999px;font-weight:600;font-size:15px;pointer-events:none;white-space:nowrap;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.hud{position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.55);color:#fff;font-size:14px;padding:5px 11px;border-radius:7px;pointer-events:none}
+.hud:empty{display:none}
+.hud span+span{margin-left:14px}
+.cols{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:30px;margin-top:26px}
+.cols h2{font-family:Bahnschrift,"DIN Alternate","Roboto Condensed","Arial Narrow",sans-serif;font-stretch:condensed;font-size:24px;line-height:1.1;font-weight:600;margin:0 0 10px;padding-top:10px;border-top:3px solid var(--accent)}
+.cols p{margin:0 0 10px;max-width:62ch}
+.cols ul{list-style:none;margin:0 0 12px;padding:0}
+.cols li{margin:0 0 8px}
+.cols li b{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+footer{margin-top:34px;padding-top:12px;border-top:1px solid var(--rule);color:var(--muted);font-size:14px;max-width:96ch}
+@media (max-width:820px){header{grid-template-columns:1fr}.cols{grid-template-columns:1fr;gap:18px}.grp{border-right:0}}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1 id="name"></h1><p class="pitch" id="pitch"></p></header>
+  <p class="goal" id="goal"></p>
+  <div class="bar" id="bar"></div>
+  <div class="stage">
+    <canvas id="cv" width="960" height="600" tabindex="0" aria-label="Démo jouable"></canvas>
+    <div class="toast" id="toast" hidden></div>
+    <div class="hud" id="hud"></div>
+  </div>
+  <div class="cols">
+    <section><h2>Qui fait quoi</h2><ul id="powers"></ul><p id="combo"></p></section>
+    <section><h2>L'algorithme</h2><div id="algo"></div></section>
+    <section><h2>Déjà vu ailleurs ?</h2><div id="orig"></div></section>
+  </div>
+  <footer>Prototype jetable pour choisir l'idée de notre SAE. Ici, une seule personne joue tous les rôles avec le clavier et la souris ; dans le vrai jeu (Godot 4, en réseau ou sur un même PC), chaque pouvoir appartient à un joueur différent. À ouvrir sur ordinateur.</footer>
+</div>
+<script>const META = {
+  file: 'mycelium', emoji: '🍄', name: 'Mycélium',
+  theme: { page: '#21170f', text: '#f4ecdf', muted: '#b9a68c', accent: '#ffb347', onaccent: '#2a1700', rule: 'rgba(244,236,223,.15)' },
+  pitch: "Sous une forêt qui meurt, des champignons tissent un réseau pour apporter la sève aux arbres. Chaque arbre nourri refleurit.",
+  goal: "<b>Essaie :</b> maintiens la souris dans la terre pour faire pousser les filaments vers les racines des trois arbres (outil 1). Le champignon ne suffit pas à nourrir tout le monde : décompose les souches (outil 3). Les filaments en rouge sont le goulot d'étranglement : épaissis-les en passant dessus (outil 2).",
+  buttons: [
+    { who: 'Joueur 1', id: 'grow', label: 'Faire pousser (maintenir)', key: '1', kind: 'tool', color: '#f4ecdf' },
+    { who: 'Joueur 2', id: 'thick', label: 'Épaissir (glisser)', key: '2', kind: 'tool', color: '#ffb347' },
+    { who: 'Joueur 3', id: 'rot', label: 'Décomposer une souche', key: '3', kind: 'tool', color: '#c78bff' },
+    { who: '', id: 'reset', label: 'Recommencer', key: 'r', kind: 'action' },
+  ],
+  powers: [
+    { who: 'Joueur 1, la croissance', what: "Fait pousser les filaments vers l'endroit qu'il vise." },
+    { who: 'Joueur 2, la pompe', what: "Épaissit les filaments : un filament épais transporte plus de sève." },
+    { who: 'Joueur 3, le décomposeur', what: "Transforme les souches mortes en nouvelles sources de sève, à condition que le réseau les atteigne." },
+  ],
+  combo: "Exemple : le joueur 3 décompose la souche du milieu, le joueur 1 la relie au réseau, et le joueur 2 épaissit le passage que l'algorithme signale en rouge pour que le troisième arbre reçoive enfin assez de sève.",
+  algo: "<p>La pousse suit l'algorithme de <b>colonisation de l'espace</b> (Runions, 2007, utilisé pour générer des arbres et des nervures) : des points de nourriture attirent les bouts de filament les plus proches.</p><p>La sève est un problème de <b>flot maximum</b> : sources (champignon, souches) vers puits (racines), capacité = épaisseur. On le résout avec <b>Edmonds-Karp</b>, et la <b>coupe minimale</b> (le théorème flot max / coupe min) indique exactement quels filaments limitent tout le réseau : ce sont eux qui s'affichent en rouge.</p>",
+  orig: "<p>Mushroom 11 fait déplacer une masse de champignon en l'érodant ; les jeux de réseaux (Mini Metro) dessinent des lignes. Faire pousser un réseau vivant et le dimensionner avec un vrai flot maximum, à plusieurs, ne semble exister nulle part.</p><p>Risque : le rythme (la croissance doit rester rapide et lisible).</p>",
+};
+
+function createGame(app) {
+  const W = app.W, H = app.H, GROUND = 190, TAU = Math.PI * 2;
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const TREES = [{ x: 250, demand: 2 }, { x: 540, demand: 2 }, { x: 830, demand: 2 }];
+  const LOGS = [{ x: 400, y: 300 }, { x: 690, y: 420 }];
+  const MUSH = { x: 80 };
+  let nodes, edges, attractors, logsRotten, flowInfo, flowDirty, flowT, growT, sats, won;
+
+  function reset() {
+    seed = 11;
+    nodes = []; edges = [];
+    const addNode = (x, y, kind, ref) => { nodes.push({ x, y, kind, ref }); return nodes.length - 1; };
+    addNode(MUSH.x, GROUND + 18, 'mush');
+    TREES.forEach((t, i) => addNode(t.x, GROUND + 22, 'root', i));
+    LOGS.forEach((l, i) => addNode(l.x, l.y, 'log', i));
+    let prev = 0;
+    for (let k = 1; k <= 4; k++) { const n = addNode(MUSH.x + k * 6, GROUND + 18 + k * 9, 'hypha'); edges.push({ a: prev, b: n, cap: 1 }); prev = n; }
+    attractors = [];
+    while (attractors.length < 1100) { const x = 15 + rnd() * (W - 30), y = GROUND + 14 + rnd() * (H - GROUND - 24); attractors.push({ x, y, alive: true }); }
+    logsRotten = LOGS.map(() => false);
+    flowInfo = null; flowDirty = true; flowT = 0; growT = 0; sats = TREES.map(() => 0); won = false;
+  }
+  reset();
+
+  // ---------- colonisation de l'espace ----------
+  function grow(cx, cy) {
+    const R_ACT = 110, R_INF = 150, STEP = 10, KILL = 9;
+    const hyphae = []; nodes.forEach((n, i) => { if (n.kind === 'hypha' || n.kind === 'mush') hyphae.push(i); });
+    const pull = new Map();
+    for (const a of attractors) {
+      if (!a.alive || (a.x - cx) ** 2 + (a.y - cy) ** 2 > R_ACT * R_ACT) continue;
+      let best = -1, bd = R_INF * R_INF;
+      for (const i of hyphae) { const d = (nodes[i].x - a.x) ** 2 + (nodes[i].y - a.y) ** 2; if (d < bd) { bd = d; best = i; } }
+      if (best < 0) continue;
+      const d = Math.sqrt(bd) || 1, v = pull.get(best) || [0, 0, 0];
+      v[0] += (a.x - nodes[best].x) / d; v[1] += (a.y - nodes[best].y) / d; v[2]++; pull.set(best, v);
+    }
+    const order = [...pull.entries()].sort((p, q) => q[1][2] - p[1][2]).slice(0, 5);
+    let added = 0;
+    for (const [i, [vx, vy]] of order) {
+      const L = Math.hypot(vx, vy); if (L < 1e-6) continue;
+      const nx = nodes[i].x + STEP * vx / L + (rnd() - 0.5) * 2, ny = Math.max(GROUND + 10, nodes[i].y + STEP * vy / L + (rnd() - 0.5) * 2);
+      nodes.push({ x: nx, y: ny, kind: 'hypha' }); const n = nodes.length - 1;
+      edges.push({ a: i, b: n, cap: 1 }); added++;
+      for (const a of attractors) if (a.alive && (a.x - nx) ** 2 + (a.y - ny) ** 2 < KILL * KILL * 4) a.alive = false;
+      nodes.forEach((m, j) => {
+        if ((m.kind === 'root' || m.kind === 'log') && (m.x - nx) ** 2 + (m.y - ny) ** 2 < 26 * 26 && !edges.some(e => (e.a === j || e.b === j) && (e.a === n || e.b === n)))
+          if (!edges.some(e => (e.a === j || e.b === j))) edges.push({ a: n, b: j, cap: 1 });
+      });
+    }
+    if (added) flowDirty = true;
+    return added;
+  }
+
+  // ---------- flot maximum (Edmonds-Karp) et coupe minimale ----------
+  function maxFlow() {
+    const n = nodes.length, S = n, T = n + 1, head = new Int32Array(n + 2).fill(-1), to = [], cap = [], next = [], orig = [];
+    const arc = (u, v, c, c2) => { to.push(v); cap.push(c); orig.push(c); next.push(head[u]); head[u] = to.length - 1; to.push(u); cap.push(c2); orig.push(c2); next.push(head[v]); head[v] = to.length - 1; };
+    const edgeArc = edges.map(e => { arc(e.a, e.b, e.cap, e.cap); return to.length - 2; });
+    nodes.forEach((m, i) => {
+      if (m.kind === 'mush') arc(S, i, 3, 0);
+      if (m.kind === 'log' && logsRotten[m.ref]) arc(S, i, 3, 0);
+    });
+    const sinkArc = TREES.map(() => -1);
+    nodes.forEach((m, i) => { if (m.kind === 'root') { arc(i, T, TREES[m.ref].demand, 0); sinkArc[m.ref] = to.length - 2; } });
+    let total = 0;
+    for (;;) {
+      const prevArc = new Int32Array(n + 2).fill(-1), seen = new Uint8Array(n + 2), q = [S]; let qh = 0; seen[S] = 1;
+      while (qh < q.length && !seen[T]) { const u = q[qh++]; for (let e = head[u]; e !== -1; e = next[e]) if (cap[e] > 0 && !seen[to[e]]) { seen[to[e]] = 1; prevArc[to[e]] = e; q.push(to[e]); } }
+      if (!seen[T]) {
+        // coupe minimale : arêtes saturées entre la partie atteignable depuis S et le reste
+        const cut = new Set();
+        edges.forEach((e, k) => { if (seen[e.a] !== seen[e.b]) cut.add(k); });
+        const flow = edges.map((e, k) => (cap[edgeArc[k] ^ 1] - cap[edgeArc[k]]) / 2);
+        return { total, cut, flow, sat: sinkArc.map((a, i) => (a < 0 ? 0 : (orig[a] - cap[a]) / TREES[i].demand)) };
+      }
+      let f = Infinity; for (let v = T; v !== S; v = to[prevArc[v] ^ 1]) f = Math.min(f, cap[prevArc[v]]);
+      for (let v = T; v !== S; v = to[prevArc[v] ^ 1]) { cap[prevArc[v]] -= f; cap[prevArc[v] ^ 1] += f; }
+      total += f;
+    }
+  }
+
+  function segDist(p, a, b) {
+    const dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / L));
+    return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
+  }
+
+  function update(dt) {
+    const p = app.pointer;
+    if (p.down && p.inside && p.y > GROUND) {
+      if (app.tool === 'grow' && (growT -= dt) <= 0) { grow(p.x, p.y); growT = 0.035; }
+      if (app.tool === 'thick') edges.forEach(e => { if (e.cap < 4 && segDist(p, nodes[e.a], nodes[e.b]) < 12) { e.cap = Math.min(4, e.cap + dt * 3); flowDirty = true; } });
+    }
+    flowT -= dt;
+    if (flowDirty && flowT <= 0) {
+      const saved = edges.map(e => e.cap); edges.forEach(e => { e.cap = Math.floor(e.cap); });
+      flowInfo = maxFlow(); edges.forEach((e, k) => { e.cap = saved[k]; });
+      flowDirty = false; flowT = 0.25;
+    }
+    if (flowInfo) sats = sats.map((s, i) => s + (Math.min(1, flowInfo.sat[i]) - s) * Math.min(1, dt * 2));
+    if (!won && flowInfo && flowInfo.sat.every(s => s >= 1)) { won = true; app.toast('La forêt refleurit, bravo !', 4000); }
+    app.hud(TREES.map((t, i) => `<span>Arbre ${i + 1} : ${Math.round(Math.min(1, flowInfo ? flowInfo.sat[i] : 0) * 100)} %</span>`).join('') + `<span>Sève : ${flowInfo ? flowInfo.total : 0} / 6</span>`);
+  }
+
+  // ---------- rendu ----------
+  const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
+  (function () {
+    const c = bg.getContext('2d');
+    const sky = c.createLinearGradient(0, 0, 0, GROUND); sky.addColorStop(0, '#a7cfe0'); sky.addColorStop(1, '#e3efe9');
+    c.fillStyle = sky; c.fillRect(0, 0, W, GROUND);
+    c.fillStyle = '#c3d9c6'; c.beginPath(); c.moveTo(0, GROUND);
+    for (let x = 0; x <= W; x += 40) c.lineTo(x, GROUND - 30 - 18 * Math.sin(x / 130) - 10 * Math.sin(x / 47)); c.lineTo(W, GROUND); c.fill();
+    const soil = c.createLinearGradient(0, GROUND, 0, H); soil.addColorStop(0, '#3d2818'); soil.addColorStop(1, '#1b110a');
+    c.fillStyle = soil; c.fillRect(0, GROUND, W, H - GROUND);
+    for (let i = 0; i < 2500; i++) { c.fillStyle = `rgba(${rnd() > 0.5 ? '255,230,200' : '0,0,0'},${0.03 + rnd() * 0.06})`; c.fillRect(rnd() * W, GROUND + rnd() * (H - GROUND), 2, 2); }
+    c.fillStyle = '#6f9a4d'; c.fillRect(0, GROUND - 3, W, 6);
+  })();
+
+  const lerp = (a, b, t) => a + (b - a) * t;
+  function mix(c1, c2, t) { return `rgb(${c1.map((v, i) => Math.round(lerp(v, c2[i], t))).join(',')})`; }
+  function drawTree(ctx, t, s) {
+    const x = t.x;
+    ctx.fillStyle = '#6b4a2e'; ctx.fillRect(x - 7, GROUND - 95, 14, 95);
+    ctx.strokeStyle = '#6b4a2e'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x, GROUND - 60); ctx.lineTo(x - 26, GROUND - 92); ctx.moveTo(x, GROUND - 70); ctx.lineTo(x + 24, GROUND - 100); ctx.stroke();
+    const leaf = mix([143, 134, 112], [79, 154, 82], s), size = 0.75 + 0.25 * s;
+    ctx.fillStyle = leaf;
+    for (const [ox, oy, r] of [[-28, -105, 30], [24, -112, 32], [0, -135, 36], [-6, -98, 26]]) { ctx.beginPath(); ctx.arc(x + ox * size, GROUND + oy * size + (1 - size) * 30, r * size, 0, TAU); ctx.fill(); }
+    if (s > 0.6) { ctx.fillStyle = '#ff9cc0'; for (let k = 0; k < 14 * (s - 0.6) / 0.4; k++) { const a = k * 2.4, r = 10 + (k * 7) % 30; ctx.beginPath(); ctx.arc(x + Math.cos(a) * r, GROUND - 120 + Math.sin(a) * r * 0.7, 3.5, 0, TAU); ctx.fill(); } }
+  }
+
+  function draw(ctx) {
+    ctx.drawImage(bg, 0, 0);
+    TREES.forEach((t, i) => drawTree(ctx, t, sats[i]));
+    // champignon
+    ctx.fillStyle = '#f2e8d8'; ctx.fillRect(MUSH.x - 6, GROUND - 26, 12, 28);
+    ctx.fillStyle = '#d6453d'; ctx.beginPath(); ctx.ellipse(MUSH.x, GROUND - 26, 26, 17, 0, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#fff'; for (const [ox, oy] of [[-12, -32], [4, -38], [14, -29]]) { ctx.beginPath(); ctx.arc(MUSH.x + ox, GROUND + oy, 3.5, 0, TAU); ctx.fill(); }
+    // souches
+    LOGS.forEach((l, i) => {
+      const rot = logsRotten[i];
+      ctx.fillStyle = rot ? '#5b3f63' : '#6e4b2c'; ctx.beginPath(); ctx.ellipse(l.x, l.y, 30, 20, 0, 0, TAU); ctx.fill();
+      ctx.strokeStyle = rot ? '#c78bff' : '#9a7048'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(l.x, l.y, 18, 11, 0, 0, TAU); ctx.stroke();
+      if (rot) for (let k = 0; k < 6; k++) { const a = app.t * 0.8 + k, r = 26 + (k % 3) * 6; ctx.fillStyle = 'rgba(255,179,71,.8)'; ctx.beginPath(); ctx.arc(l.x + Math.cos(a) * r, l.y + Math.sin(a) * r * 0.6, 2.2, 0, TAU); ctx.fill(); }
+      else { ctx.fillStyle = 'rgba(244,236,223,.6)'; ctx.font = '12px "Segoe UI", sans-serif'; ctx.textAlign = 'center'; ctx.fillText('souche', l.x, l.y + 36); }
+    });
+    // filaments
+    const cut = flowInfo ? flowInfo.cut : new Set(), flow = flowInfo ? flowInfo.flow : [];
+    const unsatisfied = flowInfo && flowInfo.sat.some(s => s < 1);
+    ctx.lineCap = 'round';
+    edges.forEach((e, k) => {
+      const a = nodes[e.a], b = nodes[e.b], f = Math.abs(flow[k] || 0), isCut = unsatisfied && cut.has(k) && f > 0;
+      ctx.strokeStyle = isCut ? `rgba(255,90,78,${0.7 + 0.3 * Math.sin(app.t * 6)})` : f > 0 ? '#ffe2b0' : 'rgba(244,236,223,.8)';
+      ctx.lineWidth = 1.3 + (e.cap - 1) * 1.6 + (isCut ? 1.5 : 0);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    });
+    // sève qui circule
+    ctx.fillStyle = '#ffb347';
+    edges.forEach((e, k) => {
+      const f = flow[k] || 0; if (Math.abs(f) < 0.01) return;
+      const a = f > 0 ? nodes[e.a] : nodes[e.b], b = f > 0 ? nodes[e.b] : nodes[e.a], L = Math.hypot(b.x - a.x, b.y - a.y);
+      const n = Math.max(1, Math.round(Math.abs(f))), ph = (app.t * 60 / Math.max(L, 1)) % 1;
+      for (let j = 0; j < n; j++) { const u = (ph + j / n) % 1; ctx.beginPath(); ctx.arc(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, 2.4, 0, TAU); ctx.fill(); }
+    });
+    // racines
+    nodes.forEach(m => { if (m.kind === 'root') { ctx.strokeStyle = '#8a6a48'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(m.x, GROUND); ctx.lineTo(m.x, m.y); ctx.stroke(); ctx.fillStyle = '#8a6a48'; ctx.beginPath(); ctx.arc(m.x, m.y, 5, 0, TAU); ctx.fill(); } });
+    // curseur
+    const p = app.pointer;
+    if (p.inside && p.y > GROUND) {
+      if (app.tool === 'grow') {
+        ctx.strokeStyle = 'rgba(244,236,223,.35)'; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.arc(p.x, p.y, 110, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+        if (p.down) { ctx.fillStyle = 'rgba(244,236,223,.35)'; for (const a of attractors) if (a.alive && (a.x - p.x) ** 2 + (a.y - p.y) ** 2 < 110 * 110) ctx.fillRect(a.x - 1, a.y - 1, 2, 2); }
+      } else { ctx.strokeStyle = app.tool === 'thick' ? '#ffb347' : '#c78bff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, app.tool === 'thick' ? 12 : 30, 0, TAU); ctx.stroke(); }
+    }
+  }
+
+  return {
+    update, draw, _dbg: { maxAll() { edges.forEach(e => { e.cap = 4; }); flowDirty = true; }, get cutSize() { return flowInfo ? flowInfo.cut.size : -1; } },
+    action(id) { if (id === 'reset') reset(); },
+    pointerDown(p) {
+      if (app.tool !== 'rot') return;
+      LOGS.forEach((l, i) => { if (!logsRotten[i] && Math.hypot(p.x - l.x, p.y - l.y) < 40) { logsRotten[i] = true; flowDirty = true; app.toast('La souche se décompose : nouvelle source de sève.'); } });
+    },
+  };
+}
+
+// Coquille commune des démos : canvas, boutons, clavier, souris, boucle de jeu.
+// Chaque jeu définit META et createGame(app) avant ce fichier.
+(function () {
+  const W = 960, H = 600;
+  const $ = id => document.getElementById(id);
+  const cv = $('cv');
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = W * dpr; cv.height = H * dpr;
+  const ctx = cv.getContext('2d');
+
+  for (const [k, v] of Object.entries(META.theme)) document.documentElement.style.setProperty('--' + k, v);
+  $('name').textContent = META.name;
+  $('pitch').textContent = META.pitch;
+  $('goal').innerHTML = META.goal;
+  $('powers').innerHTML = META.powers.map(p => `<li><b>${p.who}</b>${p.what}</li>`).join('');
+  $('combo').innerHTML = META.combo;
+  $('algo').innerHTML = META.algo;
+  $('orig').innerHTML = META.orig;
+
+  const toastEl = $('toast'), hudEl = $('hud');
+  let toastTimer = 0, lastHud = null;
+  const held = new Set();
+  const buttons = META.buttons;
+
+  const app = {
+    W, H, ctx, cv,
+    keys: new Set(),
+    pointer: { x: W / 2, y: H / 2, down: false, button: 0, inside: false },
+    tool: (buttons.find(b => b.kind === 'tool') || {}).id || null,
+    t: 0,
+    toast(msg, ms = 2400) {
+      toastEl.textContent = msg; toastEl.hidden = false;
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => { toastEl.hidden = true; }, ms);
+    },
+    hud(html) { if (html !== lastHud) { hudEl.innerHTML = html; lastHud = html; } },
+    key(k) { return app.keys.has(k); },
+    isDown(id) {
+      const b = buttons.find(x => x.id === id);
+      return held.has(id) || !!(b && b.key && app.keys.has(b.key));
+    },
+    setTool(id) { selectTool(id); },
+  };
+
+  const game = createGame(app);
+
+  // Barre de boutons, groupée par joueur.
+  const bar = $('bar'), els = {};
+  let grp = null, lastWho;
+  for (const b of buttons) {
+    if (b.who !== lastWho || !grp) {
+      grp = document.createElement('div'); grp.className = 'grp'; bar.appendChild(grp);
+      if (b.who) { const s = document.createElement('span'); s.className = 'who'; s.textContent = b.who; grp.appendChild(s); }
+      lastWho = b.who;
+    }
+    if (b.kind === 'info') {
+      const s = document.createElement('span'); s.className = 'info'; s.innerHTML = b.label; grp.appendChild(s); continue;
+    }
+    const el = document.createElement('button');
+    el.type = 'button'; el.className = 'btn';
+    el.innerHTML = (b.key ? `<kbd>${b.keyLabel || b.key.toUpperCase()}</kbd>` : '') + `<span>${b.label}</span>`;
+    if (b.color) el.style.setProperty('--c', b.color);
+    if (b.kind === 'tool' || b.kind === 'toggle') el.setAttribute('aria-pressed', 'false');
+    if (b.kind === 'hold') {
+      const on = e => { e.preventDefault(); held.add(b.id); el.classList.add('held'); };
+      const off = () => { held.delete(b.id); el.classList.remove('held'); };
+      el.addEventListener('pointerdown', on);
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => el.addEventListener(t, off));
+    } else {
+      el.addEventListener('click', () => trigger(b));
+    }
+    grp.appendChild(el); els[b.id] = el;
+  }
+
+  function selectTool(id) {
+    app.tool = id;
+    for (const b of buttons) if (b.kind === 'tool') els[b.id].setAttribute('aria-pressed', String(b.id === id));
+    if (game.onTool) game.onTool(id);
+  }
+  function trigger(b) {
+    if (b.kind === 'tool') selectTool(b.id);
+    else if (b.kind === 'action' && game.action) game.action(b.id);
+    else if (b.kind === 'toggle' && game.toggle) els[b.id].setAttribute('aria-pressed', String(!!game.toggle(b.id)));
+  }
+  if (app.tool) selectTool(app.tool);
+  if (game.initToggles) for (const [id, on] of Object.entries(game.initToggles())) els[id] && els[id].setAttribute('aria-pressed', String(on));
+
+  // Clavier
+  const norm = e => (e.key === ' ' ? ' ' : e.key.toLowerCase());
+  addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    const k = norm(e);
+    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
+    const first = !app.keys.has(k);
+    app.keys.add(k);
+    for (const b of buttons) if (b.key === k && b.kind === 'hold' && els[b.id]) els[b.id].classList.add('held');
+    if (!first || e.repeat) return;
+    if (!(e.ctrlKey || e.metaKey)) for (const b of buttons) if (b.key === k && b.kind !== 'hold') trigger(b);
+    if (game.keyDown) game.keyDown(k, e);
+  });
+  addEventListener('keyup', e => {
+    const k = norm(e); app.keys.delete(k);
+    for (const b of buttons) if (b.key === k && b.kind === 'hold' && els[b.id]) els[b.id].classList.remove('held');
+  });
+  addEventListener('blur', () => { app.keys.clear(); held.clear(); document.querySelectorAll('.held').forEach(x => x.classList.remove('held')); });
+
+  // Souris / tactile, en coordonnées logiques 960 × 600
+  const local = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
+  cv.addEventListener('pointerdown', e => {
+    cv.setPointerCapture(e.pointerId); cv.focus({ preventScroll: true });
+    const p = local(e); Object.assign(app.pointer, p, { down: true, button: e.button, inside: true });
+    if (game.pointerDown) game.pointerDown(p, e.button, e);
+  });
+  cv.addEventListener('pointermove', e => {
+    const p = local(e); Object.assign(app.pointer, p, { inside: true });
+    if (game.pointerMove) game.pointerMove(p, e);
+  });
+  const up = e => { const p = local(e); app.pointer.down = false; if (game.pointerUp) game.pointerUp(p, e.button, e); };
+  cv.addEventListener('pointerup', up);
+  cv.addEventListener('pointercancel', up);
+  cv.addEventListener('pointerleave', () => { app.pointer.inside = false; });
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  cv.addEventListener('wheel', e => { if (game.wheel) { e.preventDefault(); game.wheel(Math.sign(e.deltaY)); } }, { passive: false });
+
+  // Accès de test : avancer la démo image par image depuis la console.
+  window.__demo = {
+    app, game,
+    step(n = 1, dt = 1 / 60) {
+      for (let i = 0; i < n; i++) { app.t += dt; game.update(dt); }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); game.draw(ctx);
+    },
+  };
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(1 / 30, Math.max(0, (now - last) / 1000)); last = now;
+    app.t += dt;
+    game.update(dt);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    game.draw(ctx);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soupape, idée de jeu</title>
+<style>
+:root{--page:#111;--text:#eee;--muted:#aaa;--accent:#fff;--onaccent:#000;--rule:rgba(255,255,255,.18)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--page);color:var(--text);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:22px 20px 56px}
+header{display:grid;grid-template-columns:auto 1fr;align-items:end;gap:10px 28px;margin:0 0 14px}
+h1{font-family:Bahnschrift,"DIN Alternate","Roboto Condensed","Arial Narrow",sans-serif;font-stretch:condensed;font-weight:700;font-size:clamp(46px,8vw,92px);line-height:.82;letter-spacing:-.015em;margin:0}
+.pitch{font-size:18px;line-height:1.45;max-width:56ch;margin:0 0 4px}
+.goal{margin:0 0 12px;font-size:15px;max-width:96ch}
+.goal b{font-weight:650}
+.bar{display:flex;flex-wrap:wrap;gap:8px 0;align-items:center;margin:0 0 10px}
+.grp{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 12px 0 0;margin:0 12px 0 0;border-right:1px solid var(--rule)}
+.grp:last-child{border-right:0}
+.who{font-size:13px;color:var(--muted);margin-right:2px;white-space:nowrap}
+.btn{font:inherit;font-size:14px;line-height:1;display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 5px;border-radius:999px;border:1px solid var(--rule);background:transparent;color:var(--text);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.btn:hover{border-color:var(--c,var(--accent))}
+.btn[aria-pressed=true],.btn.held{background:var(--c,var(--accent));color:var(--onaccent);border-color:transparent}
+.btn[aria-pressed=true] kbd,.btn.held kbd{background:var(--onaccent);color:var(--c,var(--accent))}
+.btn:focus-visible,canvas:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.info{font-size:14px;display:inline-flex;align-items:center;gap:6px;color:var(--text)}
+kbd{font:600 12px/1 "Segoe UI",system-ui,sans-serif;min-width:22px;height:22px;padding:0 6px;display:inline-grid;place-items:center;border-radius:6px;background:var(--text);color:var(--page)}
+.stage{position:relative;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px var(--rule)}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/10;touch-action:none;cursor:crosshair}
+.toast{position:absolute;left:50%;top:16px;transform:translateX(-50%);background:var(--accent);color:var(--onaccent);padding:8px 18px;border-radius:999px;font-weight:600;font-size:15px;pointer-events:none;white-space:nowrap;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.hud{position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.55);color:#fff;font-size:14px;padding:5px 11px;border-radius:7px;pointer-events:none}
+.hud:empty{display:none}
+.hud span+span{margin-left:14px}
+.cols{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:30px;margin-top:26px}
+.cols h2{font-family:Bahnschrift,"DIN Alternate","Roboto Condensed","Arial Narrow",sans-serif;font-stretch:condensed;font-size:24px;line-height:1.1;font-weight:600;margin:0 0 10px;padding-top:10px;border-top:3px solid var(--accent)}
+.cols p{margin:0 0 10px;max-width:62ch}
+.cols ul{list-style:none;margin:0 0 12px;padding:0}
+.cols li{margin:0 0 8px}
+.cols li b{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+footer{margin-top:34px;padding-top:12px;border-top:1px solid var(--rule);color:var(--muted);font-size:14px;max-width:96ch}
+@media (max-width:820px){header{grid-template-columns:1fr}.cols{grid-template-columns:1fr;gap:18px}.grp{border-right:0}}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1 id="name"></h1><p class="pitch" id="pitch"></p></header>
+  <p class="goal" id="goal"></p>
+  <div class="bar" id="bar"></div>
+  <div class="stage">
+    <canvas id="cv" width="960" height="600" tabindex="0" aria-label="Démo jouable"></canvas>
+    <div class="toast" id="toast" hidden></div>
+    <div class="hud" id="hud"></div>
+  </div>
+  <div class="cols">
+    <section><h2>Qui fait quoi</h2><ul id="powers"></ul><p id="combo"></p></section>
+    <section><h2>L'algorithme</h2><div id="algo"></div></section>
+    <section><h2>Déjà vu ailleurs ?</h2><div id="orig"></div></section>
+  </div>
+  <footer>Prototype jetable pour choisir l'idée de notre SAE. Ici, une seule personne joue tous les rôles avec le clavier et la souris ; dans le vrai jeu (Godot 4, en réseau ou sur un même PC), chaque pouvoir appartient à un joueur différent. À ouvrir sur ordinateur.</footer>
+</div>
+<script>const META = {
+  file: 'soupape', emoji: '💨', name: 'Soupape',
+  theme: { page: '#0d1016', text: '#eef1f6', muted: '#98a2b3', accent: '#ff6b4a', onaccent: '#ffffff', rule: 'rgba(238,241,246,.15)' },
+  pitch: "Une enceinte remplie de billes qui s'agitent sans arrêt. Personne ne touche le lourd piston : il faut le soulever avec la pression du gaz, en triant et en chauffant les billes.",
+  goal: "<b>Essaie :</b> fais monter le piston de droite jusqu'au verrou. Refroidis les billes de gauche pour stocker leur énergie (outil 2), réinjecte-la à droite (outil 3), et active le clapet (C) : les billes ne pourront plus repasser à gauche.",
+  buttons: [
+    { who: 'Joueur 1', id: 'valve', label: 'Clapet à sens unique', key: 'c', kind: 'toggle', color: '#46d39a' },
+    { who: 'Joueur 2', id: 'cool', label: 'Refroidir et stocker (maintenir)', key: '2', kind: 'tool', color: '#4aa8ff' },
+    { who: 'Joueur 3', id: 'heat', label: 'Chauffer (maintenir)', key: '3', kind: 'tool', color: '#ff6b4a' },
+    { who: '', id: 'reset', label: 'Recommencer', key: 'r', kind: 'action' },
+  ],
+  powers: [
+    { who: 'Joueur 1, le clapet', what: "Ouvre ou ferme une membrane à sens unique : les billes passent de gauche à droite, jamais l'inverse." },
+    { who: 'Joueur 2, la trempe', what: "Ralentit les billes autour de lui et garde leur énergie en réserve." },
+    { who: 'Joueur 3, le sursaut', what: "Rend cette énergie aux billes autour de lui : elles deviennent rapides et tapent fort." },
+  ],
+  combo: "Exemple : le joueur 1 ferme le clapet pour entasser les billes à droite, le joueur 2 refroidit la chambre de gauche, le joueur 3 réinjecte l'énergie sous le piston, qui monte jusqu'à faire sauter le verrou.",
+  algo: "<p>Simulation de gaz parfait : chocs élastiques entre billes, détectés avec une <b>grille de hachage spatial</b> (on ne compare une bille qu'avec ses voisines : O(n) au lieu de O(n²)).</p><p>Le piston est un mur mobile très lourd : chaque choc lui transmet de la quantité de mouvement. La pression <b>émerge</b> de milliers de petits chocs, et on retrouve au tableau la loi PV = nRT. L'énergie totale est conservée, sauf ce que les joueurs prennent et rendent.</p><p>Réseau : l'hôte simule, les autres reçoivent les positions compressées.</p>",
+  orig: "<p>Les bacs à sable physiques (Algodoo, The Powder Toy) simulent des gaz, mais sans objectif coopératif. Jouer le « démon de Maxwell » à plusieurs, pour soulever des mécanismes par la pression, ne semble exister nulle part.</p><p>Risque : régler la simulation pour que la pression réagisse vite et lisiblement.</p>",
+};
+
+function createGame(app) {
+  const W = app.W, H = app.H, TAU = Math.PI * 2;
+  const BOX = { x0: 60, x1: 900, y0: 70, y1: 540 }, DIV = 480, GAP = [230, 410], R = 5, N = 170;
+  const M = 60, G = 170, LOCK_Y = 320;
+  let px, py, vx, vy, plate, plateV, stored, valve = false, won;
+  let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  function reset() {
+    px = new Float32Array(N); py = new Float32Array(N); vx = new Float32Array(N); vy = new Float32Array(N);
+    for (let i = 0; i < N; i++) {
+      const left = i % 2 === 0;
+      px[i] = left ? 80 + rnd() * 380 : 500 + rnd() * 380; py[i] = left ? 90 + rnd() * 430 : 380 + rnd() * 140;
+      const a = rnd() * TAU, s = 90 + rnd() * 90; vx[i] = Math.cos(a) * s; vy[i] = Math.sin(a) * s;
+    }
+    plate = 360; plateV = 0; stored = 0; won = false;
+  }
+  reset();
+
+  const CELL = 14, GX = Math.ceil(W / CELL), GY = Math.ceil(H / CELL);
+  const head = new Int32Array(GX * GY), nextI = new Int32Array(N);
+  function collide() {
+    head.fill(-1);
+    for (let i = 0; i < N; i++) { const c = (py[i] / CELL | 0) * GX + (px[i] / CELL | 0); nextI[i] = head[c]; head[c] = i; }
+    for (let i = 0; i < N; i++) {
+      const cx = px[i] / CELL | 0, cy = py[i] / CELL | 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const x = cx + dx, y = cy + dy; if (x < 0 || y < 0 || x >= GX || y >= GY) continue;
+        for (let j = head[y * GX + x]; j !== -1; j = nextI[j]) {
+          if (j <= i) continue;
+          const ex = px[j] - px[i], ey = py[j] - py[i], d2 = ex * ex + ey * ey;
+          if (d2 >= 4 * R * R || d2 < 1e-6) continue;
+          const d = Math.sqrt(d2), nx = ex / d, ny = ey / d, rel = (vx[i] - vx[j]) * nx + (vy[i] - vy[j]) * ny;
+          if (rel > 0) { vx[i] -= rel * nx; vy[i] -= rel * ny; vx[j] += rel * nx; vy[j] += rel * ny; }
+          const push = (2 * R - d) / 2; px[i] -= nx * push; py[i] -= ny * push; px[j] += nx * push; py[j] += ny * push;
+        }
+      }
+    }
+  }
+
+  function step(h) {
+    plateV += G * h;                       // le piston pèse
+    for (let i = 0; i < N; i++) {
+      const ox = px[i];
+      px[i] += vx[i] * h; py[i] += vy[i] * h;
+      if (px[i] < BOX.x0 + R) { px[i] = BOX.x0 + R; vx[i] = Math.abs(vx[i]); }
+      if (px[i] > BOX.x1 - R) { px[i] = BOX.x1 - R; vx[i] = -Math.abs(vx[i]); }
+      if (py[i] > BOX.y1 - R) { py[i] = BOX.y1 - R; vy[i] = -Math.abs(vy[i]); }
+      const right = px[i] > DIV, top = right ? plate : BOX.y0;
+      // cloison centrale : on ne passe que par l'ouverture, et seulement de gauche à droite si le clapet est actif
+      const crossed = (ox <= DIV) !== (px[i] <= DIV);
+      if (crossed) {
+        const inGap = py[i] > GAP[0] + R && py[i] < GAP[1] - R;
+        if (!inGap || (valve && ox > DIV)) { px[i] = ox; vx[i] = -vx[i]; }
+      }
+      if (px[i] > DIV) {
+        if (py[i] < plate + R) {             // choc élastique avec le piston (masse M)
+          py[i] = plate + R;
+          const v1 = vy[i], v2 = plateV;
+          if (v1 < v2) { vy[i] = ((1 - M) * v1 + 2 * M * v2) / (1 + M); plateV = ((M - 1) * v2 + 2 * v1) / (1 + M); }
+        }
+      } else if (py[i] < BOX.y0 + R) { py[i] = BOX.y0 + R; vy[i] = Math.abs(vy[i]); }
+    }
+    plate += plateV * h;
+    if (plate > 500) { plate = 500; plateV = Math.min(0, plateV); }
+    if (plate < LOCK_Y - 10) { plate = LOCK_Y - 10; plateV = Math.max(0, plateV); }
+    collide();
+  }
+
+  function zone(p, fn) { for (let i = 0; i < N; i++) if ((px[i] - p.x) ** 2 + (py[i] - p.y) ** 2 < 90 * 90) fn(i); }
+
+  function update(dt) {
+    const p = app.pointer;
+    if (p.down && p.inside && app.tool === 'cool') zone(p, i => { const e0 = vx[i] * vx[i] + vy[i] * vy[i], k = Math.exp(-5 * dt); vx[i] *= k; vy[i] *= k; stored = Math.min(4e6, stored + e0 * (1 - k * k) / 2); });
+    if (p.down && p.inside && app.tool === 'heat' && stored > 0) {
+      const ids = []; zone(p, i => ids.push(i));
+      if (ids.length) {
+        const give = Math.min(stored, 150000 * dt), each = give / ids.length;
+        for (const i of ids) { const s = Math.hypot(vx[i], vy[i]) || 1, e = s * s / 2 + each, ns = Math.min(900, Math.sqrt(2 * e)); vx[i] *= ns / s; vy[i] *= ns / s; }
+        stored -= give;
+      }
+    }
+    for (let k = 0; k < 3; k++) step(dt / 3);
+    if (!won && plate < LOCK_Y + 4) { won = true; app.toast('Le verrou a sauté, bravo !', 3500); }
+    let nR = 0; for (let i = 0; i < N; i++) if (px[i] > DIV) nR++;
+    app.hud(`<span>Billes à droite : ${nR} / ${N}</span><span>Énergie en réserve : ${Math.round(stored / 1e4)}</span>`);
+  }
+
+  function color(i) {
+    const s = Math.min(1, Math.hypot(vx[i], vy[i]) / 420);
+    if (s < 0.5) { const t = s / 0.5; return `rgb(${Math.round(70 + 185 * t)},${Math.round(150 + 105 * t)},255)`; }
+    const t = (s - 0.5) / 0.5; return `rgb(255,${Math.round(255 - 150 * t)},${Math.round(255 - 200 * t)})`;
+  }
+
+  function draw(ctx) {
+    ctx.fillStyle = '#0d1016'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#141923'; ctx.fillRect(BOX.x0, BOX.y0, BOX.x1 - BOX.x0, BOX.y1 - BOX.y0);
+    ctx.strokeStyle = '#c9d1dc'; ctx.lineWidth = 4;
+    ctx.strokeRect(BOX.x0 - 2, BOX.y0 - 2, BOX.x1 - BOX.x0 + 4, BOX.y1 - BOX.y0 + 4);
+    ctx.beginPath(); ctx.moveTo(DIV, BOX.y0); ctx.lineTo(DIV, GAP[0]); ctx.moveTo(DIV, GAP[1]); ctx.lineTo(DIV, BOX.y1); ctx.stroke();
+    if (valve) {
+      ctx.strokeStyle = '#46d39a'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.moveTo(DIV, GAP[0]); ctx.lineTo(DIV, GAP[1]); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(DIV - 14, 320); ctx.lineTo(DIV + 14, 320); ctx.lineTo(DIV + 6, 313); ctx.moveTo(DIV + 14, 320); ctx.lineTo(DIV + 6, 327); ctx.stroke();
+    }
+    // verrou
+    ctx.fillStyle = won ? '#46d39a' : '#ff6b4a'; ctx.fillRect(DIV + 10, LOCK_Y - 28, BOX.x1 - DIV - 20, 8);
+    ctx.fillStyle = '#98a2b3'; ctx.font = '600 13px "Segoe UI", sans-serif'; ctx.textAlign = 'left'; ctx.fillText(won ? 'Verrou ouvert' : 'Verrou', DIV + 14, LOCK_Y - 36);
+    // piston
+    ctx.fillStyle = '#5d6878'; ctx.fillRect(DIV + 2, plate - 16, BOX.x1 - DIV - 4, 16);
+    ctx.fillStyle = '#8894a6'; ctx.fillRect(DIV + 2, plate - 16, BOX.x1 - DIV - 4, 4);
+    ctx.fillStyle = '#5d6878'; ctx.fillRect((DIV + BOX.x1) / 2 - 10, BOX.y0, 20, Math.max(0, plate - 16 - BOX.y0));
+    ctx.fillStyle = '#0d1016'; ctx.font = '700 12px "Segoe UI", sans-serif'; ctx.textAlign = 'center'; ctx.fillText('PISTON', (DIV + BOX.x1) / 2, plate - 4);
+    for (let i = 0; i < N; i++) { ctx.fillStyle = color(i); ctx.beginPath(); ctx.arc(px[i], py[i], R, 0, TAU); ctx.fill(); }
+    // réserve d'énergie
+    const bx = 916, by = 120, bh = 360, f = Math.min(1, stored / 2e6);
+    ctx.strokeStyle = '#98a2b3'; ctx.lineWidth = 2; ctx.strokeRect(bx, by, 22, bh);
+    ctx.fillStyle = '#ffb02e'; ctx.fillRect(bx + 3, by + 3 + (bh - 6) * (1 - f), 16, (bh - 6) * f);
+    ctx.save(); ctx.translate(bx + 11, by + bh + 18); ctx.fillStyle = '#98a2b3'; ctx.font = '12px "Segoe UI", sans-serif'; ctx.textAlign = 'center'; ctx.fillText('réserve', 0, 0); ctx.restore();
+    const p = app.pointer;
+    if (p.inside && (app.tool === 'cool' || app.tool === 'heat')) {
+      ctx.strokeStyle = app.tool === 'cool' ? '#4aa8ff' : '#ff6b4a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, 90, 0, TAU); ctx.stroke();
+    }
+  }
+
+  return {
+    update, draw,
+    action(id) { if (id === 'reset') reset(); },
+    toggle(id) { if (id === 'valve') valve = !valve; return valve; },
+    _dbg: { get plate() { return plate; } },
+  };
+}
+
+// Coquille commune des démos : canvas, boutons, clavier, souris, boucle de jeu.
+// Chaque jeu définit META et createGame(app) avant ce fichier.
+(function () {
+  const W = 960, H = 600;
+  const $ = id => document.getElementById(id);
+  const cv = $('cv');
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = W * dpr; cv.height = H * dpr;
+  const ctx = cv.getContext('2d');
+
+  for (const [k, v] of Object.entries(META.theme)) document.documentElement.style.setProperty('--' + k, v);
+  $('name').textContent = META.name;
+  $('pitch').textContent = META.pitch;
+  $('goal').innerHTML = META.goal;
+  $('powers').innerHTML = META.powers.map(p => `<li><b>${p.who}</b>${p.what}</li>`).join('');
+  $('combo').innerHTML = META.combo;
+  $('algo').innerHTML = META.algo;
+  $('orig').innerHTML = META.orig;
+
+  const toastEl = $('toast'), hudEl = $('hud');
+  let toastTimer = 0, lastHud = null;
+  const held = new Set();
+  const buttons = META.buttons;
+
+  const app = {
+    W, H, ctx, cv,
+    keys: new Set(),
+    pointer: { x: W / 2, y: H / 2, down: false, button: 0, inside: false },
+    tool: (buttons.find(b => b.kind === 'tool') || {}).id || null,
+    t: 0,
+    toast(msg, ms = 2400) {
+      toastEl.textContent = msg; toastEl.hidden = false;
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => { toastEl.hidden = true; }, ms);
+    },
+    hud(html) { if (html !== lastHud) { hudEl.innerHTML = html; lastHud = html; } },
+    key(k) { return app.keys.has(k); },
+    isDown(id) {
+      const b = buttons.find(x => x.id === id);
+      return held.has(id) || !!(b && b.key && app.keys.has(b.key));
+    },
+    setTool(id) { selectTool(id); },
+  };
+
+  const game = createGame(app);
+
+  // Barre de boutons, groupée par joueur.
+  const bar = $('bar'), els = {};
+  let grp = null, lastWho;
+  for (const b of buttons) {
+    if (b.who !== lastWho || !grp) {
+      grp = document.createElement('div'); grp.className = 'grp'; bar.appendChild(grp);
+      if (b.who) { const s = document.createElement('span'); s.className = 'who'; s.textContent = b.who; grp.appendChild(s); }
+      lastWho = b.who;
+    }
+    if (b.kind === 'info') {
+      const s = document.createElement('span'); s.className = 'info'; s.innerHTML = b.label; grp.appendChild(s); continue;
+    }
+    const el = document.createElement('button');
+    el.type = 'button'; el.className = 'btn';
+    el.innerHTML = (b.key ? `<kbd>${b.keyLabel || b.key.toUpperCase()}</kbd>` : '') + `<span>${b.label}</span>`;
+    if (b.color) el.style.setProperty('--c', b.color);
+    if (b.kind === 'tool' || b.kind === 'toggle') el.setAttribute('aria-pressed', 'false');
+    if (b.kind === 'hold') {
+      const on = e => { e.preventDefault(); held.add(b.id); el.classList.add('held'); };
+      const off = () => { held.delete(b.id); el.classList.remove('held'); };
+      el.addEventListener('pointerdown', on);
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => el.addEventListener(t, off));
+    } else {
+      el.addEventListener('click', () => trigger(b));
+    }
+    grp.appendChild(el); els[b.id] = el;
+  }
+
+  function selectTool(id) {
+    app.tool = id;
+    for (const b of buttons) if (b.kind === 'tool') els[b.id].setAttribute('aria-pressed', String(b.id === id));
+    if (game.onTool) game.onTool(id);
+  }
+  function trigger(b) {
+    if (b.kind === 'tool') selectTool(b.id);
+    else if (b.kind === 'action' && game.action) game.action(b.id);
+    else if (b.kind === 'toggle' && game.toggle) els[b.id].setAttribute('aria-pressed', String(!!game.toggle(b.id)));
+  }
+  if (app.tool) selectTool(app.tool);
+  if (game.initToggles) for (const [id, on] of Object.entries(game.initToggles())) els[id] && els[id].setAttribute('aria-pressed', String(on));
+
+  // Clavier
+  const norm = e => (e.key === ' ' ? ' ' : e.key.toLowerCase());
+  addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    const k = norm(e);
+    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
+    const first = !app.keys.has(k);
+    app.keys.add(k);
+    for (const b of buttons) if (b.key === k && b.kind === 'hold' && els[b.id]) els[b.id].classList.add('held');
+    if (!first || e.repeat) return;
+    if (!(e.ctrlKey || e.metaKey)) for (const b of buttons) if (b.key === k && b.kind !== 'hold') trigger(b);
+    if (game.keyDown) game.keyDown(k, e);
+  });
+  addEventListener('keyup', e => {
+    const k = norm(e); app.keys.delete(k);
+    for (const b of buttons) if (b.key === k && b.kind === 'hold' && els[b.id]) els[b.id].classList.remove('held');
+  });
+  addEventListener('blur', () => { app.keys.clear(); held.clear(); document.querySelectorAll('.held').forEach(x => x.classList.remove('held')); });
+
+  // Souris / tactile, en coordonnées logiques 960 × 600
+  const local = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
+  cv.addEventListener('pointerdown', e => {
+    cv.setPointerCapture(e.pointerId); cv.focus({ preventScroll: true });
+    const p = local(e); Object.assign(app.pointer, p, { down: true, button: e.button, inside: true });
+    if (game.pointerDown) game.pointerDown(p, e.button, e);
+  });
+  cv.addEventListener('pointermove', e => {
+    const p = local(e); Object.assign(app.pointer, p, { inside: true });
+    if (game.pointerMove) game.pointerMove(p, e);
+  });
+  const up = e => { const p = local(e); app.pointer.down = false; if (game.pointerUp) game.pointerUp(p, e.button, e); };
+  cv.addEventListener('pointerup', up);
+  cv.addEventListener('pointercancel', up);
+  cv.addEventListener('pointerleave', () => { app.pointer.inside = false; });
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  cv.addEventListener('wheel', e => { if (game.wheel) { e.preventDefault(); game.wheel(Math.sign(e.deltaY)); } }, { passive: false });
+
+  // Accès de test : avancer la démo image par image depuis la console.
+  window.__demo = {
+    app, game,
+    step(n = 1, dt = 1 / 60) {
+      for (let i = 0; i < n; i++) { app.t += dt; game.update(dt); }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); game.draw(ctx);
+    },
+  };
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(1 / 30, Math.max(0, (now - last) / 1000)); last = now;
+    app.t += dt;
+    game.update(dt);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    game.draw(ctx);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

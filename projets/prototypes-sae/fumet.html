@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fumet, idée de jeu</title>
+<style>
+:root{--page:#111;--text:#eee;--muted:#aaa;--accent:#fff;--onaccent:#000;--rule:rgba(255,255,255,.18)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--page);color:var(--text);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:22px 20px 56px}
+header{display:grid;grid-template-columns:auto 1fr;align-items:end;gap:10px 28px;margin:0 0 14px}
+h1{font-family:Bahnschrift,"DIN Alternate","Roboto Condensed","Arial Narrow",sans-serif;font-stretch:condensed;font-weight:700;font-size:clamp(46px,8vw,92px);line-height:.82;letter-spacing:-.015em;margin:0}
+.pitch{font-size:18px;line-height:1.45;max-width:56ch;margin:0 0 4px}
+.goal{margin:0 0 12px;font-size:15px;max-width:96ch}
+.goal b{font-weight:650}
+.bar{display:flex;flex-wrap:wrap;gap:8px 0;align-items:center;margin:0 0 10px}
+.grp{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 12px 0 0;margin:0 12px 0 0;border-right:1px solid var(--rule)}
+.grp:last-child{border-right:0}
+.who{font-size:13px;color:var(--muted);margin-right:2px;white-space:nowrap}
+.btn{font:inherit;font-size:14px;line-height:1;display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 5px;border-radius:999px;border:1px solid var(--rule);background:transparent;color:var(--text);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.btn:hover{border-color:var(--c,var(--accent))}
+.btn[aria-pressed=true],.btn.held{background:var(--c,var(--accent));color:var(--onaccent);border-color:transparent}
+.btn[aria-pressed=true] kbd,.btn.held kbd{background:var(--onaccent);color:var(--c,var(--accent))}
+.btn:focus-visible,canvas:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.info{font-size:14px;display:inline-flex;align-items:center;gap:6px;color:var(--text)}
+kbd{font:600 12px/1 "Segoe UI",system-ui,sans-serif;min-width:22px;height:22px;padding:0 6px;display:inline-grid;place-items:center;border-radius:6px;background:var(--text);color:var(--page)}
+.stage{position:relative;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px var(--rule)}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/10;touch-action:none;cursor:crosshair}
+.toast{position:absolute;left:50%;top:16px;transform:translateX(-50%);background:var(--accent);color:var(--onaccent);padding:8px 18px;border-radius:999px;font-weight:600;font-size:15px;pointer-events:none;white-space:nowrap;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.hud{position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.55);color:#fff;font-size:14px;padding:5px 11px;border-radius:7px;pointer-events:none}
+.hud:empty{display:none}
+.hud span+span{margin-left:14px}
+.cols{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:30px;margin-top:26px}
+.cols h2{font-family:Bahnschrift,"DIN Alternate","Roboto Condensed","Arial Narrow",sans-serif;font-stretch:condensed;font-size:24px;line-height:1.1;font-weight:600;margin:0 0 10px;padding-top:10px;border-top:3px solid var(--accent)}
+.cols p{margin:0 0 10px;max-width:62ch}
+.cols ul{list-style:none;margin:0 0 12px;padding:0}
+.cols li{margin:0 0 8px}
+.cols li b{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+footer{margin-top:34px;padding-top:12px;border-top:1px solid var(--rule);color:var(--muted);font-size:14px;max-width:96ch}
+@media (max-width:820px){header{grid-template-columns:1fr}.cols{grid-template-columns:1fr;gap:18px}.grp{border-right:0}}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1 id="name"></h1><p class="pitch" id="pitch"></p></header>
+  <p class="goal" id="goal"></p>
+  <div class="bar" id="bar"></div>
+  <div class="stage">
+    <canvas id="cv" width="960" height="600" tabindex="0" aria-label="Démo jouable"></canvas>
+    <div class="toast" id="toast" hidden></div>
+    <div class="hud" id="hud"></div>
+  </div>
+  <div class="cols">
+    <section><h2>Qui fait quoi</h2><ul id="powers"></ul><p id="combo"></p></section>
+    <section><h2>L'algorithme</h2><div id="algo"></div></section>
+    <section><h2>Déjà vu ailleurs ?</h2><div id="orig"></div></section>
+  </div>
+  <footer>Prototype jetable pour choisir l'idée de notre SAE. Ici, une seule personne joue tous les rôles avec le clavier et la souris ; dans le vrai jeu (Godot 4, en réseau ou sur un même PC), chaque pouvoir appartient à un joueur différent. À ouvrir sur ordinateur.</footer>
+</div>
+<script>const META = {
+  file: 'fumet', emoji: '👃', name: 'Fumet',
+  theme: { page: '#eaf2e3', text: '#1d2a20', muted: '#5a6b5d', accent: '#e8558f', onaccent: '#ffffff', rule: 'rgba(29,42,32,.16)' },
+  pitch: "Un gros glouton têtu ne suit que son nez. Personne ne peut le toucher : il faut le guider jusqu'à la sortie avec des odeurs.",
+  goal: "<b>Essaie :</b> pose des gâteaux pour attirer le glouton vers la sortie verte, en bas à droite. Attention au trou au centre : un courant d'air y pousse les odeurs. Mets-y une puanteur, ou souffle dans l'autre sens.",
+  buttons: [
+    { who: 'Joueur 1', id: 'cake', label: 'Gâteau', key: '1', kind: 'tool', color: '#e8558f' },
+    { who: 'Joueur 2', id: 'stink', label: 'Puanteur', key: '2', kind: 'tool', color: '#7d9a1f' },
+    { who: 'Joueur 3', id: 'fan', label: 'Ventilateur (cliquer-glisser)', key: '3', kind: 'tool', color: '#4a90c2' },
+    { who: '', id: 'reset', label: 'Recommencer', key: 'r', kind: 'action' },
+  ],
+  powers: [
+    { who: 'Joueur 1, le pâtissier', what: "Pose des gâteaux : leur odeur sucrée attire le glouton." },
+    { who: 'Joueur 2, le farceur', what: "Pose des boules puantes : le glouton fuit cette odeur." },
+    { who: 'Joueur 3, le souffleur', what: "Installe des ventilateurs qui déplacent les odeurs, et donc là où le glouton croit sentir le gâteau." },
+  ],
+  combo: "Exemple : le gâteau est derrière un trou, mais le vent porte son odeur dans le trou. Le joueur 3 souffle en sens inverse, le joueur 2 bloque le bord du trou avec une puanteur, et le glouton fait le tour.",
+  algo: "<p>Les odeurs sont deux champs sur une grille, transportés par le vent et diffusés à chaque image. On utilise la méthode <b>semi-lagrangienne</b> de Jos Stam (« Stable Fluids ») : on remonte le vent pour savoir d'où vient l'odeur, ce qui reste stable quel que soit le pas de temps.</p><p>Le glouton fait une <b>montée de gradient</b> : il va là où « sucré − puanteur » augmente le plus vite.</p><p>Réseau : seuls les objets posés circulent, chaque PC calcule les mêmes odeurs.</p>",
+  orig: "<p>Les jeux d'escorte et de guidage (Pikmin, Lemmings, les jeux de chien de berger) dirigent par des ordres ou par la peur. Ici on guide par l'odorat, et le vent déforme ce que la créature perçoit : nous n'avons trouvé aucun jeu avec cette mécanique.</p><p>Risque : régler les odeurs pour que le glouton soit drôle mais pas imprévisible.</p>",
+};
+
+function createGame(app) {
+  const W = app.W, H = app.H, CS = 8, GW = W / CS, GH = H / CS, N = GW * GH;
+  const wallRects = [[0, 0, 960, 16], [0, 584, 960, 16], [0, 0, 16, 600], [944, 0, 16, 600], [288, 0, 24, 400], [640, 200, 24, 400]];
+  const pit = { x: 392, y: 236, w: 168, h: 124 };
+  const exit = { x: 872, y: 496, w: 72, h: 88 };
+  const START = { x: 120, y: 110 };
+  const wall = new Uint8Array(N);
+  for (const [x, y, w, h] of wallRects) for (let j = y / CS; j < (y + h) / CS; j++) for (let i = x / CS; i < (x + w) / CS; i++) wall[j * GW + i] = 1;
+
+  let S = new Float32Array(N), P = new Float32Array(N), T1 = new Float32Array(N);
+  const U = new Float32Array(N), V = new Float32Array(N);
+  const ambient = { x: 476, y: 24, ang: Math.PI / 2, s: 110, fixed: true };
+  let fans = [], cakes = [], stinks = [], dragFan = null;
+  const glu = { x: START.x, y: START.y, vx: 0, vy: 0, look: [1, 0], mood: 'sniff', happy: 0, fall: 0, won: 0, wander: 0 };
+
+  function buildWind() {
+    U.fill(0); V.fill(0);
+    for (const f of [ambient, ...fans]) {
+      const dx = Math.cos(f.ang), dy = Math.sin(f.ang), range = 380, cosSpread = Math.cos(0.42);
+      for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
+        const k = j * GW + i; if (wall[k]) continue;
+        const px = (i + 0.5) * CS - f.x, py = (j + 0.5) * CS - f.y, d = Math.hypot(px, py);
+        if (d > range || d < 1) continue;
+        const c = (px * dx + py * dy) / d;
+        if (c < cosSpread) continue;
+        const w = f.s * (1 - d / range) * ((c - cosSpread) / (1 - cosSpread));
+        U[k] += dx * w; V[k] += dy * w;
+      }
+    }
+  }
+  buildWind();
+
+  const sample = (F, x, y) => {      // bilinéaire, x et y en cases
+    x = Math.max(0, Math.min(GW - 1.001, x)); y = Math.max(0, Math.min(GH - 1.001, y));
+    const i = x | 0, j = y | 0, fx = x - i, fy = y - j, k = j * GW + i;
+    return (F[k] * (1 - fx) + F[k + 1] * fx) * (1 - fy) + (F[k + GW] * (1 - fx) + F[k + GW + 1] * fx) * fy;
+  };
+  // Transport semi-lagrangien (Stam) puis diffusion explicite et évaporation.
+  function evolve(F, dt) {
+    for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
+      const k = j * GW + i;
+      T1[k] = wall[k] ? 0 : sample(F, i - U[k] * dt / CS, j - V[k] * dt / CS);
+    }
+    const A = T1, B = F;
+    for (let it = 0; it < 4; it++) {
+      const src = it % 2 ? B : A, dst = it % 2 ? A : B;
+      for (let j = 1; j < GH - 1; j++) for (let i = 1; i < GW - 1; i++) {
+        const k = j * GW + i; if (wall[k]) { dst[k] = 0; continue; }
+        const c = src[k];
+        const l = wall[k - 1] ? c : src[k - 1], r = wall[k + 1] ? c : src[k + 1], u = wall[k - GW] ? c : src[k - GW], d = wall[k + GW] ? c : src[k + GW];
+        dst[k] = c + 0.24 * (l + r + u + d - 4 * c);
+      }
+    }
+    const decay = Math.exp(-0.035 * dt);
+    for (let k = 0; k < N; k++) F[k] = A[k] * decay;   // après 4 passes (nombre pair), le résultat est dans A
+  }
+  function emitAt(F, x, y, amount) {
+    const ci = x / CS | 0, cj = y / CS | 0;
+    for (let j = cj - 1; j <= cj + 1; j++) for (let i = ci - 1; i <= ci + 1; i++) { const k = j * GW + i; if (!wall[k]) F[k] += amount; }
+  }
+
+  const blockedAt = (x, y) => { const i = x / CS | 0, j = y / CS | 0; return i < 0 || j < 0 || i >= GW || j >= GH || wall[j * GW + i] === 1; };
+  const hitsWall = (x, y, r) => { for (let a = 0; a < 8; a++) if (blockedAt(x + r * Math.cos(a * Math.PI / 4), y + r * Math.sin(a * Math.PI / 4))) return true; return false; };
+  const inRect = (o, R, m = 0) => o.x > R.x + m && o.x < R.x + R.w - m && o.y > R.y + m && o.y < R.y + R.h - m;
+
+  function respawn() { Object.assign(glu, { x: START.x, y: START.y, vx: 0, vy: 0, fall: 0, won: 0 }); }
+
+  function moveGlouton(dt) {
+    if (glu.fall > 0) { glu.fall -= dt; if (glu.fall <= 0) respawn(); return; }
+    if (glu.won > 0) { glu.won -= dt; if (glu.won <= 0) respawn(); return; }
+    const gx = glu.x / CS - 0.5, gy = glu.y / CS - 0.5, e = 1.5;
+    const F = (x, y) => sample(S, x, y) - 1.6 * sample(P, x, y);
+    const dx = (F(gx + e, gy) - F(gx - e, gy)) / (2 * e), dy = (F(gx, gy + e) - F(gx, gy - e)) / (2 * e);
+    const g = Math.hypot(dx, dy), smell = sample(S, gx, gy), stink = sample(P, gx, gy);
+    let tx, ty, speed;
+    if (g > 2e-5 && smell + stink > 0.002) {
+      tx = dx / g; ty = dy / g; speed = 45 + 55 * Math.min(1, g * 60);
+      glu.mood = stink > smell * 0.8 && stink > 0.02 ? 'yuck' : 'smell';
+    } else {
+      glu.wander += (Math.random() - 0.5) * 3 * dt;
+      tx = Math.cos(glu.wander); ty = Math.sin(glu.wander); speed = 28; glu.mood = 'sniff';
+    }
+    if (glu.happy > 0) { glu.happy -= dt; speed = 0; glu.mood = 'yum'; }
+    glu.look = [tx, ty];
+    const k = Math.min(1, 3 * dt);
+    glu.vx += (tx * speed - glu.vx) * k; glu.vy += (ty * speed - glu.vy) * k;
+    const nx = glu.x + glu.vx * dt, ny = glu.y + glu.vy * dt;
+    if (!hitsWall(nx, glu.y, 17)) glu.x = nx; else { glu.vx *= -0.3; glu.wander += Math.PI / 2; }
+    if (!hitsWall(glu.x, ny, 17)) glu.y = ny; else { glu.vy *= -0.3; glu.wander += Math.PI / 2; }
+    for (const c of cakes) if (Math.hypot(c.x - glu.x, c.y - glu.y) < 26) { c.life = 0; glu.happy = 1.2; }
+    if (inRect(glu, pit, 10)) { glu.fall = 1.4; app.toast('Oups, le glouton est tombé dans le trou !'); }
+    if (inRect(glu, exit, 0)) { glu.won = 3; app.toast('Le glouton est sorti, bravo !', 3000); }
+  }
+
+  function update(dt) {
+    for (const c of cakes) { c.life -= dt; if (c.life > 0) emitAt(S, c.x, c.y, 4 * dt); }
+    for (const s of stinks) { s.life -= dt; if (s.life > 0) emitAt(P, s.x, s.y, 4 * dt); }
+    cakes = cakes.filter(c => c.life > 0); stinks = stinks.filter(s => s.life > 0);
+    const nf = fans.length; fans = fans.filter(f => (f.life -= dt) > 0); if (fans.length !== nf) buildWind();
+    evolve(S, dt); evolve(P, dt);
+    moveGlouton(dt);
+    for (const p of parts) {
+      p.age += dt; const i = p.x / CS | 0, j = p.y / CS | 0, k = j * GW + i;
+      const u = U[k] || 0, v = V[k] || 0;
+      p.px = p.x; p.py = p.y; p.x += u * dt; p.y += v * dt; p.sp = Math.hypot(u, v);
+      if (p.age > 2.5 || p.sp < 5 || blockedAt(p.x, p.y)) spawnPart(p);
+    }
+    const label = { sniff: 'Le glouton renifle au hasard…', smell: 'Il sent quelque chose de bon !', yuck: 'Beurk, ça pue : il recule.', yum: 'Miam !' }[glu.mood];
+    app.hud(`<span>${label}</span>`);
+  }
+
+  const parts = [];
+  function spawnPart(p) {
+    for (let tries = 0; tries < 20; tries++) {
+      const x = 20 + Math.random() * (W - 40), y = 20 + Math.random() * (H - 40), k = (y / CS | 0) * GW + (x / CS | 0);
+      if (!wall[k] && Math.hypot(U[k], V[k]) > 8) { Object.assign(p, { x, y, px: x, py: y, age: Math.random() * 1.5, sp: 0 }); return; }
+    }
+    Object.assign(p, { x: -10, y: -10, px: -10, py: -10, age: 0, sp: 0 });
+  }
+  for (let i = 0; i < 220; i++) { const p = {}; spawnPart(p); parts.push(p); }
+
+  // ---------- rendu ----------
+  const fieldCv = document.createElement('canvas'); fieldCv.width = GW; fieldCv.height = GH;
+  const fctx = fieldCv.getContext('2d'), img = fctx.createImageData(GW, GH);
+  function drawFields(ctx) {
+    const d = img.data;
+    for (let k = 0; k < N; k++) {
+      const s = Math.min(1, Math.sqrt(S[k]) * 1.7), p = Math.min(1, Math.sqrt(P[k]) * 1.7), a = Math.max(s, p), o = k * 4;
+      if (a < 0.01) { d[o + 3] = 0; continue; }
+      const t = p / (s + p);
+      d[o] = 240 * (1 - t) + 125 * t; d[o + 1] = 96 * (1 - t) + 150 * t; d[o + 2] = 160 * (1 - t) + 30 * t; d[o + 3] = a * 190;
+    }
+    fctx.putImageData(img, 0, 0);
+    ctx.imageSmoothingEnabled = true; ctx.drawImage(fieldCv, 0, 0, W, H);
+  }
+  function drawFan(ctx, f, alpha = 1) {
+    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(f.x, f.y);
+    ctx.fillStyle = '#d9e4ec'; ctx.strokeStyle = '#2f4a5c'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.save(); ctx.rotate(app.t * 12); ctx.fillStyle = '#4a90c2';
+    for (let b = 0; b < 3; b++) { ctx.rotate(Math.PI * 2 / 3); ctx.beginPath(); ctx.ellipse(0, -7, 3.5, 7, 0, 0, Math.PI * 2); ctx.fill(); }
+    ctx.restore();
+    ctx.rotate(f.ang); ctx.strokeStyle = '#4a90c2'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(20, 0); ctx.lineTo(42, 0); ctx.lineTo(35, -6); ctx.moveTo(42, 0); ctx.lineTo(35, 6); ctx.stroke();
+    ctx.restore();
+  }
+  function draw(ctx) {
+    ctx.fillStyle = '#eef4e8'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(29,42,32,.035)';
+    for (let x = 0; x < W; x += 40) for (let y = (x / 40) % 2 ? 0 : 40; y < H; y += 80) ctx.fillRect(x, y, 40, 40);
+    // trou
+    const g = ctx.createRadialGradient(pit.x + pit.w / 2, pit.y + pit.h / 2, 10, pit.x + pit.w / 2, pit.y + pit.h / 2, pit.w * 0.7);
+    g.addColorStop(0, '#000'); g.addColorStop(0.7, '#1d2a20'); g.addColorStop(1, '#3b5243');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(pit.x, pit.y, pit.w, pit.h, 30); ctx.fill();
+    // sortie
+    ctx.fillStyle = '#3fbf7f'; ctx.beginPath(); ctx.roundRect(exit.x, exit.y, exit.w, exit.h, [36, 36, 0, 0]); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = '600 15px "Segoe UI", sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Sortie', exit.x + exit.w / 2, exit.y + 52);
+    drawFields(ctx);
+    // courants d'air
+    ctx.lineCap = 'round';
+    for (const p of parts) { if (p.sp < 5) continue; ctx.strokeStyle = `rgba(255,255,255,${Math.min(0.85, p.sp / 120)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(p.px - (p.x - p.px) * 4, p.py - (p.y - p.py) * 4); ctx.lineTo(p.x, p.y); ctx.stroke(); }
+    // murs
+    ctx.fillStyle = '#2c4636';
+    for (const [x, y, w, h] of wallRects) { ctx.beginPath(); ctx.roundRect(x, y, w, h, 6); ctx.fill(); }
+    // bouche d'aération du niveau
+    ctx.fillStyle = '#2c4636'; ctx.fillRect(ambient.x - 30, 10, 60, 14); ctx.fillStyle = '#9fb3a4';
+    for (let i = 0; i < 5; i++) ctx.fillRect(ambient.x - 26 + i * 11, 13, 7, 8);
+    // objets
+    for (const c of cakes) {
+      ctx.fillStyle = '#f7c6d9'; ctx.beginPath(); ctx.roundRect(c.x - 13, c.y - 6, 26, 16, 4); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(c.x, c.y - 6, 13, 5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#e3263f'; ctx.beginPath(); ctx.arc(c.x, c.y - 12, 4, 0, Math.PI * 2); ctx.fill();
+    }
+    for (const s of stinks) {
+      ctx.fillStyle = '#7d9a1f'; ctx.beginPath(); ctx.arc(s.x, s.y, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1d2a20';
+      for (let i = 0; i < 3; i++) { const a = app.t * 4 + i * 2.1; ctx.fillRect(s.x + Math.cos(a) * 20, s.y + Math.sin(a * 1.3) * 14 - 6, 3, 3); }
+    }
+    for (const f of fans) drawFan(ctx, f);
+    if (dragFan) drawFan(ctx, dragFan, 0.6);
+    drawGlouton(ctx);
+  }
+  function drawGlouton(ctx) {
+    const { x, y } = glu; let s = 1;
+    if (glu.fall > 0) s = Math.max(0, glu.fall / 1.4);
+    const sp = Math.hypot(glu.vx, glu.vy), wob = Math.sin(app.t * 10) * Math.min(1, sp / 60);
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.beginPath(); ctx.ellipse(0, 16, 18, 5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = glu.mood === 'yuck' ? '#c9b64a' : '#ff9f43';
+    ctx.beginPath(); ctx.ellipse(0, 0, 20 + wob, 18 - wob, 0, 0, Math.PI * 2); ctx.fill();
+    const [lx, ly] = glu.look;
+    for (const ex of [-7, 7]) {
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex + lx * 3, -5 + ly * 3, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1d2a20'; ctx.beginPath(); ctx.arc(ex + lx * 5.5, -5 + ly * 5.5, 2.8, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#e8558f'; ctx.beginPath(); ctx.arc(lx * 10, 3 + ly * 8 + Math.sin(app.t * 25) * (glu.mood === 'smell' ? 1.2 : 0), 4.5, 0, Math.PI * 2); ctx.fill();
+    if (glu.mood === 'yum') { ctx.fillStyle = '#e8558f'; ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('♥', 0, -26 - (1.2 - glu.happy) * 12); }
+    ctx.restore();
+  }
+
+  function reset() { S.fill(0); P.fill(0); cakes = []; stinks = []; fans = []; buildWind(); respawn(); }
+
+  return {
+    update, draw, _dbg: { glu, get cakes() { return cakes; } },
+    action(id) { if (id === 'reset') reset(); },
+    pointerDown(p) {
+      if (blockedAt(p.x, p.y)) return;
+      if (app.tool === 'cake') { cakes.push({ x: p.x, y: p.y, life: 16 }); if (cakes.length > 3) cakes.shift(); }
+      if (app.tool === 'stink') { stinks.push({ x: p.x, y: p.y, life: 14 }); if (stinks.length > 3) stinks.shift(); }
+      if (app.tool === 'fan') dragFan = { x: p.x, y: p.y, ang: 0, s: 130, life: 25 };
+    },
+    pointerMove(p) { if (dragFan && app.pointer.down && Math.hypot(p.x - dragFan.x, p.y - dragFan.y) > 6) dragFan.ang = Math.atan2(p.y - dragFan.y, p.x - dragFan.x); },
+    pointerUp() { if (dragFan) { fans.push(dragFan); if (fans.length > 2) fans.shift(); dragFan = null; buildWind(); } },
+  };
+}
+
+// Coquille commune des démos : canvas, boutons, clavier, souris, boucle de jeu.
+// Chaque jeu définit META et createGame(app) avant ce fichier.
+(function () {
+  const W = 960, H = 600;
+  const $ = id => document.getElementById(id);
+  const cv = $('cv');
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = W * dpr; cv.height = H * dpr;
+  const ctx = cv.getContext('2d');
+
+  for (const [k, v] of Object.entries(META.theme)) document.documentElement.style.setProperty('--' + k, v);
+  $('name').textContent = META.name;
+  $('pitch').textContent = META.pitch;
+  $('goal').innerHTML = META.goal;
+  $('powers').innerHTML = META.powers.map(p => `<li><b>${p.who}</b>${p.what}</li>`).join('');
+  $('combo').innerHTML = META.combo;
+  $('algo').innerHTML = META.algo;
+  $('orig').innerHTML = META.orig;
+
+  const toastEl = $('toast'), hudEl = $('hud');
+  let toastTimer = 0, lastHud = null;
+  const held = new Set();
+  const buttons = META.buttons;
+
+  const app = {
+    W, H, ctx, cv,
+    keys: new Set(),
+    pointer: { x: W / 2, y: H / 2, down: false, button: 0, inside: false },
+    tool: (buttons.find(b => b.kind === 'tool') || {}).id || null,
+    t: 0,
+    toast(msg, ms = 2400) {
+      toastEl.textContent = msg; toastEl.hidden = false;
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => { toastEl.hidden = true; }, ms);
+    },
+    hud(html) { if (html !== lastHud) { hudEl.innerHTML = html; lastHud = html; } },
+    key(k) { return app.keys.has(k); },
+    isDown(id) {
+      const b = buttons.find(x => x.id === id);
+      return held.has(id) || !!(b && b.key && app.keys.has(b.key));
+    },
+    setTool(id) { selectTool(id); },
+  };
+
+  const game = createGame(app);
+
+  // Barre de boutons, groupée par joueur.
+  const bar = $('bar'), els = {};
+  let grp = null, lastWho;
+  for (const b of buttons) {
+    if (b.who !== lastWho || !grp) {
+      grp = document.createElement('div'); grp.className = 'grp'; bar.appendChild(grp);
+      if (b.who) { const s = document.createElement('span'); s.className = 'who'; s.textContent = b.who; grp.appendChild(s); }
+      lastWho = b.who;
+    }
+    if (b.kind === 'info') {
+      const s = document.createElement('span'); s.className = 'info'; s.innerHTML = b.label; grp.appendChild(s); continue;
+    }
+    const el = document.createElement('button');
+    el.type = 'button'; el.className = 'btn';
+    el.innerHTML = (b.key ? `<kbd>${b.keyLabel || b.key.toUpperCase()}</kbd>` : '') + `<span>${b.label}</span>`;
+    if (b.color) el.style.setProperty('--c', b.color);
+    if (b.kind === 'tool' || b.kind === 'toggle') el.setAttribute('aria-pressed', 'false');
+    if (b.kind === 'hold') {
+      const on = e => { e.preventDefault(); held.add(b.id); el.classList.add('held'); };
+      const off = () => { held.delete(b.id); el.classList.remove('held'); };
+      el.addEventListener('pointerdown', on);
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => el.addEventListener(t, off));
+    } else {
+      el.addEventListener('click', () => trigger(b));
+    }
+    grp.appendChild(el); els[b.id] = el;
+  }
+
+  function selectTool(id) {
+    app.tool = id;
+    for (const b of buttons) if (b.kind === 'tool') els[b.id].setAttribute('aria-pressed', String(b.id === id));
+    if (game.onTool) game.onTool(id);
+  }
+  function trigger(b) {
+    if (b.kind === 'tool') selectTool(b.id);
+    else if (b.kind === 'action' && game.action) game.action(b.id);
+    else if (b.kind === 'toggle' && game.toggle) els[b.id].setAttribute('aria-pressed', String(!!game.toggle(b.id)));
+  }
+  if (app.tool) selectTool(app.tool);
+  if (game.initToggles) for (const [id, on] of Object.entries(game.initToggles())) els[id] && els[id].setAttribute('aria-pressed', String(on));
+
+  // Clavier
+  const norm = e => (e.key === ' ' ? ' ' : e.key.toLowerCase());
+  addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    const k = norm(e);
+    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
+    const first = !app.keys.has(k);
+    app.keys.add(k);
+    for (const b of buttons) if (b.key === k && b.kind === 'hold' && els[b.id]) els[b.id].classList.add('held');
+    if (!first || e.repeat) return;
+    if (!(e.ctrlKey || e.metaKey)) for (const b of buttons) if (b.key === k && b.kind !== 'hold') trigger(b);
+    if (game.keyDown) game.keyDown(k, e);
+  });
+  addEventListener('keyup', e => {
+    const k = norm(e); app.keys.delete(k);
+    for (const b of buttons) if (b.key === k && b.kind === 'hold' && els[b.id]) els[b.id].classList.remove('held');
+  });
+  addEventListener('blur', () => { app.keys.clear(); held.clear(); document.querySelectorAll('.held').forEach(x => x.classList.remove('held')); });
+
+  // Souris / tactile, en coordonnées logiques 960 × 600
+  const local = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
+  cv.addEventListener('pointerdown', e => {
+    cv.setPointerCapture(e.pointerId); cv.focus({ preventScroll: true });
+    const p = local(e); Object.assign(app.pointer, p, { down: true, button: e.button, inside: true });
+    if (game.pointerDown) game.pointerDown(p, e.button, e);
+  });
+  cv.addEventListener('pointermove', e => {
+    const p = local(e); Object.assign(app.pointer, p, { inside: true });
+    if (game.pointerMove) game.pointerMove(p, e);
+  });
+  const up = e => { const p = local(e); app.pointer.down = false; if (game.pointerUp) game.pointerUp(p, e.button, e); };
+  cv.addEventListener('pointerup', up);
+  cv.addEventListener('pointercancel', up);
+  cv.addEventListener('pointerleave', () => { app.pointer.inside = false; });
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  cv.addEventListener('wheel', e => { if (game.wheel) { e.preventDefault(); game.wheel(Math.sign(e.deltaY)); } }, { passive: false });
+
+  // Accès de test : avancer la démo image par image depuis la console.
+  window.__demo = {
+    app, game,
+    step(n = 1, dt = 1 / 60) {
+      for (let i = 0; i < n; i++) { app.t += dt; game.update(dt); }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); game.draw(ctx);
+    },
+  };
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(1 / 30, Math.max(0, (now - last) / 1000)); last = now;
+    app.t += dt;
+    game.update(dt);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    game.draw(ctx);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
