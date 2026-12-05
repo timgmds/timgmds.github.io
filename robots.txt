@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://timgmds.github.io/sitemap.xml
