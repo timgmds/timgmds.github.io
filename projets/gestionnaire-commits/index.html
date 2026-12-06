@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="gc-token" content="demo">
+  <meta name="author" content="Timoti Gomes Dos Santos">
+  <meta name="description" content="Démo en lecture seule du Gestionnaire de commits : graphe des branches, détails des commits et historique des fichiers d'un dépôt fictif.">
+  <title>Gestionnaire de commits (démo)</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <p role="note" style="position:fixed;left:12px;bottom:12px;z-index:9999;max-width:min(360px,calc(100vw - 24px));margin:0;padding:8px 12px;border-radius:10px;background:#f2c14e;color:#1d1503;font:600 13px/1.35 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35)">Démo en lecture seule sur un dépôt fictif : explorez le graphe, les commits et les fichiers. Les modifications sont désactivées.</p>
+  <div id="app"></div>
+  <div id="toasts" aria-live="polite"></div>
+  <div id="busy"><div class="busy-box"><div class="spinner"></div><span class="busy-msg">Traitement en cours…</span></div></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
