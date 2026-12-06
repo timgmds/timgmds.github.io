@@ -1,0 +1,1 @@
+if('serviceWorker' in navigator) {window.addEventListener('load', () => {navigator.serviceWorker.register('/projets/winter-arc/sw.js', { scope: '/projets/winter-arc/' })})}
