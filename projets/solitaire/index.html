@@ -435,13 +435,18 @@ frameborder="1"
     </script>
 
 <script>
-// Position du dernier appui (souris, doigt ou stylet), en pixels du jeu : lue par le jeu à chaque clic.
-window.solitaireClic = "";
+// Positions des appuis (souris, doigt ou stylet), en pixels du jeu, dans l'ordre : le jeu en lit une par clic.
+// (Quand le jeu prend du retard, la position transmise avec le clic peut être celle d'un autre appui.)
+window.solitaireClics = [];
 addEventListener("pointerdown", (e) => {
+    if (!e.isPrimary) return;
     const c = document.getElementById("canvas"), r = c.getBoundingClientRect();
     if (!r.width || !r.height) return;
-    window.solitaireClic = Math.round((e.clientX - r.left) * c.width / r.width) + "," + Math.round((e.clientY - r.top) * c.height / r.height);
+    window.solitaireClics.push(Math.round((e.clientX - r.left) * c.width / r.width) + "," + Math.round((e.clientY - r.top) * c.height / r.height));
+    if (window.solitaireClics.length > 20) window.solitaireClics.shift();
 }, true);
+window.solitaireClic = () => window.solitaireClics.length ? window.solitaireClics.shift() : "";
+window.solitaireRaz = () => { window.solitaireClics.length = 0; };
 // Onglet ouvert en arrière-plan puis affiché, ou fenêtre redimensionnée : on recalcule la taille du jeu.
 const recalcul = () => { if (typeof window_resize === "function") setTimeout(window_resize, 60); };
 document.addEventListener("visibilitychange", () => { if (!document.hidden) recalcul(); });
