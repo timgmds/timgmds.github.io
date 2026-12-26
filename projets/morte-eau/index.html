@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morte-Eau, le jeu dans le navigateur</title>
+<meta name="description" content="Un phare, quinze nuits, et la mer. Un jeu de survie en 3D fait avec Godot, jouable dans le navigateur.">
+<meta name="theme-color" content="#061318">
+<link rel="canonical" href="https://timgmds.github.io/projets/morte-eau/">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<style>
+@font-face { font-family: Titre; src: url(polices/titre.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: Texte; src: url(polices/texte.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: Texte; src: url(polices/gras.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: Mer; src: url(polices/mer.woff2) format("woff2"); font-style: italic; font-display: swap; }
+:root { --nuit: #061318; --creme: #f1e7cf; --ambre: #ffb75e; --rouge: #d6452f; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--nuit); color: var(--creme); font: 500 18px/1.5 Texte, "Segoe UI", system-ui, sans-serif; }
+#canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; visibility: hidden; }
+body.joue { overflow: hidden; }
+body.joue #canvas { visibility: visible; }
+#accueil { position: fixed; inset: 0; overflow: auto; display: grid; align-items: center; background: linear-gradient(90deg, rgb(4 14 19 / .94) 0, rgb(4 14 19 / .72) 42%, rgb(4 14 19 / .05) 78%), url(fond.webp) 60% center / cover; transition: opacity .9s; }
+#accueil.parti { opacity: 0; pointer-events: none; }
+main { width: min(560px, 100%); padding: 40px clamp(22px, 7vw, 96px); box-sizing: content-box; }
+h1 { font: 700 clamp(58px, 9vw, 104px)/.95 Titre, Impact, sans-serif; margin: 0; letter-spacing: .01em; }
+.devise { font: italic 400 24px/1.4 Mer, Georgia, serif; margin: 10px 0 26px; }
+p { margin: 0 0 16px; max-width: 34em; }
+button { font: 700 26px/1 Titre, sans-serif; color: #17100a; background: var(--ambre); border: 0; padding: 18px 30px; cursor: pointer; min-height: 60px; }
+button:hover { background: #ffc981; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--creme); outline-offset: 4px; }
+.petit { font-size: 16px; opacity: .86; margin-top: 16px; }
+a { color: var(--ambre); text-underline-offset: 4px; }
+#avance { display: none; margin-top: 6px; }
+#avance.vu { display: block; }
+#barre { height: 6px; background: rgb(241 231 207 / .2); margin: 12px 0; }
+#barre i { display: block; height: 100%; width: 0; background: var(--ambre); transition: width .25s linear; }
+#mot { min-height: 1.5em; font-variant-numeric: tabular-nums; }
+#souci { display: none; border-left: 4px solid var(--rouge); padding: 4px 0 4px 16px; margin: 18px 0; }
+#souci.vu { display: block; }
+nav { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 8px 26px; font-size: 17px; }
+@media (max-width: 700px) { #accueil { background: linear-gradient(0deg, rgb(4 14 19 / .9), rgb(4 14 19 / .72)), url(fond.webp) 62% center / cover; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0" aria-label="Morte-Eau, le jeu">Ce navigateur n'affiche pas les jeux en 3D.</canvas>
+<div id="accueil">
+  <main>
+    <h1>MORTE-EAU</h1>
+    <p class="devise">Un phare, quinze nuits, et la mer.</p>
+    <p>La mer monte chaque nuit. À toi de garder la lampe allumée, de nourrir l'équipage et de remettre le phare en état, étage par étage.</p>
+    <div id="souci" role="alert"></div>
+    <div id="depart">
+      <button id="jouer" type="button">Lancer le jeu</button>
+      <p class="petit">Le premier lancement télécharge environ 85 Mo. Il se joue à la souris, sur un ordinateur. « Apprendre » est une partie d'essai de dix minutes.</p>
+    </div>
+    <div id="avance" aria-live="polite"><div id="mot">Départ…</div><div id="barre"><i></i></div><p class="petit" id="aide">Garde cet onglet ouvert : la mer arrive.</p></div>
+    <nav><a href="/projet/morte-eau/" id="fiche">La fiche du projet</a><a href="polices/licences.txt">Polices et licences</a></nav>
+    <p class="petit" lang="en">The game itself is in French. First launch downloads about 85 MB; best played with a mouse, on a computer.</p>
+  </main>
+</div>
+<script>
+const JEU = {"version":"morte-eau-b90c589c82","morceaux":["jeu-b90c589c82-1.bin","jeu-b90c589c82-2.bin","jeu-b90c589c82-3.bin","jeu-b90c589c82-4.bin"],"poids":73955999,"taille":107437316,"nuanceurs":298};
+const $ = (i) => document.getElementById(i), mo = (n) => Math.round(n / 1e6);
+const dire = (t, part) => { $("mot").textContent = t; if (part !== undefined) document.querySelector("#barre i").style.width = Math.min(100, part * 100).toFixed(1) + "%"; };
+const souci = (t) => { $("souci").textContent = t; $("souci").classList.add("vu"); };
+if (matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches) souci("Morte-Eau se joue à la souris : sur un téléphone ou une tablette, tu ne pourras presque rien faire. Reviens sur un ordinateur, ou va voir la fiche du projet.");
+
+const script = (src) => new Promise((ok, ko) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => ko(new Error("Fichier introuvable : " + src)); document.head.append(s); });
+
+// Le jeu est découpé en morceaux compressés. On les lit à la suite et on les ouvre au fur et à mesure.
+async function telecharger(suivi) {
+  let coffre = null;
+  try { coffre = await caches.open(JEU.version); for (const k of await caches.keys()) if (k.startsWith("morte-eau") && k !== JEU.version) caches.delete(k); } catch {}
+  let recu = 0;
+  const flux = new ReadableStream({
+    i: 0, lecteur: null,
+    async pull(c) {
+      for (;;) {
+        if (!this.lecteur) {
+          if (this.i >= JEU.morceaux.length) return c.close();
+          const url = JEU.morceaux[this.i++];
+          let r = coffre && await coffre.match(url).catch(() => null);
+          if (!r) { r = await fetch(url); if (!r.ok) throw new Error("Téléchargement interrompu (" + r.status + ")."); if (coffre) coffre.put(url, r.clone()).catch(() => {}); }
+          this.lecteur = r.body.getReader();
+        }
+        const { done, value } = await this.lecteur.read();
+        if (done) { this.lecteur = null; continue; }
+        recu += value.length; suivi(recu); return c.enqueue(value);
+      }
+    },
+  });
+  const tout = new Uint8Array(JEU.taille); let n = 0;
+  const l = flux.pipeThrough(new DecompressionStream("gzip")).getReader();
+  for (;;) { const { done, value } = await l.read(); if (done) break; tout.set(value, n); n += value.length; }
+  if (n !== JEU.taille) throw new Error("Le téléchargement est incomplet.");
+  return tout.buffer;
+}
+
+async function lancer() {
+  $("depart").hidden = true; $("souci").classList.remove("vu"); $("avance").classList.add("vu");
+  const toile = $("canvas");
+  if (!("DecompressionStream" in window)) throw new Error("Ce navigateur est trop ancien : mets-le à jour, ou essaie avec Chrome, Edge ou Firefox.");
+  await script("avance.js");
+  toile.width = innerWidth; toile.height = innerHeight;
+  const gl = toile.getContext("webgl2", { alpha: false, depth: true, stencil: false, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference: "high-performance", failIfMajorPerformanceCaveat: false });
+  if (!gl) throw new Error("La 3D est coupée dans ce navigateur. Active l'accélération matérielle dans ses réglages, puis recharge la page.");
+  let recu = 0, nuanceurs = [0, JEU.nuanceurs];
+  const montrer = () => {
+    const part = 0.75 * recu / JEU.poids + 0.25 * Math.min(1, nuanceurs[0] / JEU.nuanceurs);
+    dire(recu < JEU.poids ? `Téléchargement : ${mo(recu)} Mo sur ${mo(JEU.poids)}` : `Préparation de la lumière : ${Math.min(nuanceurs[0], JEU.nuanceurs)} sur ${JEU.nuanceurs}`, part);
+  };
+  let assez; const eclaire = new Promise((r) => { assez = r; });
+  fetch("nuanceurs.json").then((r) => r.json()).then((d) => preparerNuanceurs(gl, d, (n, t) => { nuanceurs = [n, t]; montrer(); if (n >= Math.min(t, JEU.nuanceurs)) assez(); })).catch(() => {}).finally(assez);
+  const moteur = script("../godot-moteur/index.js").then(async () => {
+    const e = new Engine({ args: [], canvas: toile, canvasResizePolicy: 2, executable: "../godot-moteur/index", mainPack: "index.pck", focusCanvas: true, experimentalVK: false, gdextensionLibs: [], godotPoolSize: 4, emscriptenPoolSize: 8, fileSizes: { "../godot-moteur/index.wasm": 39514754 }, onExit: () => location.reload() });
+    await e.init("../godot-moteur/index"); return e;
+  });
+  const [e, paquet] = await Promise.all([moteur, telecharger((n) => { recu = n; montrer(); })]);
+  await e.preloadFile(paquet, "index.pck");
+  await eclaire;
+  dire("Le phare s'allume…", 1);
+  await new Promise((r) => setTimeout(r, 60));
+  await e.start({ args: ["--main-pack", "index.pck", ...(window.__args || [])] });
+  document.body.classList.add("joue"); $("accueil").classList.add("parti"); toile.focus();
+  setTimeout(() => $("accueil").remove(), 1200);
+}
+$("jouer").addEventListener("click", () => lancer().catch((e) => { console.error(e); $("depart").hidden = false; $("avance").classList.remove("vu"); $("jouer").textContent = "Réessayer"; souci(String(e.message || e)); }));
+</script>
+</body>
+</html>
