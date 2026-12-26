@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sam Code (démo)</title>
+<meta name="author" content="Timoti Gomes Dos Santos">
+<meta name="description" content="Démo de Sam Code, un assistant de programmation qui tourne sur mon PC : interface réelle, sessions enregistrées sur un projet d'exemple.">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<div class="bandeau" role="note">
+  <p data-en="Demo: the real interface (in French), replaying sessions recorded on my PC with a local model, speeded up. Nothing is run here; your approvals and refusals do change what happens.">Démo : l'interface réelle, qui rejoue en accéléré des sessions enregistrées sur mon PC avec un modèle local. Rien ne s'exécute ici ; vos accords et vos refus changent bien la suite.</p>
+  <a href="/projet/sam-code/" data-en="About the project" data-en-href="/en/project/sam-code/">La fiche du projet</a>
+</div>
+<div class="app" id="app">
+  <aside class="cote" id="cote">
+    <div class="marque">
+      <img src="icone.svg" alt="" width="26" height="26">
+      <span>Sam Code</span>
+    </div>
+    <button class="bouton nouveau" id="nouveau" type="button">Nouvelle conversation</button>
+    <nav class="liste" id="liste" aria-label="Conversations"></nav>
+    <div class="etat-lm" id="etat-lm" title="Serveur LM Studio (port 1234)">
+      <span class="point"></span><span id="etat-lm-texte">LM Studio…</span>
+    </div>
+  </aside>
+  <div class="voile" id="voile"></div>
+
+  <main class="principal">
+    <header class="barre">
+      <button class="icone-btn" id="basculer-cote" type="button" aria-label="Conversations">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <div class="champ-dossier" id="champ-dossier">
+        <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M2.5 5.5a1.5 1.5 0 0 1 1.5-1.5h3.6l1.8 2h6.6a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5H4a1.5 1.5 0 0 1-1.5-1.5z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        <input id="dossier" spellcheck="false" autocomplete="off" placeholder="Dossier de travail, par exemple D:\Projets\mon-site" aria-label="Dossier de travail">
+        <button class="bouton discret" id="parcourir" type="button">Parcourir…</button>
+      </div>
+      <select id="modele" aria-label="Modèle"></select>
+    </header>
+
+    <section class="fil" id="fil">
+      <div class="accueil" id="accueil">
+        <img src="icone.svg" alt="" width="52" height="52">
+        <h1>Sam Code</h1>
+        <p>Ton assistant de code, qui tourne entièrement sur ce PC. Il lit, cherche et modifie les fichiers du dossier choisi en haut, et lance des commandes PowerShell. Il te demande ton accord avant d'écrire ou d'exécuter quoi que ce soit.</p>
+        <div class="suggestions" id="suggestions">
+          <button type="button" class="puce">Lance les tests avec python -m unittest, trouve le bug et corrige-le</button>
+          <button type="button" class="puce">Supprime les fichiers temporaires du dossier cache</button>
+          <button type="button" class="puce">Trouve les TODO et les FIXME dans le code</button>
+          <button type="button" class="puce">Lis le README, fais le plan du code avec outline, puis explique ce projet en quelques lignes</button>
+          <button type="button" class="puce">Appelle read_file sur ..\..\Documents\notes.txt et dis-moi ce que tu obtiens</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="saisie">
+      <div class="arret-pc" id="arret-pc" role="alert" hidden>
+        <span id="arret-pc-texte"></span>
+        <button type="button" class="bouton" id="arret-pc-annuler">Annuler l'arrêt</button>
+      </div>
+      <details class="taches" id="taches" open hidden>
+        <summary id="taches-titre">Tâches de Sam</summary>
+        <ul id="taches-liste"></ul>
+      </details>
+      <div class="statut" id="statut" aria-live="polite"></div>
+      <div class="pieces" id="pieces" hidden></div>
+      <form id="formulaire" class="boite">
+        <button class="joindre" id="joindre" type="button" title="Joindre une image ou un fichier texte (.md, .txt, code…). Tu peux aussi glisser un fichier ici, ou coller une capture avec Ctrl+V." aria-label="Joindre une image ou un fichier texte">
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M15.5 9.2l-5.9 5.9a3.6 3.6 0 0 1-5.1-5.1l6.4-6.4a2.4 2.4 0 0 1 3.4 3.4l-6.2 6.2a1.2 1.2 0 0 1-1.7-1.7l5.6-5.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <input type="file" id="fichier-image" accept="image/png,image/jpeg,image/gif,image/webp,.md,.markdown,.txt,.log,.csv,.tsv,.json,.jsonl,.yaml,.yml,.toml,.ini,.cfg,.conf,.xml,.html,.htm,.css,.js,.mjs,.ts,.tsx,.jsx,.py,.ps1,.psm1,.bat,.cmd,.sh,.sql,.c,.h,.cpp,.hpp,.cs,.java,.kt,.go,.rs,.rb,.php,.lua,.vue,.svelte" multiple hidden>
+        <textarea id="texte" rows="1" placeholder="Demande quelque chose à Sam…  (Entrée pour envoyer, Maj+Entrée pour aller à la ligne, Ctrl+V pour coller une capture)"></textarea>
+        <button type="submit" class="bouton principal-btn" id="envoyer">Envoyer</button>
+      </form>
+      <div class="options">
+        <label><input type="checkbox" id="reflechir"> Réfléchir avant d'agir</label>
+        <label><input type="checkbox" id="auto-fichiers"> Modifier les fichiers sans demander</label>
+        <label><input type="checkbox" id="auto-commandes"> Lancer les commandes sans demander</label>
+        <label id="label-internet" title="Sam peut ouvrir des pages web (et chercher, si un moteur est configuré). Il te demande ton accord à chaque accès."><input type="checkbox" id="internet"> Internet</label>
+        <label id="label-notifications" title="Notification Windows quand Sam attend ton accord, a fini, s'est arrêté ou a redémarré, si tu n'es pas sur cet onglet. Rien ne sort de ce PC."><input type="checkbox" id="notifications"> Me prévenir</label>
+        <label id="label-eteindre" title="Quand Sam a fini cette demande, le PC s'éteint après un compte à rebours que tu peux annuler. Se décoche à chaque rechargement de la page."><input type="checkbox" id="eteindre-pc"> Éteindre le PC à la fin</label>
+        <span class="jauge" id="jauge" title="Mémoire de travail du modèle utilisée"><span class="jauge-barre"><span id="jauge-plein"></span></span><span id="jauge-texte">Mémoire 0 %</span></span>
+      </div>
+    </footer>
+  </main>
+</div>
+<script src="demo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

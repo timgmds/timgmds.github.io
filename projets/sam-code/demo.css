@@ -1,0 +1,20 @@
+/* Bandeau de la démo en ligne ; tout le reste vient de l'interface de Sam Code (style.css). */
+body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+.app { flex: 1; min-height: 0; height: auto; }
+.bandeau { display: flex; align-items: center; gap: 6px 16px; flex-wrap: wrap; margin: 0; padding: 8px 20px;
+  background: var(--accent-doux); border-bottom: 1px solid var(--bord); font-size: 13.5px; line-height: 1.45; }
+.bandeau p { margin: 0; flex: 1 1 420px; }
+.bandeau a { color: var(--accent); font-weight: 600; text-underline-offset: 3px; white-space: nowrap; }
+/* Options sans effet dans la démo */
+#label-internet, #label-notifications, #label-eteindre, .options label:has(#reflechir) { display: none; }
+.accueil { padding-top: 5vh; }
+.accueil .demo-suite { margin: 18px auto 0; font-size: 13px; }
+@media (max-width: 760px) {
+  .bandeau { padding: 8px 16px; font-size: 13px; }
+  .bandeau p { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0s !important; transition: none !important; }
+}
+/* La carte d'accord s'aligne sur la colonne des messages. */
+.fil > .demande { margin-left: auto; margin-right: auto; }
